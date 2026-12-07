@@ -31,18 +31,25 @@ supabase/            migrations, políticas de acesso (RLS), seed
 
 > Status: código escrito e validado (66 testes, tipos e banco num Postgres local). Falta rodar `pnpm install` e ver o CI verde no GitHub.
 
-## Fase 1 · Fluxo principal (dias 4 a 8)
+## Estratégia: telas primeiro, integração depois
 
-- [ ] Login do responsável, criar família, adicionar filho (RN-02, RN-03, RN-08, RN-25)
-- [ ] Escolha de perfil da criança, sem PIN (RN-07)
-- [ ] CRUD de tarefas na web dos pais (RN-22, RN-28)
-- [ ] Meu dia em **Lista** no mobile, turno automático (RN-10, RN-10a, RN-10d)
-- [ ] Concluir tarefa → fila de confirmação → aprovar (1 toque e lote) → pontos (RN-21, RN-31)
-- [ ] Sincronização em tempo real entre os aparelhos
+As telas são construídas com **dados de exemplo salvos no aparelho** (localStorage na web, AsyncStorage no mobile), usando os mesmos casos de uso que vão rodar com o Supabase. A integração é só trocar o adaptador em `criarDependencias()` de cada app (RT-12): nenhuma tela muda.
 
-**Pronto quando:** a criança conclui no celular e o responsável aprova na web, com os pontos atualizando nos dois.
+Enquanto não há servidor, **cada app tem as duas áreas** (criança e responsável) com troca de perfil, para demonstrar o fluxo completo num aparelho só.
 
-## Fase 2 · Experiência da criança e dos pais (dias 9 a 14)
+## Fase 1 · Fluxo principal com dados de exemplo (dias 4 a 8)
+
+- [ ] Adaptador local persistente (memória + localStorage / AsyncStorage) e botão "restaurar dados de exemplo"
+- [ ] Navegação: escolha de perfil (criança sem PIN, RN-07) e "Entrar como responsável"
+- [ ] Criança: Meu dia em **Lista** com turno automático e destaque "Agora" (RN-10, RN-10a, RN-10d)
+- [ ] Criança: concluir tarefa, inclusive com foto simulada (RN-28)
+- [ ] Responsável: fila de confirmação com aprovação em 1 toque, em lote e desfazer (RN-21, RN-31)
+- [ ] Responsável: CRUD de tarefas (RN-22)
+- [ ] Mobile primeiro; web com as mesmas telas em seguida
+
+**Pronto quando:** num mesmo aparelho, a Bia conclui, a Ana aprova e os pontos aparecem — no mobile e na web.
+
+## Fase 2 · Telas obrigatórias com dados de exemplo (dias 9 a 14)
 
 - [ ] Tarefa guiada com etapas e temporizador (RN-11)
 - [ ] Modo foco (RN-13, RT-25) e Preciso de ajuda (RN-16)
@@ -50,21 +57,24 @@ supabase/            migrations, políticas de acesso (RLS), seed
 - [ ] Recompensas, Loja e troca com aprovação (RN-15, RN-23, RN-36)
 - [ ] Progresso, habilidades e conquistas (RN-14, RN-33, RN-34)
 - [ ] **Mapa**: imagem de fundo + marcadores por coordenadas, agrupamento e destaque (RN-10b, RN-10c, RT-27)
-- [ ] Painel da semana (RN-20), agenda escolar com dados simulados da FIAP School (RN-26, RT-28)
-- [ ] Vários responsáveis: convite e histórico (RN-04, RN-05, RN-24)
-
-**Pronto quando:** todas as telas obrigatórias do briefing existem no mobile e na web.
-
-## Fase 3 · Acessibilidade, temas e qualidade (dias 15 a 19)
-
-- [ ] Preferências por criança aplicadas via tokens: 4 tamanhos, alto contraste, escuro, Lexend, modo simples, baixo estímulo (RN-40 a RN-44)
-- [ ] Temas do mapa escolhidos pela criança (RN-45)
+- [ ] Painel da semana (RN-20) e agenda escolar com dados simulados da FIAP School (RN-26, RT-28)
+- [ ] Família: filhos, responsáveis, convite simulado e histórico (RN-04, RN-05, RN-24, RN-25)
+- [ ] Preferências de acessibilidade aplicadas via tokens (RN-40 a RN-44) e temas do mapa (RN-45)
 - [ ] Feedbacks, estados vazios e de erro (UX-03)
+
+**Pronto quando:** todas as telas obrigatórias do briefing funcionam com dados de exemplo, no mobile e na web.
+
+## Fase 3 · Integração e qualidade (dias 15 a 19)
+
+- [ ] Projeto no Supabase: aplicar `supabase/migrations` e `supabase/seed.sql`
+- [ ] Login do responsável, criar família, adicionar filho e aceitar convite (RN-02, RN-03, RN-05, RN-08)
+- [ ] Trocar o adaptador local por `dependenciasSupabase` nos dois apps
+- [ ] Sincronização em tempo real entre aparelhos (aprovação, pontos, ajuda)
 - [ ] Alertas: resumo diário + ajuda na hora (RN-27)
-- [ ] Testes de componentes e de acessibilidade automatizados (axe), teste ponta a ponta do fluxo principal
+- [ ] Testes de componentes, de acessibilidade (axe) e ponta a ponta do fluxo principal
 - [ ] Deploy da web (Vercel) e build de preview do mobile (Expo)
 
-**Pronto quando:** sem erros do axe nas telas principais e fluxo principal coberto por teste.
+**Pronto quando:** a criança conclui no celular e o responsável aprova na web, com tudo sincronizado.
 
 ## Fase 4 · Folga, polimento e entrega (dias 20 em diante)
 
@@ -76,9 +86,10 @@ supabase/            migrations, políticas de acesso (RLS), seed
 ## Se o tempo apertar, corte nesta ordem
 
 1. Versão web da área da criança (manter só a web dos pais)
-2. Notificações push reais (mostrar o resumo dentro do app)
-3. Temas Neon e Natal (manter o Clássico)
-4. Convite por e-mail real (simular o aceite)
+2. Sincronização em tempo real (atualizar ao abrir a tela)
+3. Notificações push reais (mostrar o resumo dentro do app)
+4. Temas Neon e Natal (manter o Clássico)
+5. Convite por e-mail real (simular o aceite)
 
 O fluxo principal, a acessibilidade e a Clean Architecture **não entram no corte**: são o centro da nota.
 
