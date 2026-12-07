@@ -23,6 +23,7 @@ export function serializar(e: EstadoEmMemoria): string {
     carteiras: [...e.carteiras],
     recompensas: [...e.recompensas],
     trocas: [...e.trocas],
+    preferencias: [...e.preferencias],
     historico: e.historico,
   };
   return JSON.stringify(s);
@@ -38,6 +39,7 @@ export function desserializar(json: string): EstadoEmMemoria {
     carteiras: new Map(s.carteiras ?? vazio.carteiras),
     recompensas: new Map(s.recompensas ?? vazio.recompensas),
     trocas: new Map(s.trocas ?? vazio.trocas),
+    preferencias: new Map(s.preferencias ?? vazio.preferencias),
     historico: s.historico ?? [],
   };
 }
@@ -84,6 +86,7 @@ export async function dependenciasLocais(
     carteiras: { ...base.carteiras, salvar: comGravacao(base.carteiras.salvar) },
     recompensas: { ...base.recompensas, salvar: comGravacao(base.recompensas.salvar) },
     trocas: { ...base.trocas, salvar: comGravacao(base.trocas.salvar) },
+    preferencias: { ...base.preferencias, salvar: comGravacao(base.preferencias.salvar) },
     historico: { registrar: comGravacao(base.historico.registrar) },
   };
 

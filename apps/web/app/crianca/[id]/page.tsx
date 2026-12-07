@@ -2,24 +2,56 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
-import { carregarMeuDia } from '@rumo/application';
-import { horaMarcada, ORDEM_DOS_TURNOS, type AtividadeDoDia, type Turno } from '@rumo/domain';
+import { useEffect, useState } from 'react';
+import { carregarMeuDia, carregarPreferencias, escolherTemaDoMapa } from '@rumo/application';
+import { horaMarcada, ORDEM_DOS_TURNOS, visaoInicialDoDia, type AtividadeDoDia, type TemaDoMapa, type Turno } from '@rumo/domain';
+import { EscolherTema, MapaDoDia } from '../../../components/mapa';
 import { Selo, type TomDoSelo } from '../../../components/ui';
 import { dataPorExtenso, NOME_DO_LOCAL, NOME_DO_STATUS, NOME_DO_TURNO } from '../../../lib/constantes';
-import { useDados } from '../../../lib/estado';
+import { useApp, useDados } from '../../../lib/estado';
 
-/** Meu dia em Lista (RN-10, RN-10a, RN-10d). O mapa entra na Fase 2. */
+/**
+ * Meu dia (RN-10): na tela grande, Mapa e Lista lado a lado.
+ * Com modo simples, baixo estímulo ou movimento reduzido do sistema, só a Lista (RN-10d, RN-44).
+ */
 export default function MeuDia() {
   const { id } = useParams<{ id: string }>();
-  const { dados } = useDados(async (d) => ({ dia: await carregarMeuDia(d)(id), crianca: await d.criancas.porId(id) }), [id]);
+  const { deps, atualizar } = useApp();
+  const { dados } = useDados(
+    async (d) => ({ dia: await carregarMeuDia(d)(id), crianca: await d.criancas.porId(id), preferencias: await carregarPreferencias(d)(id) }),
+    [id],
+  );
   const [abertos, setAbertos] = useState<Partial<Record<Turno, boolean>>>({});
+  const [escolhendoTema, setEscolhendoTema] = useState(false);
+  const [movimentoReduzido, setMovimentoReduzido] = useState(false);
+
+  useEffect(() => {
+    setMovimentoReduzido(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }, []);
 
   if (!dados?.crianca) return null;
-  const { dia, crianca } = dados;
+  const { dia, crianca, preferencias } = dados;
   const idxAtual = ORDEM_DOS_TURNOS.indexOf(dia.turnoAtual);
+  const comMapa = visaoInicialDoDia(preferencias, movimentoReduzido) === 'mapa';
+  const trocarTema = async (tema: TemaDoMapa) => {
+    await escolherTemaDoMapa(deps)(id, tema);
+    setEscolhendoTema(false);
+    atualizar();
+  };
 
   return (
+    <div className={`dia-grade${comMapa ? '' : ' so-lista'}`}>
+      {comMapa && (
+        <section className="mapa-card" aria-label="Mapa">
+          <div className="mapa-ferramentas">
+            <button type="button" onClick={() => setEscolhendoTema(true)} aria-label="Trocar tema do mapa">
+              🎨 Tema
+            </button>
+          </div>
+          <MapaDoDia marcadores={dia.marcadores} tema={preferencias.temaDoMapa} />
+        </section>
+      )}
+      {escolhendoTema && <EscolherTema atual={preferencias.temaDoMapa} aoEscolher={trocarTema} aoFechar={() => setEscolhendoTema(false)} />}
     <main className="meu-dia">
       <div className="meu-dia-topo">
         <h1>Meu dia, {crianca.nome}</h1>
@@ -65,6 +97,7 @@ export default function MeuDia() {
       })}
       {dia.atividades.length === 0 && <p className="texto-suave">Nenhuma atividade hoje.</p>}
     </main>
+    </div>
   );
 }
 

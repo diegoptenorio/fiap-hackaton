@@ -3,6 +3,9 @@ import type { DadosNovaTarefa } from '@rumo/domain';
 import {
   aprovarTarefas,
   carregarFilaDeAprovacao,
+  carregarPreferencias,
+  escolherTemaDoMapa,
+  salvarAcessibilidade,
   carregarMeuDia,
   concluirEtapaDaTarefa,
   concluirTarefa,
@@ -147,5 +150,16 @@ describe('fila e CRUD (RN-21, RN-22)', () => {
     await excluirTarefa(f.deps)({ tarefaId: 'cama', responsavelId: 'ana' });
     expect((await listarTarefas(f.deps)({ familiaId: 'souza', criancaId: 'bia' })).map((t) => t.id)).toEqual(['licao']);
     expect(f.historico.at(-1)?.acao).toBe('excluiu_tarefa');
+  });
+});
+
+describe('preferências (RN-40 a RN-45)', () => {
+  it('a criança troca o tema; os responsáveis não mexem no tema ao salvar acessibilidade', async () => {
+    const f = depsFalsas();
+    expect((await carregarPreferencias(f.deps)('bia')).temaDoMapa).toBe('classico');
+    await escolherTemaDoMapa(f.deps)('bia', 'neon');
+    const p = await salvarAcessibilidade(f.deps)('bia', { altoContraste: true, temaDoMapa: 'natal' } as never);
+    expect(p.temaDoMapa).toBe('neon');
+    expect(p.altoContraste).toBe(true);
   });
 });

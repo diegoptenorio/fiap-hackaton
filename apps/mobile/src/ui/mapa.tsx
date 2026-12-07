@@ -1,0 +1,174 @@
+import { useState } from 'react';
+import { Image, Modal, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import type { AtividadeDoDia, MarcadorDoMapa, TemaDoMapa } from '@rumo/domain';
+import { horaMarcada } from '@rumo/domain';
+import { PROPORCAO_DO_MAPA, temasDoMapa } from '@rumo/tokens';
+import { NOME_DO_LOCAL, posicionarMarcadores } from '../constantes';
+import { Cartao, Selo } from './componentes';
+import { t } from './tema';
+import classico from '../../assets/mapa/mapa-classico.png';
+import natal from '../../assets/mapa/mapa-natal.png';
+import neon from '../../assets/mapa/mapa-neon.png';
+
+/** Uma imagem de fundo por tema (RT-27). Geradas a partir do protótipo. */
+export const IMAGEM_DO_TEMA: Record<TemaDoMapa, ImageSourcePropType> = { classico, neon, natal };
+
+const BOLHA = 46;
+const BOLHA_AGORA = 60;
+
+/**
+ * Mapa da casa (RN-10b): imagem do tema + marcadores por cômodo.
+ * Destaque para a atividade de agora (RN-10), agrupamento com 3+ (RN-10c), selo de hora (RN-10a).
+ * Não mostra a posição da criança: só ambientes e atividades.
+ */
+export function MapaDoDia({
+  marcadores,
+  tema,
+  aoAbrir,
+}: {
+  marcadores: MarcadorDoMapa[];
+  tema: TemaDoMapa;
+  aoAbrir: (a: AtividadeDoDia) => void;
+}) {
+  const [area, setArea] = useState({ w: 0, h: 0 });
+  const [grupo, setGrupo] = useState<AtividadeDoDia[] | null>(null);
+  const escuro = temasDoMapa[tema].escuro;
+
+  // cabe a imagem inteira na área disponível, mantendo a proporção
+  const largura = Math.min(area.w, area.h * PROPORCAO_DO_MAPA);
+  const altura = largura / PROPORCAO_DO_MAPA;
+
+  return (
+    <View
+      style={[st.area, { backgroundColor: temasDoMapa[tema].fundo }]}
+      onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+    >
+      {largura > 0 && (
+        <View style={{ width: largura, height: altura }} accessibilityLabel="Mapa da casa">
+          <Image source={IMAGEM_DO_TEMA[tema]} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
+          {posicionarMarcadores(marcadores).map((p) => {
+            const m = p.marcador;
+            const agora = m.tipo === 'atividade' ? m.prioritaria : m.contemPrioritaria;
+            const tamanho = m.tipo === 'atividade' && m.prioritaria ? BOLHA_AGORA : BOLHA;
+            const atividade = m.tipo === 'atividade' ? m.atividade : null;
+            const hora = atividade && atividade.execucao.status === 'pendente' ? horaMarcada(atividade.tarefa) : null;
+            return (
+              <Pressable
+                key={p.chave}
+                onPress={() => (m.tipo === 'grupo' ? setGrupo(m.atividades) : aoAbrir(m.atividade))}
+                accessibilityRole="button"
+                accessibilityLabel={p.descricao}
+                style={[st.marcador, { left: (p.x / 100) * largura - 60, top: (p.y / 100) * altura - tamanho - 8, zIndex: agora ? 3 : 2 }]}
+                hitSlop={4}
+              >
+                <View
+                  style={[
+                    st.bolha,
+                    { width: tamanho, height: tamanho, borderRadius: tamanho * 0.3 },
+                    escuro && st.bolhaEscura,
+                    m.tipo === 'atividade' && m.prioritaria && st.bolhaAgora,
+                    m.tipo === 'grupo' && st.bolhaGrupo,
+                    hora ? st.bolhaHora : null,
+                  ]}
+                >
+                  <Text style={{ fontSize: tamanho * 0.52 }}>{m.tipo === 'grupo' ? m.atividades[0]!.tarefa.icone : m.atividade.tarefa.icone}</Text>
+                  {m.tipo === 'grupo' && (
+                    <View style={[st.selo, { backgroundColor: t.cor.primaria }]}>
+                      <Text style={st.seloTexto}>{m.atividades.length}</Text>
+                    </View>
+                  )}
+                  {atividade?.execucao.status === 'confirmada' && (
+                    <View style={[st.selo, { backgroundColor: t.cor.sucesso }]}>
+                      <Text style={st.seloTexto}>✓</Text>
+                    </View>
+                  )}
+                  {atividade?.execucao.status === 'aguardando' && (
+                    <View style={[st.selo, { backgroundColor: '#B45309' }]}>
+                      <Text style={st.seloTexto}>…</Text>
+                    </View>
+                  )}
+                  {hora && (
+                    <View style={st.hora}>
+                      <Text style={st.horaTexto}>{hora}</Text>
+                    </View>
+                  )}
+                </View>
+                <View style={[st.ponta, escuro && st.pontaEscura, m.tipo === 'atividade' && m.prioritaria && { backgroundColor: '#fff' }]} />
+                {/* Rótulo só no destaque e nos grupos, para não poluir o mapa; o leitor de tela sempre lê a descrição */}
+                {(agora || m.tipo === 'grupo') && (
+                  <View style={[st.rotulo, agora && st.rotuloAgora]}>
+                    <Text numberOfLines={1} style={[st.rotuloTexto, agora && { color: t.cor.fundo }]}>
+                      {p.rotulo}
+                    </Text>
+                  </View>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+
+      <Modal visible={!!grupo} transparent animationType="slide" onRequestClose={() => setGrupo(null)}>
+        <Pressable style={st.fundoModal} onPress={() => setGrupo(null)} accessibilityLabel="Fechar" />
+        <View style={st.gaveta}>
+          <View style={st.alca} />
+          <Text style={st.gavetaTitulo} accessibilityRole="header">
+            {grupo ? NOME_DO_LOCAL[grupo[0]!.tarefa.local] : ''}
+          </Text>
+          <Text style={st.gavetaSub}>{grupo?.length} tarefas. Faça na ordem que preferir.</Text>
+          {grupo?.map((a) => (
+            <Pressable
+              key={a.execucao.id}
+              onPress={() => (setGrupo(null), aoAbrir(a))}
+              accessibilityRole="button"
+              accessibilityLabel={`${a.tarefa.titulo}, ${a.tarefa.pontos} pontos`}
+            >
+              <Cartao style={st.itemGrupo}>
+                <Text style={{ fontSize: 26 }}>{a.tarefa.icone}</Text>
+                <Text style={st.itemGrupoTitulo}>{a.tarefa.titulo}</Text>
+                <Selo texto={horaMarcada(a.tarefa) ?? `★ ${a.tarefa.pontos}`} tom={horaMarcada(a.tarefa) ? 'hora' : 'neutro'} />
+              </Cartao>
+            </Pressable>
+          ))}
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  area: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  marcador: { position: 'absolute', width: 120, alignItems: 'center' },
+  bolha: {
+    backgroundColor: t.cor.superficie,
+    borderWidth: 2,
+    borderColor: t.cor.superficie,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#141832',
+    shadowOpacity: 0.28,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 5,
+  },
+  bolhaEscura: { backgroundColor: '#170F38', borderColor: '#3A2A74' },
+  bolhaAgora: { backgroundColor: t.cor.destaque, borderColor: '#fff', borderWidth: 3 },
+  bolhaGrupo: { borderStyle: 'dashed', borderColor: t.cor.primaria },
+  bolhaHora: { borderStyle: 'dashed', borderColor: t.cor.horaMarcada },
+  ponta: { width: 12, height: 12, backgroundColor: t.cor.superficie, transform: [{ rotate: '45deg' }], marginTop: -7 },
+  pontaEscura: { backgroundColor: '#3A2A74' },
+  rotulo: { marginTop: 4, backgroundColor: t.cor.superficie, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, maxWidth: 120 },
+  rotuloAgora: { backgroundColor: t.cor.texto },
+  rotuloTexto: { fontSize: 12, fontWeight: '800', color: t.cor.texto },
+  selo: { position: 'absolute', top: -8, right: -10, minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff', paddingHorizontal: 4 },
+  seloTexto: { color: '#fff', fontSize: 12, fontWeight: '800' },
+  hora: { position: 'absolute', top: -12, backgroundColor: t.cor.horaMarcada, borderRadius: 999, paddingHorizontal: 6 },
+  horaTexto: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  fundoModal: { flex: 1, backgroundColor: 'rgba(12,16,36,.5)' },
+  gaveta: { backgroundColor: t.cor.superficie, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 8 },
+  alca: { width: 44, height: 5, borderRadius: 3, backgroundColor: t.cor.linha, alignSelf: 'center', marginBottom: 6 },
+  gavetaTitulo: { fontSize: 22, fontWeight: '800', color: t.cor.texto },
+  gavetaSub: { fontSize: 15, color: t.cor.textoSuave, marginBottom: 6 },
+  itemGrupo: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 },
+  itemGrupoTitulo: { flex: 1, fontSize: 16, fontWeight: '800', color: t.cor.texto },
+});

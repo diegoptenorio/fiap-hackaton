@@ -1,29 +1,55 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { carregarMeuDia } from '@rumo/application';
-import { horaMarcada, ORDEM_DOS_TURNOS, type AtividadeDoDia, type Turno } from '@rumo/domain';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { carregarMeuDia, carregarPreferencias, escolherTemaDoMapa } from '@rumo/application';
+import { horaMarcada, ORDEM_DOS_TURNOS, visaoInicialDoDia, type AtividadeDoDia, type TemaDoMapa, type Turno } from '@rumo/domain';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { temasDoMapa } from '@rumo/tokens';
+import { useApp } from '../../../src/estado/contexto';
+import { IMAGEM_DO_TEMA, MapaDoDia } from '../../../src/ui/mapa';
 import { useDados } from '../../../src/estado/usar-dados';
 import { dataPorExtenso, NOME_DO_LOCAL, NOME_DO_STATUS, NOME_DO_TURNO } from '../../../src/constantes';
 import { Avatar, Botao, Cartao, Selo, Tela, type TomDoSelo } from '../../../src/ui/componentes';
 import { t } from '../../../src/ui/tema';
 
-/** Meu dia em Lista (RN-10, RN-10a, RN-10d): linha do tempo por turno, uma atividade em destaque. */
+/**
+ * Meu dia (RN-10): Mapa da casa ou Lista por turno, com uma atividade em destaque.
+ * Abre na Lista com modo simples, baixo estímulo ou movimento reduzido do sistema (RN-10d, RN-44).
+ */
 export default function MeuDia() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { dados } = useDados(
     async (d) => {
-      const [dia, crianca, carteira] = await Promise.all([carregarMeuDia(d)(id), d.criancas.porId(id), d.carteiras.daCrianca(id)]);
-      return { dia, crianca, carteira };
+      const [dia, crianca, carteira, preferencias] = await Promise.all([
+        carregarMeuDia(d)(id),
+        d.criancas.porId(id),
+        d.carteiras.daCrianca(id),
+        carregarPreferencias(d)(id),
+      ]);
+      return { dia, crianca, carteira, preferencias };
     },
     [id],
   );
+  const { deps, atualizar } = useApp();
   const [abertos, setAbertos] = useState<Partial<Record<Turno, boolean>>>({});
+  const [visao, setVisao] = useState<'mapa' | 'lista' | null>(null);
+  const [escolhendoTema, setEscolhendoTema] = useState(false);
+  const [movimentoReduzido, setMovimentoReduzido] = useState(false);
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setMovimentoReduzido);
+  }, []);
 
   if (!dados?.crianca) return <Tela />;
-  const { dia, crianca, carteira } = dados;
+  const { dia, crianca, carteira, preferencias } = dados;
   const idxAtual = ORDEM_DOS_TURNOS.indexOf(dia.turnoAtual);
   const abrir = (a: AtividadeDoDia) => router.push(`/tarefa/${a.execucao.id}`);
+  const visaoAtual = visao ?? visaoInicialDoDia(preferencias, movimentoReduzido);
+  const trocarTema = async (tema: TemaDoMapa) => {
+    await escolherTemaDoMapa(deps)(id, tema);
+    setEscolhendoTema(false);
+    atualizar();
+  };
 
   return (
     <Tela>
@@ -44,6 +70,45 @@ export default function MeuDia() {
         </View>
       </View>
 
+      <View style={st.controles}>
+        <View style={st.seg} accessibilityRole="tablist">
+          {(['mapa', 'lista'] as const).map((v) => (
+            <Pressable
+              key={v}
+              onPress={() => setVisao(v)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: visaoAtual === v }}
+              style={[st.segItem, visaoAtual === v && st.segItemSel]}
+            >
+              <Ionicons name={v === 'mapa' ? 'map-outline' : 'list-outline'} size={20} color={visaoAtual === v ? '#fff' : t.cor.textoSuave} />
+              <Text style={[st.segTexto, visaoAtual === v && { color: '#fff' }]}>{v === 'mapa' ? 'Mapa' : 'Lista'}</Text>
+            </Pressable>
+          ))}
+        </View>
+        {visaoAtual === 'mapa' && (
+          <Pressable onPress={() => setEscolhendoTema(true)} accessibilityRole="button" accessibilityLabel="Trocar tema do mapa" style={st.paleta}>
+            <Ionicons name="color-palette-outline" size={24} color={t.cor.textoSuave} />
+          </Pressable>
+        )}
+      </View>
+
+      {visaoAtual === 'mapa' ? (
+        <View style={{ flex: 1 }}>
+          <MapaDoDia marcadores={dia.marcadores} tema={preferencias.temaDoMapa} aoAbrir={abrir} />
+          {dia.agora && (
+            <Cartao style={st.agoraCartao}>
+              <View style={st.agoraIcone}>
+                <Text style={{ fontSize: 26 }}>{dia.agora.tarefa.icone}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={st.agoraRotulo}>Agora · {NOME_DO_LOCAL[dia.agora.tarefa.local]}</Text>
+                <Text style={st.itemTitulo}>{dia.agora.tarefa.titulo}</Text>
+              </View>
+              <Botao titulo="Começar" compacto aoTocar={() => abrir(dia.agora!)} rotulo={`Começar ${dia.agora.tarefa.titulo}`} />
+            </Cartao>
+          )}
+        </View>
+      ) : (
       <ScrollView contentContainerStyle={st.conteudo}>
         {ORDEM_DOS_TURNOS.map((turno, i) => {
           const doTurno = dia.atividades.filter((a) => a.turno === turno);
@@ -90,6 +155,38 @@ export default function MeuDia() {
         })}
         {dia.atividades.length === 0 && <Text style={st.data}>Nenhuma atividade hoje.</Text>}
       </ScrollView>
+      )}
+
+      <Modal visible={escolhendoTema} transparent animationType="slide" onRequestClose={() => setEscolhendoTema(false)}>
+        <Pressable style={st.fundoModal} onPress={() => setEscolhendoTema(false)} accessibilityLabel="Fechar" />
+        <View style={st.gaveta}>
+          <Text style={st.gavetaTitulo} accessibilityRole="header">
+            Tema do mapa
+          </Text>
+          <Text style={st.data}>Escolha o visual da sua casa. Dá para trocar quando quiser.</Text>
+          <View style={st.temas}>
+            {(Object.keys(temasDoMapa) as TemaDoMapa[]).map((tema) => {
+              const sel = preferencias.temaDoMapa === tema;
+              return (
+                <Pressable
+                  key={tema}
+                  onPress={() => trocarTema(tema)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: sel }}
+                  accessibilityLabel={`Tema ${temasDoMapa[tema].nome}`}
+                  style={[st.tema, sel && st.temaSel]}
+                >
+                  <Image source={IMAGEM_DO_TEMA[tema]} style={st.temaImagem} resizeMode="cover" />
+                  <Text style={st.temaNome}>
+                    {temasDoMapa[tema].nome}
+                    {sel ? ' ✓' : ''}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </Modal>
     </Tela>
   );
 }
@@ -169,4 +266,21 @@ const st = StyleSheet.create({
   itemHora: { borderWidth: 2, borderColor: '#B8E0E8', borderStyle: 'dashed' },
   icone: { width: 48, height: 48, borderRadius: 14, backgroundColor: t.cor.superficie2, alignItems: 'center', justifyContent: 'center' },
   itemTitulo: { fontSize: 16, fontWeight: '800', color: t.cor.texto },
+  controles: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
+  seg: { flex: 1, flexDirection: 'row', backgroundColor: t.cor.superficie, borderRadius: 14, padding: 4 },
+  segItem: { flex: 1, minHeight: t.toque.minimo, borderRadius: 10, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  segItemSel: { backgroundColor: t.cor.primaria },
+  segTexto: { fontSize: 15, fontWeight: '800', color: t.cor.textoSuave },
+  paleta: { width: t.toque.minimo, height: t.toque.minimo, alignItems: 'center', justifyContent: 'center' },
+  agoraCartao: { position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  agoraIcone: { width: 52, height: 52, borderRadius: 14, backgroundColor: '#FFF0CC', alignItems: 'center', justifyContent: 'center' },
+  agoraRotulo: { fontSize: 13, fontWeight: '700', color: t.cor.textoSuave },
+  fundoModal: { flex: 1, backgroundColor: 'rgba(12,16,36,.5)' },
+  gaveta: { backgroundColor: t.cor.superficie, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 8 },
+  gavetaTitulo: { fontSize: 22, fontWeight: '800', color: t.cor.texto },
+  temas: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  tema: { flex: 1, borderRadius: 16, borderWidth: 3, borderColor: t.cor.linha, overflow: 'hidden', backgroundColor: t.cor.superficie },
+  temaSel: { borderColor: t.cor.primaria },
+  temaImagem: { width: '100%', height: 150 },
+  temaNome: { fontSize: 15, fontWeight: '800', color: t.cor.texto, padding: 8 },
 });

@@ -1,0 +1,115 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { horaMarcada, type AtividadeDoDia, type MarcadorDoMapa, type TemaDoMapa } from '@rumo/domain';
+import { PROPORCAO_DO_MAPA, temasDoMapa } from '@rumo/tokens';
+import { NOME_DO_LOCAL, posicionarMarcadores } from '../lib/constantes';
+import { Selo } from './ui';
+
+export const imagemDoTema = (tema: TemaDoMapa) => `/mapa/mapa-${tema}.png`;
+
+/**
+ * Mapa da casa (RN-10b): imagem do tema + marcadores por cômodo, destaque da atividade
+ * de agora (RN-10), agrupamento com 3+ (RN-10c) e selo de hora (RN-10a).
+ */
+export function MapaDoDia({ marcadores, tema }: { marcadores: MarcadorDoMapa[]; tema: TemaDoMapa }) {
+  const [grupo, setGrupo] = useState<AtividadeDoDia[] | null>(null);
+  const escuro = temasDoMapa[tema].escuro;
+
+  return (
+    <div className="mapa-area" style={{ background: temasDoMapa[tema].fundo }}>
+      <div className="mapa" style={{ aspectRatio: PROPORCAO_DO_MAPA }} role="group" aria-label="Mapa da casa">
+        <img src={imagemDoTema(tema)} alt="" className="mapa-imagem" />
+        {posicionarMarcadores(marcadores).map((p) => {
+          const m = p.marcador;
+          const agora = m.tipo === 'atividade' ? m.prioritaria : m.contemPrioritaria;
+          const atividade = m.tipo === 'atividade' ? m.atividade : null;
+          const hora = atividade && atividade.execucao.status === 'pendente' ? horaMarcada(atividade.tarefa) : null;
+          const classes = [
+            'marcador',
+            escuro ? 'marcador-escuro' : '',
+            m.tipo === 'atividade' && m.prioritaria ? 'marcador-agora' : '',
+            m.tipo === 'grupo' ? 'marcador-grupo' : '',
+            hora ? 'marcador-hora' : '',
+            agora ? 'marcador-com-agora' : '',
+          ].join(' ');
+          const conteudo = (
+            <>
+              <span className="bolha">
+                <span aria-hidden>{m.tipo === 'grupo' ? m.atividades[0]!.tarefa.icone : m.atividade.tarefa.icone}</span>
+                {m.tipo === 'grupo' && <span className="marcador-selo marcador-selo-n">{m.atividades.length}</span>}
+                {atividade?.execucao.status === 'confirmada' && <span className="marcador-selo marcador-selo-ok">✓</span>}
+                {atividade?.execucao.status === 'aguardando' && <span className="marcador-selo marcador-selo-espera">…</span>}
+                {hora && <span className="marcador-hora-selo">{hora}</span>}
+              </span>
+              <span className="ponta" aria-hidden />
+              <span className="marcador-rotulo">{p.rotulo}</span>
+            </>
+          );
+          const estilo = { left: `${p.x}%`, top: `${p.y}%` };
+          return m.tipo === 'grupo' ? (
+            <button key={p.chave} type="button" className={classes} style={estilo} aria-label={p.descricao} onClick={() => setGrupo(m.atividades)}>
+              {conteudo}
+            </button>
+          ) : (
+            <Link key={p.chave} href={`/tarefa/${m.atividade.execucao.id}`} className={classes} style={estilo} aria-label={p.descricao}>
+              {conteudo}
+            </Link>
+          );
+        })}
+      </div>
+
+      {grupo && (
+        <div className="dialogo-fundo" onClick={() => setGrupo(null)}>
+          <div className="dialogo" role="dialog" aria-modal="true" aria-label={NOME_DO_LOCAL[grupo[0]!.tarefa.local]} onClick={(e) => e.stopPropagation()}>
+            <div className="gaveta-topo">
+              <h2>{NOME_DO_LOCAL[grupo[0]!.tarefa.local]}</h2>
+              <button type="button" className="voltar" onClick={() => setGrupo(null)} aria-label="Fechar">
+                ×
+              </button>
+            </div>
+            <p className="texto-suave">{grupo.length} tarefas. Faça na ordem que preferir.</p>
+            {grupo.map((a) => (
+              <Link key={a.execucao.id} href={`/tarefa/${a.execucao.id}`} className="cartao item-dia" style={{ textDecoration: 'none', color: 'inherit' }}>
+                <span className="icone-tarefa" aria-hidden>
+                  {a.tarefa.icone}
+                </span>
+                <b style={{ flex: 1 }}>{a.tarefa.titulo}</b>
+                <Selo tom={horaMarcada(a.tarefa) ? 'hora' : 'neutro'}>{horaMarcada(a.tarefa) ?? `★ ${a.tarefa.pontos}`}</Selo>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Escolha do tema pela própria criança (RN-45). */
+export function EscolherTema({ atual, aoEscolher, aoFechar }: { atual: TemaDoMapa; aoEscolher: (t: TemaDoMapa) => void; aoFechar: () => void }) {
+  return (
+    <div className="dialogo-fundo" onClick={aoFechar}>
+      <div className="dialogo" role="dialog" aria-modal="true" aria-label="Tema do mapa" onClick={(e) => e.stopPropagation()}>
+        <div className="gaveta-topo">
+          <h2>Tema do mapa</h2>
+          <button type="button" className="voltar" onClick={aoFechar} aria-label="Fechar">
+            ×
+          </button>
+        </div>
+        <p className="texto-suave">Escolha o visual da sua casa. Dá para trocar quando quiser.</p>
+        <div className="temas" role="radiogroup" aria-label="Temas">
+          {(Object.keys(temasDoMapa) as TemaDoMapa[]).map((tema) => (
+            <button key={tema} type="button" role="radio" aria-checked={atual === tema} className="tema" onClick={() => aoEscolher(tema)}>
+              <img src={imagemDoTema(tema)} alt="" />
+              <b>
+                {temasDoMapa[tema].nome}
+                {atual === tema ? ' ✓' : ''}
+              </b>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

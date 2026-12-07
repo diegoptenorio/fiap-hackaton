@@ -1,4 +1,4 @@
-import { carteiraVazia, type Carteira, type Crianca, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
+import { carteiraVazia, PREFERENCIAS_PADRAO, type Preferencias, type Carteira, type Crianca, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
 import type { Dependencias, RegistroDoHistorico } from '@rumo/application';
 
 export interface EstadoEmMemoria {
@@ -8,11 +8,12 @@ export interface EstadoEmMemoria {
   carteiras: Map<string, Carteira>;
   recompensas: Map<string, Recompensa>;
   trocas: Map<string, Troca>;
+  preferencias: Map<string, Preferencias>;
   historico: RegistroDoHistorico[];
 }
 
 export function estadoVazio(): EstadoEmMemoria {
-  return { criancas: new Map(), tarefas: new Map(), execucoes: new Map(), carteiras: new Map(), recompensas: new Map(), trocas: new Map(), historico: [] };
+  return { criancas: new Map(), tarefas: new Map(), execucoes: new Map(), carteiras: new Map(), recompensas: new Map(), trocas: new Map(), preferencias: new Map(), historico: [] };
 }
 
 /**
@@ -59,6 +60,10 @@ export function dependenciasEmMemoria(
     trocas: {
       porId: async (id) => copia(estado.trocas.get(id) ?? null),
       salvar: async (t) => void estado.trocas.set(t.id, copia(t)),
+    },
+    preferencias: {
+      daCrianca: async (c) => ({ ...PREFERENCIAS_PADRAO, ...copia(estado.preferencias.get(c) ?? {}) }),
+      salvar: async (c, p) => void estado.preferencias.set(c, copia(p)),
     },
     historico: { registrar: async (r) => void estado.historico.push(copia(r)) },
     notificador: { pedidoDeAjuda: async (dados) => opcoes.aoPedirAjuda?.(dados) },

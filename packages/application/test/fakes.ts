@@ -1,4 +1,4 @@
-import { carteiraVazia, type Carteira, type Crianca, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
+import { carteiraVazia, PREFERENCIAS_PADRAO, type Preferencias, type Carteira, type Crianca, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
 import type { Dependencias, RegistroDoHistorico } from '../src';
 
 /** Dependências em memória para testar os casos de uso. */
@@ -9,6 +9,7 @@ export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
   const carteiras = new Map<string, Carteira>();
   const recompensas = new Map<string, Recompensa>();
   const trocas = new Map<string, Troca>();
+  const preferencias = new Map<string, Preferencias>();
   const historico: RegistroDoHistorico[] = [];
   const ajudas: unknown[] = [];
   let seq = 0;
@@ -43,6 +44,10 @@ export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
     trocas: {
       porId: async (id) => trocas.get(id) ?? null,
       salvar: async (t) => void trocas.set(t.id, t),
+    },
+    preferencias: {
+      daCrianca: async (c) => preferencias.get(c) ?? PREFERENCIAS_PADRAO,
+      salvar: async (c, p) => void preferencias.set(c, p),
     },
     historico: { registrar: async (r) => void historico.push(r) },
     notificador: { pedidoDeAjuda: async (a) => void ajudas.push(a) },

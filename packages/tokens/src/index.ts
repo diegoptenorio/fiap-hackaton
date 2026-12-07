@@ -113,22 +113,28 @@ export function duracao(ms: number, animacoesLigadas: boolean): number {
 
 /** Temas do mapa (RN-45): uma imagem de fundo por tema (RT-27). */
 export const temasDoMapa = {
-  classico: { nome: 'Clássico', imagem: 'mapa-classico.png', fundo: '#AED394' },
-  neon: { nome: 'Neon', imagem: 'mapa-neon.png', fundo: '#0D0820' },
-  natal: { nome: 'Natal', imagem: 'mapa-natal.png', fundo: '#E8F0F6' },
+  classico: { nome: 'Clássico', imagem: 'mapa-classico.png', fundo: '#AED394', escuro: false },
+  neon: { nome: 'Neon', imagem: 'mapa-neon.png', fundo: '#0D0820', escuro: true },
+  natal: { nome: 'Natal', imagem: 'mapa-natal.png', fundo: '#E8F0F6', escuro: false },
 } as const;
 
+/** Proporção largura/altura das imagens do mapa (todas iguais). */
+export const PROPORCAO_DO_MAPA = 390 / 596;
+
 /**
- * Posição de cada cômodo sobre a imagem do mapa, em % da largura/altura (RT-27).
- * Ajuste quando as imagens finais forem exportadas.
+ * Vagas para marcadores em cada cômodo, em % da largura/altura da imagem (RT-27).
+ * O ponto é onde a "ponta" do marcador encosta no chão. Um cômodo tem até 2 vagas;
+ * com 3 ou mais atividades, o marcador agrupado usa a primeira (RN-10c).
+ * Geradas junto com as imagens em docs/prototipo/fonte (função house_svg).
  */
-export const posicoesNoMapa = {
-  quarto: { x: 46, y: 28 },
-  banheiro: { x: 70, y: 36 },
-  cozinha: { x: 56, y: 58 },
-  sala: { x: 30, y: 52 },
-  fora: { x: 34, y: 80 },
-} as const;
+export const VAGAS_NO_MAPA = {
+  quarto: [{ x: 38.9, y: 29.0 }, { x: 58.3, y: 28.0 }],
+  banheiro: [{ x: 74.0, y: 32.5 }, { x: 87.8, y: 37.7 }],
+  cozinha: [{ x: 65.7, y: 43.3 }, { x: 46.3, y: 51.3 }],
+  sala: [{ x: 15.8, y: 38.4 }, { x: 40.8, y: 38.8 }],
+  fora: [{ x: 19.5, y: 48.6 }, { x: 43.5, y: 60.4 }],
+  escola: [{ x: 64.8, y: 58.7 }],
+} as const satisfies Record<string, readonly { x: number; y: number }[]>;
 
 /** Contraste WCAG entre duas cores hex (#RRGGBB). */
 export function contraste(a: string, b: string): number {

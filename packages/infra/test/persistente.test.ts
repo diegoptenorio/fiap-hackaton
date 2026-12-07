@@ -40,3 +40,13 @@ describe('dados locais persistentes (Fases 1 e 2)', () => {
     expect((await deps.criancas.daFamilia(FAMILIA_EXEMPLO.id)).map((c) => c.nome)).toEqual(['Bia', 'Theo']);
   });
 });
+
+describe('preferências salvas no aparelho (RN-45)', () => {
+  it('tema escolhido continua ao reabrir', async () => {
+    const arm = armazenamentoEmMemoria();
+    const a = await dependenciasLocais(arm);
+    await a.deps.preferencias.salvar(BIA, { ...(await a.deps.preferencias.daCrianca(BIA)), temaDoMapa: 'natal' });
+    const b = await dependenciasLocais(arm);
+    expect((await b.deps.preferencias.daCrianca(BIA)).temaDoMapa).toBe('natal');
+  });
+});

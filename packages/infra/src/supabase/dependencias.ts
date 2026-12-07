@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { carteiraVazia, type Crianca } from '@rumo/domain';
+import { carteiraVazia, PREFERENCIAS_PADRAO, type Crianca, type Preferencias } from '@rumo/domain';
 import type { Dependencias, Notificador } from '@rumo/application';
 import {
   carteiraDaLinha,
@@ -149,6 +149,19 @@ export function dependenciasSupabase(db: SupabaseClient, opcoes: { notificador?:
       },
       async salvar(t) {
         checar('trocas.salvar', await db.from('trocas').upsert(linhaDaTroca(t)));
+      },
+    },
+    preferencias: {
+      async daCrianca(criancaId) {
+        const l = checar(
+          'preferencias.daCrianca',
+          await db.from('preferencias').select('dados').eq('crianca_id', criancaId).maybeSingle<{ dados: Partial<Preferencias> }>(),
+        );
+        return { ...PREFERENCIAS_PADRAO, ...(l?.dados ?? {}) };
+      },
+      async salvar(criancaId, p) {
+        // familia_id é preenchido por trigger a partir da criança
+        checar('preferencias.salvar', await db.from('preferencias').upsert({ crianca_id: criancaId, dados: p }));
       },
     },
     historico: {

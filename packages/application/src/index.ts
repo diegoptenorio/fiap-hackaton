@@ -7,3 +7,4 @@ export * from './casos-de-uso/trocas';
 export * from './casos-de-uso/meu-dia';
 export * from './casos-de-uso/fila';
 export * from './casos-de-uso/tarefas-da-familia';
+export * from './casos-de-uso/preferencias';

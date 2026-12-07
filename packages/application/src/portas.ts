@@ -1,4 +1,4 @@
-import type { Carteira, Crianca, Execucao, Id, Recompensa, Tarefa, Troca } from '@rumo/domain';
+import type { Carteira, Crianca, Execucao, Id, Preferencias, Recompensa, Tarefa, Troca } from '@rumo/domain';
 
 /**
  * Portas (interfaces) que a infraestrutura implementa (RT-12).
@@ -38,6 +38,12 @@ export interface RepositorioDeRecompensas {
 export interface RepositorioDeTrocas {
   porId(id: Id): Promise<Troca | null>;
   salvar(troca: Troca): Promise<void>;
+}
+
+/** Preferências por criança (RN-40 a RN-45). Sem registro salvo, devolve o padrão. */
+export interface RepositorioDePreferencias {
+  daCrianca(criancaId: Id): Promise<Preferencias>;
+  salvar(criancaId: Id, preferencias: Preferencias): Promise<void>;
 }
 
 /** Histórico de quem fez o quê (RN-24). */
@@ -83,6 +89,7 @@ export interface Dependencias {
   carteiras: RepositorioDeCarteiras;
   recompensas: RepositorioDeRecompensas;
   trocas: RepositorioDeTrocas;
+  preferencias: RepositorioDePreferencias;
   historico: Historico;
   notificador: Notificador;
   relogio: Relogio;

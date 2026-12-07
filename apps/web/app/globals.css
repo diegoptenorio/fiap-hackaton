@@ -141,3 +141,45 @@ table.tabela { width: 100%; border-collapse: collapse; }
 .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 1100px) { .com-gaveta { grid-template-columns: 1fr; } .gaveta { position: static; max-height: none; } }
 @media (max-width: 760px) { .lateral { display: none; } .conteudo { padding: 20px 16px; } .abas .aba span { display: none; } }
+
+/* ---------- mapa ---------- */
+.dia-grade { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; padding: 24px 28px 48px; max-width: 1400px; margin: 0 auto; }
+.dia-grade.so-lista { grid-template-columns: minmax(0, 720px); justify-content: center; }
+.dia-grade .meu-dia { padding: 0; max-width: none; margin: 0; align-content: start; }
+.mapa-card { position: relative; border-radius: 24px; overflow: hidden; height: calc(100vh - 124px); min-height: 520px; box-shadow: 0 4px 14px rgba(28,36,64,.08); position: sticky; top: 24px; }
+.mapa-ferramentas { position: absolute; left: 16px; top: 16px; z-index: 5; display: flex; gap: 8px; }
+.mapa-ferramentas button { min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--cor-superficie); font-weight: 800; box-shadow: 0 4px 14px rgba(28,36,64,.12); }
+.mapa-area { position: absolute; inset: 0; display: grid; place-items: center; }
+.mapa { position: relative; height: 100%; max-width: 100%; }
+.mapa-imagem { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.marcador { position: absolute; width: 130px; margin-left: -65px; transform: translateY(calc(-1 * (var(--bolha, 46px) + 8px))); display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; z-index: 2; }
+.marcador-com-agora { z-index: 3; }
+.marcador .bolha { width: var(--bolha, 46px); height: var(--bolha, 46px); border-radius: 14px; background: var(--cor-superficie); border: 2px solid var(--cor-superficie); display: grid; place-items: center; font-size: 24px; position: relative; box-shadow: 0 6px 14px rgba(20,24,50,.28); }
+.marcador .ponta { width: 12px; height: 12px; background: var(--cor-superficie); transform: rotate(45deg); margin-top: -7px; }
+.marcador-rotulo { margin-top: 4px; font-size: 12px; font-weight: 800; background: var(--cor-superficie); padding: 2px 8px; border-radius: 8px; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(28,36,64,.08); }
+.marcador-com-agora .marcador-rotulo { background: var(--cor-texto); color: var(--cor-fundo); }
+/* Rótulo só no destaque e nos grupos; nos outros aparece ao passar o mouse ou focar (o leitor de tela sempre lê) */
+.marcador .marcador-rotulo { visibility: hidden; }
+.marcador-agora .marcador-rotulo, .marcador-grupo .marcador-rotulo, .marcador:hover .marcador-rotulo, .marcador:focus-visible .marcador-rotulo { visibility: visible; }
+.marcador:hover, .marcador:focus-visible { z-index: 4; }
+.marcador-agora { --bolha: 62px; }
+.marcador-agora .bolha { background: var(--cor-destaque); border: 3px solid #fff; font-size: 32px; border-radius: 18px; box-shadow: 0 0 0 6px rgba(255,176,32,.4), 0 10px 20px rgba(20,24,50,.3); }
+.marcador-agora .ponta { background: #fff; }
+.marcador-grupo .bolha { border: 2px dashed var(--cor-primaria); }
+.marcador-hora .bolha { border: 2px dashed var(--cor-hora); }
+.marcador-escuro .bolha { background: #170F38; border-color: #3A2A74; }
+.marcador-escuro .ponta { background: #3A2A74; }
+.marcador-escuro.marcador-agora .bolha { background: #0D0820; border-color: #2DE2E6; box-shadow: 0 0 0 4px rgba(45,226,230,.25), 0 0 26px #2DE2E6; }
+.marcador:focus-visible .bolha { outline: 3px solid var(--cor-primaria); outline-offset: 3px; }
+.marcador-selo { position: absolute; top: -9px; right: -10px; min-width: 22px; height: 22px; border-radius: 11px; border: 2px solid #fff; color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
+.marcador-selo-n { background: var(--cor-primaria); } .marcador-selo-ok { background: var(--cor-sucesso); } .marcador-selo-espera { background: #B45309; }
+.marcador-hora-selo { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--cor-hora); color: #fff; font-size: 11px; font-weight: 800; padding: 0 7px; border-radius: 999px; }
+.agora-mapa { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 6; display: flex; align-items: center; gap: 12px; }
+.dialogo-fundo { position: fixed; inset: 0; background: rgba(12,16,36,.5); display: grid; place-items: center; z-index: 60; padding: 16px; }
+.dialogo { background: var(--cor-superficie); border-radius: 24px; padding: 24px; width: min(560px, 100%); display: grid; gap: 10px; max-height: 90vh; overflow: auto; }
+.temas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tema { border: 3px solid var(--cor-linha); border-radius: 16px; overflow: hidden; text-align: left; background: var(--cor-superficie); }
+.tema[aria-checked='true'] { border-color: var(--cor-primaria); }
+.tema img { display: block; width: 100%; height: 180px; object-fit: cover; }
+.tema b { display: block; padding: 8px 10px; }
+@media (max-width: 1000px) { .dia-grade { grid-template-columns: 1fr; } .mapa-card { position: relative; top: 0; height: 70vh; } }
