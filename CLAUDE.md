@@ -1,0 +1,38 @@
+# CLAUDE.md
+
+Projeto **Rumo**: Hackathon da Pós-Graduação FIAP, tema Parenting Tools. App Web e Mobile para responsáveis acompanharem e gamificarem a rotina de crianças e adolescentes (6 a 18 anos) da FIAP School.
+
+## Leia antes de qualquer tarefa
+
+- `docs/produto/regras-de-negocio.md`: o que o app faz (RN-xx). **Fonte da verdade** para comportamento.
+- `docs/produto/diretrizes-ux-acessibilidade.md`: como o app precisa ser (UX-xx).
+- `docs/produto/regras-tecnicas.md`: stack, arquitetura, qualidade e entrega (RT-xx).
+- `docs/telas.md` e `docs/prototipo/`: protótipo de referência visual. Ao implementar uma tela, siga a tela correspondente.
+- `docs/rastreabilidade.md`: ao concluir uma funcionalidade, preencha as colunas **Código** e **Teste** da linha do requisito.
+
+## Regras do projeto
+
+- **Sem punição** (P-01): nenhuma funcionalidade tira pontos ou expõe a criança. Textos neutros, sem tom de cobrança.
+- **Acessibilidade não é opcional**: alvos de toque ≥ 44 px, status nunca só por cor, respeitar escala de fonte e movimento reduzido do sistema, rótulos para leitores de tela. As preferências por criança (RN-40 a RN-44) valem por cima de qualquer tema.
+- **Clean Architecture** (RT-10 a RT-12): domínio isolado, casos de uso sem dependência de UI, adaptadores por interfaces. Web e mobile consomem os mesmos casos de uso.
+- **Módulos**: painel, tarefas, perfil, configurações (RT-14).
+- **Nomes do domínio em português**, como nos documentos: Família, Responsável, Criança, Tarefa, Etapa, Confirmação, Recompensa, Troca, Habilidade, Conquista, EventoEscolar, Preferências.
+- Cite o ID do requisito (ex.: `RN-21`) em commits, PRs e testes relacionados.
+- Nunca versionar `.env` (use `.env.example`).
+
+## Estrutura
+
+```
+docs/            documentação, protótipos e telas
+apps/web/        (a criar) versão Web
+apps/mobile/     (a criar) versão Mobile
+packages/        (a criar) domínio, casos de uso e design tokens compartilhados
+```
+
+## Stack
+
+A definir. O briefing permite: Web com React, Angular ou Next.js; Mobile com Flutter ou React Native. Atualize esta seção e `docs/produto/regras-tecnicas.md` quando o grupo decidir.
+
+## Protótipos
+
+Os HTMLs de `docs/prototipo/` são gerados pelos scripts em `docs/prototipo/fonte/` (Python). Para mudar uma tela, edite o script e gere de novo; não edite o HTML gerado à mão. As imagens de `docs/prototipo/telas/` são capturas dessas páginas.

@@ -1,0 +1,655 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rumo · Protótipo v1 · área dos responsáveis</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@600;700&family=Chakra+Petch:wght@600;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet"><style>
+.toast{position:absolute;left:16px;right:16px;bottom:100px;z-index:30;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;box-shadow:0 12px 28px rgba(20,24,50,.3)}
+.toast .ti{width:32px;height:32px;border-radius:10px;background:var(--success);display:grid;place-items:center;color:#fff;flex:none}
+.toast .ti svg{width:20px;height:20px}
+.toast .tt{flex:1;font-size:15px;line-height:1.3}
+.toast .tt b{display:block}
+.toast .tt span{opacity:.8;font-size:13px}
+.confirm-item{display:flex;gap:14px;align-items:center;background:var(--surface-2);border-radius:18px;padding:12px;margin-bottom:14px}
+.confirm-item .em{width:64px;height:64px;border-radius:16px;background:var(--surface);display:grid;place-items:center;font-size:34px;flex:none}
+.confirm-item b{display:block;font-size:17px}
+.confirm-item span{font-size:14px;color:var(--muted)}
+.balance{display:flex;justify-content:space-between;font-size:15px;padding:4px 4px;color:var(--muted)}
+.balance b{color:var(--ink)}
+.empty{text-align:center;padding:40px 20px 0}
+.empty .em{width:110px;height:110px;border-radius:32px;margin:0 auto;display:grid;place-items:center;font-size:54px;background:color-mix(in srgb,var(--success) 14%,var(--surface))}
+.empty h3{font-family:var(--font-display);font-size:24px;font-weight:700;margin-top:20px}
+.empty p{font-size:16px;color:var(--muted);margin-top:6px;line-height:1.45}
+
+:root{--font-body:'Atkinson Hyperlegible',system-ui,sans-serif;--font-display:'Sora','Atkinson Hyperlegible',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#D3D8E2;font-family:var(--font-body);color:#1C2440;padding:56px 64px 96px}
+.doc-head{max-width:900px;margin-bottom:48px}
+.doc-head h1{font-family:var(--font-display);font-size:40px;line-height:1.1;font-weight:700}
+.doc-head p{font-size:17px;line-height:1.55;color:#3A4466;margin-top:10px}
+.section{margin-bottom:72px}
+.section>h2{font-family:var(--font-display);font-size:26px;font-weight:700}
+.section>p{font-size:15px;color:#3A4466;margin:4px 0 24px;max-width:780px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start}
+.frame-wrap{width:390px}
+.cap{font-size:14px;color:#3A4466;margin-bottom:10px;line-height:1.4;min-height:40px}
+.cap b{display:block;font-size:16px;color:#1C2440}
+
+.screen{
+  --bg:#EEF2F7;--surface:#FFFFFF;--surface-2:#F1F4F9;--ink:#1C2440;--muted:#56607E;
+  --primary:#3456D9;--on-primary:#FFFFFF;--accent:#FFB020;--on-accent:#1C2440;
+  --success:#12805F;--school:#7247D1;--sched:#0E7490;--line:#DCE2EC;
+  --tab-bg:#FFFFFF;--shadow:0 4px 14px rgba(28,36,64,.10);
+  width:390px;height:844px;position:relative;overflow:hidden;border-radius:44px;
+  background:var(--bg);color:var(--ink);font-family:var(--font-body);
+  box-shadow:0 30px 60px rgba(28,36,64,.25);
+}
+.t-neon{
+  --bg:#0D0820;--surface:#1D1442;--surface-2:#271B57;--ink:#F5F1FF;--muted:#BFB2EA;
+  --primary:#FF3EA5;--on-primary:#12082A;--accent:#2DE2E6;--on-accent:#0D0820;
+  --success:#6EF5A8;--school:#B48CFF;--sched:#5EEAD4;--line:#3A2A74;
+  --tab-bg:#140C30;--shadow:0 0 0 1px #3A2A74;
+}
+
+.t-neon{--font-display:'Chakra Petch','Atkinson Hyperlegible',system-ui,sans-serif}
+.t-neon .ava{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.t-neon .seg span.on,.t-neon .nowcard .go{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.t-neon .nowcard{border-radius:6px;background:rgba(13,8,32,.92)}
+.t-neon .nowcard::before,.t-neon .nowcard::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--primary)}
+.t-neon .nowcard::before{left:-5px;top:-5px;border-right:none;border-bottom:none}
+.t-neon .nowcard::after{right:-5px;bottom:-5px;border-left:none;border-top:none}
+.t-neon .nowcard .tx b{font-family:var(--font-display);text-shadow:1px 0 rgba(255,62,165,.7),-1px 0 rgba(45,226,230,.7)}
+.t-neon .mk.now .lb{font-family:var(--font-display)}
+.t-neon .head .who{text-shadow:1px 0 rgba(255,62,165,.6),-1px 0 rgba(45,226,230,.6)}
+.t-neon .zoom span{border-radius:4px;background:rgba(13,8,32,.85);color:var(--accent)}
+.t-neon .mk .bub{border-radius:8px}
+.t-neon .mk.now .bub{border-radius:10px}
+
+.t-natal{
+  --bg:#EAF1EE;--primary:#B91C3A;--accent:#E9B949;--success:#17734F;--line:#D3E2DA;--ink:#14302A;--muted:#4A645B;
+}
+.t-foco{--bg:#1A2140;--surface:#242D50;--ink:#EEF2FF;--muted:#AAB4D6;--primary:#8FB3FF;--on-primary:#13193A}
+.t-hc{
+  --bg:#000;--surface:#000;--surface-2:#111;--ink:#FFF;--muted:#FFF;--primary:#FFE600;--on-primary:#000;
+  --accent:#FFE600;--on-accent:#000;--success:#7DFF9A;--school:#FFF;--line:#FFF;--tab-bg:#000;--shadow:none;
+}
+.t-dark{
+  --bg:#131A2D;--surface:#1E2640;--surface-2:#27304F;--ink:#F1F4FF;--muted:#B9C2E2;--primary:#86A6FF;--on-primary:#0E1430;
+  --accent:#FFB020;--success:#5BE0B3;--school:#C3A6FF;--sched:#67E8F9;--line:#34406A;--tab-bg:#181F36;--shadow:none;
+  --font-body:'Lexend',system-ui,sans-serif;--font-display:'Lexend',system-ui,sans-serif;
+}
+
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700}
+.status .sig{display:flex;gap:6px;align-items:center}
+.status .sig i{display:block;width:18px;height:10px;border-radius:3px;border:2px solid currentColor}
+.status .sig s{display:block;width:16px;height:10px;background:currentColor;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.head{display:flex;align-items:center;gap:12px;padding:4px 20px 0;height:56px}
+.ava{width:44px;height:44px;border-radius:14px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:19px;flex:none}
+.head .who{flex:1;font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.1}
+.head .who small{display:flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:14px;font-weight:400;color:var(--muted);margin-top:3px}
+.head .who small svg{width:15px;height:15px}
+.pts{display:flex;align-items:center;gap:6px;background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;font-size:16px;box-shadow:var(--shadow)}
+.pts svg{width:18px;height:18px;color:var(--accent)}
+.controls{padding:8px 16px 0;height:60px;display:flex;gap:8px;align-items:center}
+.controls .seg{flex:1}
+.controls .paint{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted);flex:none}
+.controls .paint svg{width:22px;height:22px}
+.seg{display:flex;background:var(--surface);border-radius:14px;padding:4px;box-shadow:var(--shadow)}
+.seg span{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;font-size:15px;font-weight:700;color:var(--muted)}
+.seg span.on{background:var(--primary);color:var(--on-primary)}
+.seg svg{width:20px;height:20px}
+
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:88px;background:var(--tab-bg);display:flex;justify-content:space-around;padding:8px 12px 22px;box-shadow:0 -4px 16px rgba(28,36,64,.08);z-index:20}
+.t-neon .tabbar{border-top:1px solid var(--line)}
+.t-hc .tabbar{border-top:2px solid #fff}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--primary)}
+.tab .pill{padding:4px 18px;border-radius:999px}
+.tab.on .pill{background:color-mix(in srgb,var(--primary) 15%,transparent)}
+.t-hc .tab.on .pill{background:#FFE600;color:#000}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ink);opacity:.8;z-index:30}
+
+/* mapa isometrico */
+.map{position:absolute;left:0;right:0;top:160px;bottom:88px;overflow:hidden}
+.map>svg{position:absolute;left:0;top:0;width:390px;height:596px}
+.zoom{position:absolute;right:14px;top:14px;z-index:8;display:grid;gap:8px}
+.zoom span svg{width:22px;height:22px}
+.zoom span.paint{color:var(--primary)}
+.thm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.thm{border-radius:18px;border:3px solid var(--line);overflow:hidden;background:var(--surface)}
+.thm.on{border-color:var(--primary)}
+.thm .pv{height:150px;overflow:hidden;position:relative}
+.thm .pv>div{position:absolute;left:-58px;top:-22px;transform:scale(.55);transform-origin:0 0;width:390px;height:596px}
+.thm b{display:flex;align-items:center;justify-content:space-between;font-size:15px;padding:8px 10px}
+.thm b svg{width:18px;height:18px;color:var(--primary)}
+.zoom span{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;box-shadow:var(--shadow);font-size:22px;font-weight:700;color:var(--ink)}
+.t-neon .zoom span{border:1px solid var(--line)}
+.mk{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center;width:110px;margin-left:-55px}
+.mk .bub{width:46px;height:46px;border-radius:14px;background:var(--surface);display:grid;place-items:center;font-size:24px;border:2px solid var(--surface);box-shadow:0 6px 14px rgba(20,24,50,.28);position:relative}
+.mk .tail{width:12px;height:12px;background:var(--surface);transform:rotate(45deg);margin-top:-7px;box-shadow:3px 3px 6px rgba(20,24,50,.18)}
+.mk .lb{margin-top:6px;font-size:12px;font-weight:700;background:var(--surface);color:var(--ink);padding:2px 8px;border-radius:8px;white-space:nowrap;box-shadow:var(--shadow)}
+.mk .badge{position:absolute;right:-9px;top:-9px;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;border:2px solid var(--surface);padding:0 5px;font-size:12px;font-weight:800;color:#fff}
+.mk .badge svg{width:12px;height:12px}
+.mk.done .badge{background:var(--success)}
+.mk.cluster .badge{background:var(--primary);color:var(--on-primary);font-size:13px}
+.mk.sched .time{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--sched);color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.mk.sched .bub{border:2px dashed var(--sched);background:color-mix(in srgb,var(--sched) 10%,var(--surface))}
+.mk.done{opacity:.85}
+.mk.school .bub{background:var(--school);border-color:var(--school)}
+.mk.school .tail{background:var(--school)}
+.mk.now .bub{width:62px;height:62px;font-size:32px;border-radius:18px;background:var(--accent);border-color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 40%,transparent),0 10px 20px rgba(20,24,50,.3)}
+.mk.now .tail{background:#fff}
+.mk.now .lb{background:var(--ink);color:var(--bg);font-size:13px}
+.mk.now .halo{position:absolute;left:50%;transform:translate(-50%,0);width:70px;height:34px;border-radius:50%;border:3px solid var(--accent);opacity:.8}
+.t-neon .mk .bub{background:#170F38;border-color:#3A2A74}
+.t-neon .mk .tail{background:#3A2A74}
+.t-neon .mk .lb{background:rgba(13,8,32,.9);border:1px solid var(--line)}
+.t-neon .mk.now .bub{background:#0D0820;border-color:var(--accent);box-shadow:0 0 0 4px rgba(45,226,230,.25),0 0 26px var(--accent)}
+.t-neon .mk.now .tail{background:var(--accent)}
+.t-neon .mk.now .lb{background:var(--accent);color:#0D0820}
+.t-neon .mk.school .bub{background:#2A1660;border-color:var(--school)}
+.t-neon .mk.sched .bub{background:#0F2A33}
+
+.nowcard{position:absolute;left:12px;right:12px;bottom:12px;z-index:9;background:var(--surface);border-radius:20px;padding:10px 10px 10px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 26px rgba(20,24,50,.22)}
+.nowcard .ic{width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--accent) 30%,var(--surface));display:grid;place-items:center;font-size:28px;flex:none}
+.nowcard .tx{flex:1;line-height:1.25}
+.nowcard .tx small{font-size:13px;font-weight:700;color:var(--muted)}
+.nowcard .tx b{display:block;font-size:17px}
+.nowcard .go{background:var(--primary);color:var(--on-primary);font-weight:800;border-radius:14px;min-height:48px;padding:0 16px;display:flex;align-items:center;font-size:16px}
+.t-neon .nowcard{border:1px solid var(--accent);box-shadow:0 0 20px rgba(45,226,230,.25)}
+
+.scrim{position:absolute;inset:0;background:rgba(12,16,36,.5);z-index:15}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-radius:28px 28px 0 0;padding:12px 20px 40px;box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-family:var(--font-display);font-size:22px;line-height:1.2;font-weight:700}
+.sheet .sub{font-size:15px;color:var(--muted);margin:4px 0 16px;line-height:1.4}
+
+/* lista */
+.scroll{position:absolute;left:0;right:0;top:160px;bottom:88px;overflow:hidden;padding:2px 16px 0}
+.period{display:flex;align-items:center;justify-content:space-between;margin:14px 4px 8px;font-size:15px;font-weight:700}
+.period .l{display:flex;align-items:center;gap:8px}
+.period .l svg{width:18px;height:18px;color:var(--muted)}
+.period .r{font-size:13px;color:var(--muted);font-weight:700}
+.period .now-tag{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:2px 10px;font-size:12px}
+.hero{background:var(--surface);border-radius:24px;padding:14px;box-shadow:var(--shadow);border:2px solid var(--accent)}
+.hero .top{display:flex;gap:14px;align-items:center}
+.tile{width:84px;height:84px;border-radius:20px;background:color-mix(in srgb,var(--accent) 28%,var(--surface));display:grid;place-items:center;font-size:44px;flex:none}
+.hero h3{font-family:var(--font-display);font-size:22px;line-height:1.2;font-weight:700}
+.meta{font-size:15px;color:var(--muted);margin-top:4px;line-height:1.35}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink);margin-top:8px}
+.chip svg{width:14px;height:14px}
+.chip.p{background:color-mix(in srgb,var(--accent) 25%,var(--surface))}
+.chip.choice{background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--primary)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:16px;font-weight:800;font-size:17px;background:var(--primary);color:var(--on-primary);width:100%}
+.btn svg{width:22px;height:22px}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.soft{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.hero .btn{margin-top:12px}
+.card{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:18px;padding:10px 12px;box-shadow:var(--shadow);min-height:68px;margin-bottom:8px}
+.card .ic{width:48px;height:48px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;font-size:26px;flex:none}
+.card .tx{flex:1;line-height:1.25}
+.card .tx b{display:block;font-size:16px}
+.card .tx span{font-size:14px;color:var(--muted)}
+.st{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.st.done{background:color-mix(in srgb,var(--success) 15%,var(--surface));color:var(--success)}
+.st.time{background:color-mix(in srgb,var(--sched) 14%,var(--surface));color:var(--sched)}
+.st.sch{background:color-mix(in srgb,var(--school) 14%,var(--surface));color:var(--school)}
+.card.school{border-left:5px solid var(--school)}
+.card.sched{border:2px dashed color-mix(in srgb,var(--sched) 50%,transparent)}
+.collapsed{display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border-radius:16px;padding:0 16px;min-height:52px;font-weight:700;margin-bottom:8px;font-size:15px}
+.collapsed span:last-child{color:var(--muted);font-size:14px}
+
+/* tarefa */
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 16px;height:60px}
+.iconbtn{width:48px;height:48px;border-radius:14px;background:var(--surface);display:grid;place-items:center;box-shadow:var(--shadow);flex:none}
+.iconbtn svg{width:22px;height:22px}
+.topbar .ttl{flex:1;font-family:var(--font-display);font-size:19px;font-weight:700;line-height:1.15}
+.steps-dots{display:flex;gap:6px;padding:6px 20px 0}
+.steps-dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps-dots i.ok{background:var(--success)}
+.steps-dots i.cur{background:var(--primary)}
+.step-card{margin:14px 16px 0;background:var(--surface);border-radius:24px;padding:18px;box-shadow:var(--shadow);text-align:center}
+.step-card .n{font-size:14px;font-weight:700;color:var(--muted)}
+.step-card .big{font-size:68px;line-height:1;margin:12px 0 10px}
+.step-card h3{font-family:var(--font-display);font-size:22px;line-height:1.25;font-weight:700}
+.timer{display:flex;align-items:center;gap:16px;margin:12px 16px 0;background:var(--surface);border-radius:22px;padding:12px 16px;box-shadow:var(--shadow)}
+.timer svg{width:76px;height:76px;flex:none}
+.timer .tt b{font-family:var(--font-display);font-size:28px;line-height:1;display:block}
+.timer .tt span{font-size:15px;color:var(--muted)}
+.mini-steps{margin:10px 16px 0;display:grid;gap:4px}
+.mini-steps div{display:flex;align-items:center;gap:10px;font-size:15px;padding:6px 10px;border-radius:12px}
+.mini-steps div.cur{background:color-mix(in srgb,var(--primary) 10%,var(--surface));font-weight:700}
+.mini-steps em{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--line);flex:none}
+.mini-steps .ok em{background:var(--success);color:#fff}
+.mini-steps .cur em{background:var(--primary);color:var(--on-primary)}
+.actions{position:absolute;left:16px;right:16px;bottom:34px;display:grid;gap:10px}
+.actions .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions .two .btn{font-size:16px;gap:6px;padding:0 8px}
+.help{background:#FFF1D6;color:#7A4A00}
+.t-foco .help{background:#33405F;color:#FFE3A3}
+.focus-wrap{text-align:center;padding:24px 24px 0}
+.focus-wrap .lbl{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);background:var(--surface);border-radius:999px;padding:8px 14px}
+.focus-wrap .lbl svg{width:18px;height:18px}
+.focus-wrap h2{font-family:var(--font-display);font-size:28px;margin-top:28px;line-height:1.2;font-weight:700}
+.focus-wrap .subj{font-size:17px;color:var(--muted);margin-top:4px}
+.ring{width:260px;height:260px;margin:28px auto 0;position:relative}
+.ring svg{width:260px;height:260px}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center}
+.ring .c b{font-family:var(--font-display);font-size:60px;line-height:1;font-weight:700}
+.ring .c span{font-size:16px;color:var(--muted)}
+.done-wrap{text-align:center;padding:40px 24px 0}
+.done-wrap .badge{width:120px;height:120px;border-radius:36px;margin:30px auto 0;background:var(--success);color:#fff;display:grid;place-items:center}
+.done-wrap .badge svg{width:64px;height:64px}
+.done-wrap h2{font-family:var(--font-display);font-size:28px;margin-top:28px;line-height:1.2;font-weight:700}
+.done-wrap p{font-size:17px;color:var(--muted);margin-top:8px;line-height:1.45}
+.reward{display:flex;gap:10px;margin:24px 16px 0}
+.reward>div{flex:1;background:var(--surface);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.reward b{display:block;font-family:var(--font-display);font-size:20px;font-weight:700}
+.reward span{font-size:14px;color:var(--muted)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--success);border-radius:4px}
+.title-xl{font-family:var(--font-display);font-size:26px;font-weight:700;padding:8px 20px 0;line-height:1.15}
+.pbox{display:flex;gap:10px;margin:14px 16px 0}
+.pbox>div{flex:1;background:var(--surface);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.pbox b{font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1;display:block}
+.pbox span{font-size:14px;color:var(--muted)}
+.kicker{font-size:15px;font-weight:700;color:var(--muted);margin:16px 4px 8px}
+.skill{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:16px;padding:8px 12px;margin-bottom:6px;box-shadow:var(--shadow)}
+.skill .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none;background:var(--surface-2)}
+.skill .tx{flex:1}
+.skill .tx div{display:flex;justify-content:space-between;font-size:15px;font-weight:700}
+.skill .tx small{font-size:13px;color:var(--muted);font-weight:400}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.bdg{text-align:center;font-size:12px;font-weight:700;line-height:1.25}
+.bdg i{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 6px;border-radius:16px;font-size:28px;font-style:normal;background:color-mix(in srgb,var(--accent) 25%,var(--surface))}
+.bdg.lock{color:var(--muted)}
+.bdg.lock i{background:var(--surface-2);filter:grayscale(1);opacity:.5}
+.week{display:flex;justify-content:space-between;background:var(--surface);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow)}
+.week div{text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+.week i{display:block;width:32px;height:32px;border-radius:10px;margin:6px auto 0;background:var(--surface-2)}
+.week i.f{background:var(--success)}
+.week i.h{background:var(--accent)}
+.wallet{margin:12px 16px 0;background:var(--primary);color:var(--on-primary);border-radius:22px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.wallet b{display:block;font-family:var(--font-display);font-size:32px;font-weight:700;line-height:1.1}
+.wallet span{font-size:14px;opacity:.9}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:var(--surface);border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+.item .em{height:72px;border-radius:14px;display:grid;place-items:center;font-size:38px;background:var(--surface-2)}
+.item b{display:block;font-size:15px;margin-top:8px;line-height:1.25;min-height:38px}
+.item .cost{font-size:14px;color:var(--muted);margin:4px 0 8px;font-weight:700}
+.item .btn{min-height:44px;font-size:15px;border-radius:12px}
+.login{padding:44px 24px 0;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--ink)}
+.logo i{width:40px;height:40px;border-radius:12px;background:var(--primary);display:grid;place-items:center;color:#fff}
+.logo i svg{width:24px;height:24px}
+.login h2{font-family:var(--font-display);font-size:24px;margin-top:44px;line-height:1.2;font-weight:700}
+.login p{font-size:16px;color:var(--muted);margin-top:6px}
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+.who-card{background:var(--surface);border-radius:24px;padding:20px 10px;box-shadow:var(--shadow)}
+.who-card i{display:grid;place-items:center;width:88px;height:88px;margin:0 auto;border-radius:26px;font-family:var(--font-display);font-size:36px;font-weight:700;font-style:normal;color:#fff}
+.who-card b{display:block;font-family:var(--font-display);font-size:19px;margin-top:12px}
+.pin-dots{display:flex;gap:18px;justify-content:center;margin-top:24px}
+.pin-dots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--primary)}
+.pin-dots i.f{background:var(--primary)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 22px 0}
+.keypad span{height:68px;border-radius:20px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-size:26px;font-weight:600;box-shadow:var(--shadow)}
+.keypad span.x{background:transparent;box-shadow:none;font-size:15px;font-family:var(--font-body);color:var(--muted);font-weight:700}
+.t-hc .hero{border:3px solid #FFE600}
+.t-hc .card,.t-hc .hero,.t-hc .pts{border:2px solid #fff}
+.t-hc .tile{background:#222}
+.fs4 .hero h3{font-size:32px}
+.fs4 .meta{font-size:20px}
+.fs4 .btn{font-size:24px;min-height:72px}
+.fs4 .head .who{font-size:26px}
+.fs4 .period{font-size:20px}
+.fs4 .tab{font-size:16px}
+.next-line{display:flex;align-items:center;gap:12px;border:2px solid var(--ink);border-radius:20px;padding:14px 16px;margin-top:16px;font-weight:700;font-size:20px}
+.t-dark .card,.t-dark .hero{line-height:1.5}
+.t-dark .chip.p{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+
+.toast{position:absolute;left:16px;right:16px;bottom:100px;z-index:30;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 12px 12px 14px;box-shadow:0 12px 28px rgba(20,24,50,.3)}
+.toast .ti{width:32px;height:32px;border-radius:10px;background:var(--success);display:grid;place-items:center;color:#fff;flex:none}
+.toast .ti svg{width:20px;height:20px}
+.toast .tt{flex:1;font-size:15px;line-height:1.3}
+.toast .tt b{display:block}
+.toast .tt span{opacity:.8;font-size:13px}
+.toast .undo{font-weight:800;color:#9FB4FF;font-size:15px;padding:0 6px;min-height:44px;display:flex;align-items:center}
+.empty{text-align:center;padding:60px 20px 0}
+.empty .em{width:110px;height:110px;border-radius:32px;margin:0 auto;display:grid;place-items:center;font-size:54px;background:color-mix(in srgb,var(--success) 14%,var(--surface))}
+.empty h3{font-family:var(--font-display);font-size:22px;font-weight:700;margin-top:20px}
+.empty p{font-size:15px;color:var(--muted);margin-top:6px;line-height:1.45}
+.banner{display:flex;gap:10px;align-items:center;background:#FDE8EC;color:#8A1C33;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35;margin-bottom:10px}
+.banner svg{width:22px;height:22px;flex:none}
+.banner b{display:block}
+.prog{display:flex;gap:6px;padding:0 20px;margin-top:2px}
+.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--primary)}
+.check{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;padding:12px;box-shadow:var(--shadow);margin-bottom:8px;min-height:64px}
+.check .c{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.check.ok .c{background:var(--success);border-color:var(--success);color:#fff}
+.check .c svg{width:18px;height:18px}
+.check .tx{flex:1;line-height:1.3}
+.check .tx b{display:block;font-size:16px}
+.check.ok .tx b{text-decoration:line-through;color:var(--muted)}
+.check .tx span{font-size:13px;color:var(--muted)}
+.colors{display:flex;gap:10px}
+.colors i{width:40px;height:40px;border-radius:12px;display:block}
+.colors i.on{outline:3px solid var(--ink);outline-offset:2px}
+.invite-hero{text-align:center;padding:30px 24px 0}
+.invite-hero .avs{display:flex;justify-content:center;margin-bottom:18px}
+.invite-hero .avs i{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;font-style:normal;font-family:var(--font-display);font-weight:700;font-size:26px;border:4px solid var(--bg);margin:0 -6px}
+.invite-hero h2{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.25}
+.invite-hero p{font-size:16px;color:var(--muted);margin-top:8px;line-height:1.45}
+
+.ptabbar{position:absolute;left:0;right:0;bottom:0;height:88px;background:var(--tab-bg);display:flex;justify-content:space-around;padding:8px 8px 22px;box-shadow:0 -4px 16px rgba(28,36,64,.08);z-index:20}
+.ptab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted);position:relative}
+.ptab svg{width:24px;height:24px}
+.ptab .pill{padding:4px 16px;border-radius:999px;position:relative}
+.ptab.on{color:var(--primary)}
+.ptab.on .pill{background:color-mix(in srgb,var(--primary) 15%,transparent)}
+.ptab .dot{position:absolute;top:-2px;right:6px;min-width:20px;height:20px;border-radius:10px;background:#D92D4B;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--tab-bg)}
+.ptop{display:flex;align-items:center;gap:12px;padding:4px 20px 0;height:60px}
+.ptop h1{flex:1;font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.1}
+.ptop h1 small{display:block;font-family:var(--font-body);font-size:14px;font-weight:400;color:var(--muted);margin-top:3px}
+.pbody{position:absolute;left:0;right:0;top:104px;bottom:88px;overflow:hidden;padding:4px 16px 0}
+.pbody.full{bottom:0}
+.kids{display:flex;gap:8px;margin-bottom:12px}
+.kid{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);font-weight:700;font-size:15px}
+.kid i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;font-style:normal;font-family:var(--font-display);font-size:14px}
+.kid.on{background:var(--ink);color:var(--bg)}
+.kid.all{padding:0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1}
+.stat span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:6px;font-weight:700}
+.stat span i{width:10px;height:10px;border-radius:3px;display:block}
+.weekbox{background:var(--surface);border-radius:20px;padding:14px;box-shadow:var(--shadow);margin-top:10px}
+.weekbox .h{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-bottom:10px}
+.weekbox .h span{color:var(--muted);font-size:13px}
+.wcols{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:108px}
+.wcol{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wcol .stack{width:24px;display:flex;flex-direction:column-reverse;border-radius:6px;overflow:hidden}
+.wcol .stack i{display:block}
+.wcol span{font-size:12px;font-weight:700;color:var(--muted)}
+.wcol.today span{color:var(--primary)}
+.wcol.today .stack{outline:2px solid var(--primary);outline-offset:2px}
+.alert{display:flex;gap:12px;align-items:center;background:#FFF1D6;border-radius:18px;padding:12px;margin-top:10px;color:#5A3700}
+.alert .ai{width:42px;height:42px;border-radius:12px;background:#FFDFA0;display:grid;place-items:center;font-size:22px;flex:none}
+.alert .tx{flex:1;font-size:14px;line-height:1.35}
+.alert .tx b{display:block;font-size:15px}
+.alert .go{font-weight:800;font-size:14px;background:#5A3700;color:#fff;border-radius:12px;padding:0 12px;min-height:40px;display:flex;align-items:center}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font-size:15px;font-weight:700}
+.sec a{font-size:14px;color:var(--primary);text-decoration:none}
+.row{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);min-height:64px;margin-bottom:8px}
+.row .ic{width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:24px;flex:none;position:relative}
+.row .ic .who{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:7px;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid var(--surface);font-style:normal}
+.row .tx{flex:1;line-height:1.3;min-width:0}
+.row .tx b{display:block;font-size:15px}
+.row .tx span{font-size:13px;color:var(--muted)}
+.row .end{color:var(--muted)}
+.row .end svg{width:20px;height:20px}
+.cb{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.cb.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.cb svg{width:16px;height:16px}
+.ok-btn{min-height:44px;padding:0 12px;border-radius:12px;background:color-mix(in srgb,var(--success) 14%,var(--surface));color:var(--success);font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px}
+.ok-btn svg{width:18px;height:18px}
+.proof{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#C9D6EA,#8EA4C8);display:grid;place-items:center;color:#fff;flex:none}
+.proof svg{width:20px;height:20px}
+.bulk{position:absolute;left:16px;right:16px;bottom:100px;z-index:10;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:0 10px 24px rgba(20,24,50,.3)}
+.bulk span{flex:1;font-weight:700;font-size:15px}
+.bulk .btn{width:auto;padding:0 18px;min-height:48px;font-size:16px;background:var(--success);color:#fff}
+.fab{position:absolute;right:16px;bottom:104px;z-index:10;height:56px;padding:0 20px;border-radius:18px;background:var(--primary);color:#fff;display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;box-shadow:0 10px 24px rgba(52,86,217,.35)}
+.fab svg{width:22px;height:22px}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.tag.blue{background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--primary)}
+.tag.green{background:color-mix(in srgb,var(--success) 14%,var(--surface));color:var(--success)}
+.tag.amber{background:#FFF1D6;color:#8A5300}
+.tag.purple{background:color-mix(in srgb,var(--school) 14%,var(--surface));color:var(--school)}
+.tag.gray{background:var(--surface-2);color:var(--muted)}
+.subseg{display:flex;background:var(--surface-2);border-radius:14px;padding:4px;margin-bottom:12px}
+.subseg span{flex:1;text-align:center;min-height:40px;display:grid;place-items:center;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted)}
+.subseg span.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+/* formulario */
+.field{margin-bottom:14px}
+.field>label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px}
+.field>label em{font-style:normal;font-weight:400;color:var(--muted)}
+.input{min-height:52px;border-radius:14px;background:var(--surface);border:2px solid var(--line);display:flex;align-items:center;padding:0 14px;font-size:16px;gap:10px}
+.input.focus{border-color:var(--primary)}
+.input .ph{color:var(--muted)}
+.input svg{width:20px;height:20px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:0 14px;border-radius:12px;background:var(--surface);border:2px solid var(--line);display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
+.opt.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--surface));color:var(--primary)}
+.opt.sq{width:48px;padding:0;justify-content:center;font-size:24px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.days span{height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--surface);border:2px solid var(--line);font-size:15px}
+.days span.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.levels{display:grid;gap:8px}
+.level{display:flex;gap:12px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.level.on{border-color:var(--primary)}
+.level .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.level.on .rd{border:7px solid var(--primary)}
+.level b{display:block;font-size:15px}
+.level span{font-size:13px;color:var(--muted)}
+.stepper{display:flex;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.stepper span{width:52px;height:48px;display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--primary)}
+.stepper b{flex:1;text-align:center;font-family:var(--font-display);font-size:20px}
+.sw{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.sw .tx{flex:1;line-height:1.3}
+.sw .tx b{display:block;font-size:15px}
+.sw .tx span{font-size:13px;color:var(--muted)}
+.tg{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg.on{background:var(--success)}
+.tg.on::after{left:23px}
+.steplist .st-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:0 10px;min-height:46px;margin-bottom:6px;font-size:15px}
+.steplist .st-row em{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.steplist .st-row svg{width:18px;height:18px;color:var(--muted);margin-left:auto}
+.addline{display:flex;align-items:center;gap:8px;color:var(--primary);font-weight:800;font-size:15px;min-height:44px}
+.addline svg{width:20px;height:20px}
+.savebar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 30px;background:linear-gradient(transparent,var(--bg) 30%);z-index:10}
+.slider{position:relative;height:44px;display:flex;align-items:center}
+.slider .track{position:absolute;left:12px;right:12px;height:6px;border-radius:3px;background:var(--line)}
+.slider .fill{position:absolute;left:12px;width:58%;height:6px;border-radius:3px;background:var(--primary)}
+.slider .stops{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center}
+.slider .stops i{width:24px;height:24px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-style:normal}
+.slider .stops i.done{border-color:var(--primary)}
+.slider .stops i.cur{width:30px;height:30px;background:var(--primary);border:4px solid #fff;box-shadow:0 2px 8px rgba(52,86,217,.4)}
+.slider-l{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700;padding:0 4px}
+.slider-l span:nth-child(1){font-size:13px}.slider-l span:nth-child(2){font-size:15px}.slider-l span:nth-child(3){font-size:17px}.slider-l span:nth-child(4){font-size:19px}
+.preview{border-radius:18px;padding:12px;background:var(--surface);box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.preview .pv{width:84px;height:84px;border-radius:14px;flex:none;overflow:hidden;display:grid;place-items:center;font-size:12px;font-weight:700}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th{border-radius:14px;border:2px solid var(--line);overflow:hidden;background:var(--surface)}
+.th.on{border-color:var(--primary)}
+.th i{display:block;height:58px}
+.th b{display:block;font-size:13px;padding:6px 8px}
+.notif{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border-radius:22px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);color:#1C2440}
+.notif .nh{display:flex;align-items:center;gap:8px;font-size:13px;color:#56607E}
+.notif .nh i{width:22px;height:22px;border-radius:6px;background:#3456D9;display:grid;place-items:center;color:#fff}
+.notif .nh i svg{width:14px;height:14px}
+.notif .nh span{margin-left:auto}
+.notif b{display:block;font-size:15px;margin-top:6px}
+.notif p{font-size:14px;line-height:1.4;margin-top:2px}
+.lock{position:absolute;inset:0;background:linear-gradient(160deg,#2B3A73,#6B4B9A 60%,#B35F8A);padding:60px 14px 0}
+.lock .clock{text-align:center;color:#fff;font-family:var(--font-display);font-size:72px;font-weight:600;line-height:1}
+.lock .date{text-align:center;color:#fff;font-size:17px;margin:6px 0 40px;opacity:.9}
+.plogin{padding:40px 24px 0}
+.plogin h2{font-family:var(--font-display);font-size:26px;font-weight:700;margin-top:36px;line-height:1.2}
+.plogin p{font-size:16px;color:var(--muted);margin:6px 0 24px;line-height:1.4}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin:16px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.person{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);margin-bottom:8px;min-height:64px}
+.person .av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
+.person .tx{flex:1;line-height:1.3}
+.person .tx b{display:block;font-size:16px}
+.person .tx span{font-size:13px;color:var(--muted)}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl .ev{position:relative;margin-bottom:12px}
+.tl .ev::before{content:"";position:absolute;left:-20px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--primary)}
+.tl .day{font-size:13px;font-weight:800;color:var(--muted);margin:0 0 6px -22px;padding-left:22px}
+.synced{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--school) 10%,var(--surface));color:var(--school);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;margin-bottom:12px}
+.synced svg{width:22px;height:22px}
+</style></head><body>
+<header class="doc-head"><h1>Rumo: área dos responsáveis (v1)</h1>
+<p>Protótipo estático, versão mobile (390 × 844), com o mesmo design system do app do aluno. Menu com 4 abas: Semana, Aprovar, Rotina e Família. Cada tela traz os requisitos que atende.</p></header>
+<section class="section"><h2>0. Primeiro acesso</h2><p>O responsável cria a conta da família, cadastra o primeiro filho e segue um checklist curto. O segundo responsável entra por convite.</p><div class="row"><div class="frame-wrap"><div class="cap"><b>Criar conta</b>RN-03 · RN-08</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="topbar"><div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></div><div class="ttl">Criar conta da família</div></div>
+<div class="prog"><i class="on"></i><i></i><i></i></div>
+<div class="pbody full" style="top:118px">
+<p style="font-size:15px;color:var(--muted);margin:4px 2px 16px;line-height:1.45">Você será o primeiro responsável. Depois dá para convidar outra pessoa com as mesmas permissões.</p>
+<div class="field"><label>Seu nome</label><div class="input">Ana Souza</div></div>
+<div class="field"><label>E-mail</label><div class="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>ana.souza@email.com</div></div>
+<div class="field"><label>Senha <em>mínimo 8 caracteres</em></label><div class="input focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>••••••••••</span></div></div>
+<div class="field"><label>Nome da família <em>aparece para os filhos</em></label><div class="input">Família Souza</div></div>
+<div class="sw" style="margin-top:4px"><div class="tx"><b>Concordo com os termos de uso</b><span>e com a política de privacidade para dados de crianças</span></div><span class="tg on"></span></div>
+</div><div class="savebar"><div class="btn">Criar conta</div></div><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Adicionar filho</b>RN-25 · RN-26 escola · RN-40 a RN-44</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="topbar"><div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></div><div class="ttl">Adicionar filho</div></div>
+<div class="prog"><i class="on"></i><i class="on"></i><i></i></div>
+<div class="pbody full" style="top:118px">
+<div class="field"><label>Nome</label><div class="input focus">Bia</div></div>
+<div class="field"><label>Data de nascimento</label><div class="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>14/03/2017 <span class="ph" style="margin-left:auto">9 anos</span></div></div>
+<div class="field"><label>Escola <em>vincula a agenda escolar</em></label><div class="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>FIAP School · 5º ano B</div></div>
+<div class="field"><label>Cor do perfil</label><div class="colors"><i class="on" style="background:#3456D9"></i><i class="" style="background:#12805F"></i><i class="" style="background:#B35F8A"></i><i class="" style="background:#E07A1F"></i><i class="" style="background:#7247D1"></i><i class="" style="background:#0E7490"></i></div></div>
+<div class="field"><label>Acessibilidade <em>pode ajustar depois</em></label><div class="opts"><span class="opt">Texto maior</span><span class="opt">Alto contraste</span><span class="opt">Leitura facilitada</span><span class="opt">Modo simples</span><span class="opt">Baixo estímulo</span></div></div>
+</div><div class="savebar"><div class="btn">Salvar e continuar</div></div><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Primeiros passos</b>RN-08</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="prog" style="margin-top:12px"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+<div class="pbody full" style="top:70px">
+<h2 style="font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1.2;margin:8px 2px 4px">Primeiros passos</h2>
+<p style="font-size:15px;color:var(--muted);margin:0 2px 16px;line-height:1.45">Com isso a Bia já consegue usar o app. Leva uns 5 minutos.</p>
+<div class="check ok"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="tx"><b>Criar a conta da família</b><span>Feito</span></div></div><div class="check ok"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="tx"><b>Adicionar a Bia</b><span>Feito</span></div></div><div class="check"><span class="c"></span><div class="tx"><b>Criar a primeira tarefa</b><span>Sugestões prontas para começar rápido</span></div><span class=end><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="check"><span class="c"></span><div class="tx"><b>Cadastrar uma recompensa</b><span>Ex.: escolher o filme de sexta</span></div><span class=end><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="check"><span class="c"></span><div class="tx"><b>Convidar outro responsável</b><span>Opcional</span></div><span class=end><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
+<div class="savebar"><div class="btn">Criar a primeira tarefa</div><div style="text-align:center;font-size:15px;font-weight:700;color:var(--muted);margin-top:12px">Fazer depois</div></div><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Aceitar convite</b>RN-04 · RN-05</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="invite-hero"><div class="avs"><i style="background:#B35F8A">A</i><i style="background:#3456D9">B</i><i style="background:#12805F">T</i></div>
+<h2>Ana convidou você para a Família Souza</h2><p>Você terá as mesmas permissões que a Ana: acompanhar a Bia e o Theo, aprovar tarefas e editar a rotina.</p></div>
+<div style="padding:24px 24px 0">
+<div class="field"><label>E-mail</label><div class="input" style="background:var(--surface-2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>carlos.souza@email.com</div></div>
+<div class="field"><label>Crie sua senha</label><div class="input focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="ph">Mínimo 8 caracteres</span></div></div></div>
+<div class="actions"><div class="btn">Entrar na família</div><div class="btn ghost">Recusar convite</div></div><div class="home"></div></div></div></div></section>
+<section class="section"><h2>1. Entrada</h2><p>O responsável entra com e-mail e senha (RN-02). É este login que abre a sessão da família no aparelho (RN-07).</p><div class="row"><div class="frame-wrap"><div class="cap"><b>Login</b>RN-02 · RN-07</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="plogin"><div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>Rumo</div>
+<h2>Área dos responsáveis</h2><p>Entre para acompanhar a semana, aprovar tarefas e ajustar a rotina.</p>
+<div class="field"><label>E-mail</label><div class="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>ana.souza@email.com</span></div></div>
+<div class="field"><label>Senha</label><div class="input focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>••••••••</span><span style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
+<div style="text-align:right;font-size:14px;font-weight:700;color:var(--primary);margin:-4px 0 18px">Esqueci a senha</div>
+<div class="btn">Entrar</div>
+<div class="divider">ou</div>
+<div class="btn soft">Entrar com biometria</div></div>
+<div class="actions"><div style="text-align:center;font-size:15px;color:var(--muted)">Primeira vez? <b style="color:var(--primary)">Criar conta da família</b></div></div><div class="home"></div></div></div></div></section>
+<section class="section"><h2>2. Semana</h2><p>Visão rápida por filho: o que foi feito, o que aguarda confirmação e o que está pendente. Pedidos de ajuda aparecem no topo.</p><div class="row"><div class="frame-wrap"><div class="cap"><b>Painel da semana</b>RN-20 · RN-16 · RN-26</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Semana<small>30 nov a 6 dez</small></h1><div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0v4l2 3H4l2-3z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div></div>
+<div class="pbody"><div class="kids"><div class="kid on"><i style="background:#3456D9">B</i>Bia</div><div class="kid"><i style="background:#12805F">T</i>Theo</div></div>
+<div class="stats"><div class="stat"><b>16</b><span><i style="background:var(--success)"></i>Feitas</span></div>
+<div class="stat"><b>3</b><span><i style="background:#F59E0B"></i>A confirmar</span></div>
+<div class="stat"><b>21</b><span><i style="background:var(--line)"></i>Pendentes</span></div></div>
+<div class="alert"><div class="ai">🙋</div><div class="tx"><b>Bia pediu ajuda</b>Escovar os dentes · etapa 2 · há 4 min</div><div class="go">Ver</div></div>
+<div class="weekbox"><div class="h">Tarefas por dia<span>Hoje: quarta</span></div><div class="wcols"><div class="wcol"><div class="stack"><i style="height:66px;background:var(--success)"></i></div><span>S</span></div><div class="wcol"><div class="stack"><i style="height:77px;background:var(--success)"></i></div><span>T</span></div><div class="wcol today"><div class="stack"><i style="height:33px;background:var(--success)"></i><i style="height:11px;background:#F59E0B"></i><i style="height:33px;background:var(--line)"></i></div><span>Q</span></div><div class="wcol"><div class="stack"><i style="height:66px;background:var(--line)"></i></div><span>Q</span></div><div class="wcol"><div class="stack"><i style="height:77px;background:var(--line)"></i></div><span>S</span></div><div class="wcol"><div class="stack"><i style="height:33px;background:var(--line)"></i></div><span>S</span></div><div class="wcol"><div class="stack"><i style="height:22px;background:var(--line)"></i></div><span>D</span></div></div></div>
+<div class="sec">Próximos na escola <a>Ver agenda</a></div>
+<div class="row"><div class="ic">🔬</div><div class="tx"><b>Trabalho de ciências</b><span>Entrega amanhã · Bia</span></div><span class="tag purple">Entrega</span></div>
+<div class="row"><div class="ic">📝</div><div class="tx"><b>Prova de inglês</b><span>Sexta, 4 dez · Bia</span></div><span class="tag purple">Prova</span></div>
+</div><nav class="ptabbar"><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div></div></section>
+<section class="section"><h2>3. Aprovar</h2><p>Tarefas enviadas pelos filhos e pedidos da loja. Aprovação com 1 toque ou em lote.</p><div class="row"><div class="frame-wrap"><div class="cap"><b>Fila de confirmação</b>RN-21 · aprovar com 1 toque</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Aprovar<small>Tarefas enviadas pelos filhos</small></h1></div>
+<div class="pbody"><div class="kids"><div class="kid all on">Todos</div><div class="kid"><i style="background:#3456D9">B</i>Bia</div><div class="kid"><i style="background:#12805F">T</i>Theo</div></div><div class="sec" style="margin-top:4px"><span>3 aguardando</span><a>Selecionar</a></div><div class="row"><span class="cb"></span><div class="ic">📚<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Lição de casa</b><span>Hoje 16:40 · Sala</span><div style="display:flex;gap:6px;margin-top:4px"><span class="tag gray">★ 20</span><span class="tag blue">📷 Foto</span></div></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div><div class="row"><span class="cb"></span><div class="ic">🧼<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Lavar as mãos</b><span>Hoje 15:05 · Banheiro</span><div style="display:flex;gap:6px;margin-top:4px"><span class="tag gray">★ 5</span></div></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div><div class="row"><span class="cb"></span><div class="ic">🧹<i class="who" style="background:#12805F">T</i></div><div class="tx"><b>Varrer a varanda</b><span>Hoje 14:30 · Lá fora</span><div style="display:flex;gap:6px;margin-top:4px"><span class="tag gray">★ 15</span><span class="tag blue">📷 Foto</span></div></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div>
+<div class="sec">Pedidos da loja</div>
+<div class="row"><div class="ic">🎬<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Escolher o filme de sexta</b><span>Troca de ★ 50</span></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div>
+</div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Aprovação em lote</b>RN-21 · selecionar e aprovar todas</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Aprovar<small>Tarefas enviadas pelos filhos</small></h1></div>
+<div class="pbody"><div class="kids"><div class="kid all on">Todos</div><div class="kid"><i style="background:#3456D9">B</i>Bia</div><div class="kid"><i style="background:#12805F">T</i>Theo</div></div><div class="sec" style="margin-top:4px"><span>3 aguardando</span><a>Cancelar</a></div><div class="row"><span class="cb on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="ic">📚<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Lição de casa</b><span>Hoje 16:40 · Sala</span><div style="display:flex;gap:6px;margin-top:4px"><span class="tag gray">★ 20</span><span class="tag blue">📷 Foto</span></div></div></div><div class="row"><span class="cb on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="ic">🧼<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Lavar as mãos</b><span>Hoje 15:05 · Banheiro</span><div style="display:flex;gap:6px;margin-top:4px"><span class="tag gray">★ 5</span></div></div></div><div class="row"><span class="cb on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="ic">🧹<i class="who" style="background:#12805F">T</i></div><div class="tx"><b>Varrer a varanda</b><span>Hoje 14:30 · Lá fora</span><div style="display:flex;gap:6px;margin-top:4px"><span class="tag gray">★ 15</span><span class="tag blue">📷 Foto</span></div></div></div>
+<div class="sec">Pedidos da loja</div>
+<div class="row"><div class="ic">🎬<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Escolher o filme de sexta</b><span>Troca de ★ 50</span></div></div>
+</div><div class="bulk"><span>3 selecionadas</span><div class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar todas</div></div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div></div></section>
+<section class="section"><h2>4. Rotina</h2><p>Cadastro de tarefas, agenda escolar e recompensas, separados por abas internas.</p><div class="row"><div class="frame-wrap"><div class="cap"><b>Tarefas</b>RN-22 · lista por filho</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Rotina</h1></div>
+<div class="pbody"><div class="subseg"><span class="on">Tarefas</span><span>Escola</span><span>Recompensas</span></div><div class="kids"><div class="kid on"><i style="background:#3456D9">B</i>Bia</div><div class="kid"><i style="background:#12805F">T</i>Theo</div></div><div class="row"><div class="ic">🪥</div><div class="tx"><b>Escovar os dentes</b><span>Todo dia · manhã e noite · Banheiro</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 10</span><span class="tag blue">4 etapas</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="row"><div class="ic">📚</div><div class="tx"><b>Lição de casa</b><span>Seg a sex · 16:00 · Sala</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 20</span><span class="tag amber">Com foto</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="row"><div class="ic">📖</div><div class="tx"><b>Leitura</b><span>Seg, qua, sex · tarde</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 15</span><span class="tag blue">Eu escolho</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="row"><div class="ic">🛏️</div><div class="tx"><b>Arrumar a cama</b><span>Todo dia · manhã · Quarto</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 5</span><span class="tag green">Automática</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="row"><div class="ic">🍽️</div><div class="tx"><b>Lavar a louça do lanche</b><span>Seg a sex · tarde · Cozinha</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 10</span><span class="tag blue">Responsável</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
+<div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa</div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Nova tarefa (1/2)</b>RN-22 · título, ícone, categoria, local, etapas</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="topbar"><div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></div><div class="ttl">Nova tarefa</div></div>
+<div class="pbody full" style="top:104px">
+<div class="field"><label>Título</label><div class="input focus">Lição de casa</div></div>
+<div class="field"><label>Ícone <em>ou foto</em></label><div class="opts"><span class="opt sq on">📚</span><span class="opt sq">🪥</span><span class="opt sq">🛏️</span><span class="opt sq">🍽️</span><span class="opt sq">🧺</span><span class="opt sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></div></div>
+<div class="field"><label>Para quem</label><div class="opts"><span class="opt on"><i style="width:22px;height:22px;border-radius:7px;background:#3456D9;color:#fff;display:grid;place-items:center;font-style:normal;font-size:11px">B</i>Bia</span><span class="opt"><i style="width:22px;height:22px;border-radius:7px;background:#12805F;color:#fff;display:grid;place-items:center;font-style:normal;font-size:11px">T</i>Theo</span></div></div>
+<div class="field"><label>Categoria <em>alimenta a habilidade</em></label><div class="opts"><span class="opt">Autocuidado</span><span class="opt">Organização</span><span class="opt on">Estudos</span><span class="opt">Casa</span></div></div>
+<div class="field"><label>Local no mapa</label><div class="opts"><span class="opt">Quarto</span><span class="opt">Banheiro</span><span class="opt">Cozinha</span><span class="opt on">Sala</span><span class="opt">Lá fora</span></div></div>
+<div class="field"><label>Etapas <em>opcional</em></label><div class="steplist">
+<div class="st-row"><em>1</em>Separar o material<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></div><div class="st-row"><em>2</em>Fazer os exercícios<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></div>
+<div class="addline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar etapa</div></div></div>
+</div><div class="savebar"><div class="btn">Continuar</div></div><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Nova tarefa (2/2)</b>RN-22 · recorrência, horário, confirmação, pontos · RN-12</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="topbar"><div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></div><div class="ttl">Nova tarefa</div><span class="tag gray">2 de 2</span></div>
+<div class="pbody full" style="top:104px">
+<div class="field"><label>Repetir</label><div class="days"><span class="on">S</span><span class="on">T</span><span class="on">Q</span><span class="on">Q</span><span class="on">S</span><span class="">S</span><span class="">D</span></div></div>
+<div class="field"><label>Quando</label><div class="subseg" style="margin:0"><span>Manhã</span><span>Tarde</span><span>Noite</span><span class="on">16:00</span></div></div>
+<div class="field"><label>Como confirmar</label><div class="levels">
+<div class="level"><span class="rd"></span><div><b>Automática</b><span>Conta assim que for marcada como feita</span></div></div>
+<div class="level"><span class="rd"></span><div><b>Responsável confirma</b><span>Vai para a fila de aprovação</span></div></div>
+<div class="level on"><span class="rd"></span><div><b>Com foto</b><span>Envia uma foto junto para você conferir</span></div></div></div></div>
+<div class="field"><label>Pontos</label><div class="stepper"><span>−</span><b>★ 20</b><span>+</span></div></div>
+<div class="sw"><div class="tx"><b>Eu escolho</b><span>Deixar escolher a ordem ou 1 entre 3 opções</span></div><span class="tg"></span></div>
+</div><div class="savebar"><div class="btn">Salvar tarefa</div></div><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Agenda escolar</b>RN-26 · provas, entregas e eventos</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Rotina</h1></div>
+<div class="pbody"><div class="subseg"><span>Tarefas</span><span class="on">Escola</span><span>Recompensas</span></div>
+<div class="synced"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Agenda da FIAP School sincronizada · hoje 7:00</div>
+<div class="tl">
+<div class="day">Amanhã · quinta, 3 dez</div>
+<div class="ev"><div class="row"><div class="ic">🔬<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Trabalho de ciências</b><span>Entrega · 5º ano B</span></div><span class="tag purple">Entrega</span></div></div>
+<div class="day">Sexta, 4 dez</div>
+<div class="ev"><div class="row"><div class="ic">📝<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Prova de inglês</b><span>8:00 · unidades 3 e 4</span></div><span class="tag purple">Prova</span></div></div>
+<div class="ev"><div class="row"><div class="ic">🚌<i class="who" style="background:#12805F">T</i></div><div class="tx"><b>Excursão ao museu</b><span>Autorização até quinta</span></div><span class="tag amber">Ação</span></div></div>
+<div class="day">Segunda, 7 dez</div>
+<div class="ev"><div class="row"><div class="ic">🎭<i class="who" style="background:#12805F">T</i></div><div class="tx"><b>Mostra cultural</b><span>Evento · 19:00</span></div><span class="tag purple">Evento</span></div></div>
+</div></div>
+<div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Recompensas</b>RN-23 · experiências e custo em pontos</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Rotina</h1></div>
+<div class="pbody"><div class="subseg"><span>Tarefas</span><span>Escola</span><span class="on">Recompensas</span></div>
+<p style="font-size:14px;color:var(--muted);margin:0 4px 10px;line-height:1.4">Experiências que os filhos podem trocar por pontos. Desligue para esconder da loja.</p>
+<div class="row"><div class="ic">🎬</div><div class="tx"><b>Escolher o filme de sexta</b><span>★ 50</span></div><span class="tg on"></span></div><div class="row"><div class="ic">🍕</div><div class="tx"><b>Pizza em família</b><span>★ 80</span></div><span class="tg on"></span></div><div class="row"><div class="ic">🎮</div><div class="tx"><b>1h extra de videogame</b><span>★ 120</span></div><span class="tg on"></span></div><div class="row"><div class="ic">🌳</div><div class="tx"><b>Passeio no parque</b><span>★ 150</span></div><span class="tg on"></span></div><div class="row"><div class="ic">⛺</div><div class="tx"><b>Acampar na sala</b><span>★ 270</span></div><span class="tg"></span></div></div>
+<div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova experiência</div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div></div></section>
+<section class="section"><h2>5. Família</h2><p>Filhos, responsáveis com as mesmas permissões e histórico de quem aprovou o quê.</p><div class="row"><div class="frame-wrap"><div class="cap"><b>Família</b>RN-25 · RN-24</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Família</h1></div>
+<div class="pbody">
+<div class="sec" style="margin-top:4px">Filhos</div>
+<div class="person"><div class="av" style="background:#3456D9">B</div><div class="tx"><b>Bia</b><span>9 anos · 5º ano B</span></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div>
+<div class="person"><div class="av" style="background:#12805F">T</div><div class="tx"><b>Theo</b><span>14 anos · 9º ano A</span></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div>
+<div class="addline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar filho</div>
+<div class="sec">Responsáveis</div>
+<div class="person"><div class="av" style="background:#B35F8A">A</div><div class="tx"><b>Ana Souza</b><span>Você</span></div></div>
+<div class="person"><div class="av" style="background:#6B4B9A">C</div><div class="tx"><b>Carlos Souza</b><span>Convite enviado · aguardando</span></div><span class="tag amber">Pendente</span></div>
+<div class="addline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Convidar responsável</div>
+<div class="sec">Mais</div>
+<div class="row" style="min-height:56px"><div class="ic" style="font-size:20px;color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b>Histórico de aprovações</b></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div>
+<div class="row" style="min-height:56px"><div class="ic" style="color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0v4l2 3H4l2-3z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="tx"><b>Alertas</b></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div>
+</div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Convidar responsável</b>RN-05 · RN-24 mesmas permissões</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Família</h1></div>
+<div class="pbody">
+<div class="sec" style="margin-top:4px">Filhos</div>
+<div class="person"><div class="av" style="background:#3456D9">B</div><div class="tx"><b>Bia</b><span>9 anos · 5º ano B</span></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div>
+<div class="person"><div class="av" style="background:#12805F">T</div><div class="tx"><b>Theo</b><span>14 anos · 9º ano A</span></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div>
+<div class="addline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar filho</div>
+<div class="sec">Responsáveis</div>
+<div class="person"><div class="av" style="background:#B35F8A">A</div><div class="tx"><b>Ana Souza</b><span>Você</span></div></div>
+<div class="person"><div class="av" style="background:#6B4B9A">C</div><div class="tx"><b>Carlos Souza</b><span>Convite enviado · aguardando</span></div><span class="tag amber">Pendente</span></div>
+<div class="addline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Convidar responsável</div>
+<div class="sec">Mais</div>
+<div class="row" style="min-height:56px"><div class="ic" style="font-size:20px;color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b>Histórico de aprovações</b></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div>
+<div class="row" style="min-height:56px"><div class="ic" style="color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0v4l2 3H4l2-3z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="tx"><b>Alertas</b></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div>
+</div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="scrim"></div><div class="sheet"><div class="grab"></div><h3>Convidar responsável</h3>
+<div class="sub">A pessoa convidada terá as mesmas permissões que você: aprovar tarefas, editar a rotina e ver todo o histórico.</div>
+<div class="field"><label>E-mail</label><div class="input focus">carlos.souza@email.com</div></div>
+<div class="field"><label>Relação <em>opcional</em></label><div class="opts"><span class="opt on">Pai</span><span class="opt">Mãe</span><span class="opt">Avó/Avô</span><span class="opt">Outro</span></div></div>
+<div class="btn" style="margin-top:6px">Enviar convite</div></div><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Histórico de aprovações</b>RN-24</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="topbar"><div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></div><div class="ttl">Histórico de aprovações</div></div>
+<div class="pbody full" style="top:104px"><div class="sec">Hoje</div><div class="person"><div class="av" style="background:#B35F8A;width:38px;height:38px;font-size:15px;border-radius:12px">A</div><div class="tx"><b style="font-size:15px">Ana aprovou “Lição de casa”</b><span>Bia · ★ 20</span></div><span class="tag gray">16:52</span></div><div class="person"><div class="av" style="background:#6B4B9A;width:38px;height:38px;font-size:15px;border-radius:12px">C</div><div class="tx"><b style="font-size:15px">Carlos aprovou “Varrer a varanda”</b><span>Theo · ★ 15</span></div><span class="tag gray">15:10</span></div><div class="person"><div class="av" style="background:#B35F8A;width:38px;height:38px;font-size:15px;border-radius:12px">A</div><div class="tx"><b style="font-size:15px">Ana aprovou a troca “Filme de sexta”</b><span>Bia · ★ 50</span></div><span class="tag gray">14:02</span></div><div class="sec">Ontem</div><div class="person"><div class="av" style="background:#6B4B9A;width:38px;height:38px;font-size:15px;border-radius:12px">C</div><div class="tx"><b style="font-size:15px">Carlos editou “Escovar os dentes”</b><span>4 etapas</span></div><span class="tag gray">21:30</span></div><div class="person"><div class="av" style="background:#B35F8A;width:38px;height:38px;font-size:15px;border-radius:12px">A</div><div class="tx"><b style="font-size:15px">Ana aprovou em lote “6 tarefas”</b><span>Bia e Theo · ★ 55</span></div><span class="tag gray">20:15</span></div></div><div class="home"></div></div></div></div></section>
+<section class="section"><h2>6. Personalização e alertas</h2><p>As preferências de acessibilidade são salvas por filho e aplicadas no app dele. O tema do mapa é escolha do próprio filho. Os alertas chegam como resumo.</p><div class="row"><div class="frame-wrap"><div class="cap"><b>Preferências do filho</b>RN-40 a RN-44 · o tema do mapa fica com o filho (RN-45)</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="topbar"><div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></div><div class="ttl">Preferências da Bia</div></div>
+<div class="pbody full" style="top:104px">
+<div class="field"><label>Tamanho do texto <em>soma com o ajuste do celular</em></label>
+<div class="slider"><div class="track"></div><div class="fill"></div><div class="stops"><i class="done"></i><i class="done"></i><i class="cur"></i><i></i></div></div>
+<div class="slider-l"><span>A</span><span>A</span><span>A</span><span>A</span></div></div>
+<div class="field"><label>Cores</label><div class="opts"><span class="opt on">Contraste padrão</span><span class="opt">Alto contraste</span><span class="opt on">Claro</span><span class="opt">Escuro</span></div></div>
+<div class="field"><label>Fonte</label><div class="opts"><span class="opt on">Padrão</span><span class="opt" style="font-family:Lexend,sans-serif">Leitura facilitada</span></div></div>
+<div class="field"><label>Interface</label><div class="opts"><span class="opt">Simples: uma coisa por tela</span><span class="opt on">Padrão</span></div></div>
+<div class="sw"><div class="tx"><b>Movimento reduzido</b><span>Tira animações e abre a Lista no lugar do Mapa</span></div><span class="tg"></span></div>
+<div class="sw"><div class="tx"><b>Sons</b><span>Efeitos ao concluir etapas</span></div><span class="tg on"></span></div>
+</div><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Alertas: notificação</b>RN-27 · resumo + ajuda na hora</div><div class="screen"><div class="lock">
+<div class="clock">20:00</div><div class="date">Quarta-feira, 2 de dezembro</div>
+<div class="notif"><div class="nh"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>Rumo<span>agora</span></div>
+<b>Resumo do dia</b><p>Bia: 9 de 11 tarefas feitas. Theo: 6 de 8. 3 esperando sua aprovação. Amanhã: entrega de ciências (Bia).</p></div>
+<div class="notif" style="margin-top:10px"><div class="nh"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>Rumo<span>16:58</span></div>
+<b>Bia pediu ajuda</b><p>Escovar os dentes · etapa 2</p></div>
+</div><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Alertas: configuração</b>RN-27</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="topbar"><div class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></div><div class="ttl">Alertas</div></div>
+<div class="pbody full" style="top:104px">
+<p style="font-size:15px;color:var(--muted);margin:0 4px 14px;line-height:1.45">Em vez de um aviso a cada tarefa, você recebe um resumo. Pedidos de ajuda chegam na hora.</p>
+<div class="field"><label>Resumo</label><div class="opts"><span class="opt">Manhã 7:00</span><span class="opt on">Noite 20:00</span><span class="opt">Os dois</span></div></div>
+<div class="sw"><div class="tx"><b>Pedidos de ajuda</b><span>Sempre na hora</span></div><span class="tg on"></span></div>
+<div class="sw"><div class="tx"><b>Tarefas para aprovar</b><span>Incluir no resumo</span></div><span class="tg on"></span></div>
+<div class="sw"><div class="tx"><b>Agenda escolar</b><span>Lembrar 1 dia antes de provas e entregas</span></div><span class="tg on"></span></div>
+<div class="sw"><div class="tx"><b>Pedidos da loja</b><span>Incluir no resumo</span></div><span class="tg on"></span></div>
+</div><div class="home"></div></div></div></div></section>
+<section class="section"><h2>7. Feedback e estados</h2><p>Toda ação tem resposta clara (UX-03): aviso com o resultado e opção de desfazer, estado vazio que orienta e aviso de erro que diz o que acontece.</p><div class="row"><div class="frame-wrap"><div class="cap"><b>Aprovação feita</b>UX-03 · RN-21 desfazer</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Aprovar<small>Tarefas enviadas pelos filhos</small></h1></div><div class="pbody"><div class="kids"><div class="kid all on">Todos</div><div class="kid"><i style="background:#3456D9">B</i>Bia</div><div class="kid"><i style="background:#12805F">T</i>Theo</div></div><div class="sec" style="margin-top:4px"><span>2 aguardando</span><a>Selecionar</a></div><div class="row"><span class="cb"></span><div class="ic">🧼<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Lavar as mãos</b><span>Hoje 15:05 · Banheiro</span></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div><div class="row"><span class="cb"></span><div class="ic">🧹<i class="who" style="background:#12805F">T</i></div><div class="tx"><b>Varrer a varanda</b><span>Hoje 14:30 · Lá fora</span></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div></div><div class="toast"><div class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><div class="tt"><b>Lição de casa aprovada</b><span>+20 pontos para a Bia</span></div><div class="undo">Desfazer</div></div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">2</span></span>Aprovar</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Fila vazia</b>UX-03 · estado vazio</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Aprovar<small>Tarefas enviadas pelos filhos</small></h1></div><div class="pbody"><div class="kids"><div class="kid all on">Todos</div><div class="kid"><i style="background:#3456D9">B</i>Bia</div><div class="kid"><i style="background:#12805F">T</i>Theo</div></div>
+<div class="empty"><div class="em">✅</div><h3>Tudo em dia</h3><p>Nenhuma tarefa ou pedido esperando sua aprovação. Avisamos no resumo quando chegar algo novo.</p></div></div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg></span>Aprovar</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Tarefa salva</b>UX-03 · RN-22</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Rotina</h1></div>
+<div class="pbody"><div class="subseg"><span class="on">Tarefas</span><span>Escola</span><span>Recompensas</span></div><div class="kids"><div class="kid on"><i style="background:#3456D9">B</i>Bia</div><div class="kid"><i style="background:#12805F">T</i>Theo</div></div><div class="row"><div class="ic">🪥</div><div class="tx"><b>Escovar os dentes</b><span>Todo dia · manhã e noite · Banheiro</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 10</span><span class="tag blue">4 etapas</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="row"><div class="ic">📚</div><div class="tx"><b>Lição de casa</b><span>Seg a sex · 16:00 · Sala</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 20</span><span class="tag amber">Com foto</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="row"><div class="ic">📖</div><div class="tx"><b>Leitura</b><span>Seg, qua, sex · tarde</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 15</span><span class="tag blue">Eu escolho</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="row"><div class="ic">🛏️</div><div class="tx"><b>Arrumar a cama</b><span>Todo dia · manhã · Quarto</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 5</span><span class="tag green">Automática</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="row"><div class="ic">🍽️</div><div class="tx"><b>Lavar a louça do lanche</b><span>Seg a sex · tarde · Cozinha</span><div style="margin-top:4px;display:flex;gap:6px"><span class="tag gray">★ 10</span><span class="tag blue">Responsável</span></div></div><span class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
+<div class="toast"><div class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><div class="tt"><b>Tarefa criada</b><span>Lição de casa aparece para a Bia a partir de amanhã</span></div></div><div class="fab" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa</div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div><div class="frame-wrap"><div class="cap"><b>Sem conexão</b>UX-03 · estado de erro</div><div class="screen "><div class="status"><span>15:20</span><span class="sig"><s></s><i></i></span></div><div class="ptop"><h1>Aprovar<small>Tarefas enviadas pelos filhos</small></h1></div>
+<div class="pbody"><div class="banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg><div><b>Sem conexão</b>Suas aprovações ficam salvas e são enviadas quando a internet voltar.</div></div><div class="kids"><div class="kid all on">Todos</div><div class="kid"><i style="background:#3456D9">B</i>Bia</div><div class="kid"><i style="background:#12805F">T</i>Theo</div></div><div class="sec" style="margin-top:4px"><span>3 aguardando</span><a>Selecionar</a></div><div class="row"><span class="cb"></span><div class="ic">📚<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Lição de casa</b><span>Hoje 16:40 · Sala</span><div style="display:flex;gap:6px;margin-top:4px"><span class="tag gray">★ 20</span><span class="tag blue">📷 Foto</span></div></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div><div class="row"><span class="cb"></span><div class="ic">🧼<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Lavar as mãos</b><span>Hoje 15:05 · Banheiro</span><div style="display:flex;gap:6px;margin-top:4px"><span class="tag gray">★ 5</span></div></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div><div class="row"><span class="cb"></span><div class="ic">🧹<i class="who" style="background:#12805F">T</i></div><div class="tx"><b>Varrer a varanda</b><span>Hoje 14:30 · Lá fora</span><div style="display:flex;gap:6px;margin-top:4px"><span class="tag gray">★ 15</span><span class="tag blue">📷 Foto</span></div></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div>
+<div class="sec">Pedidos da loja</div>
+<div class="row"><div class="ic">🎬<i class="who" style="background:#3456D9">B</i></div><div class="tx"><b>Escolher o filme de sexta</b><span>Troca de ★ 50</span></div><div class="ok-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Aprovar</div></div>
+</div><nav class="ptabbar"><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Semana</div><div class="ptab on"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span class="dot">3</span></span>Aprovar</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Rotina</div><div class="ptab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></svg></span>Família</div></nav><div class="home"></div></div></div></div></section>
+</body></html>

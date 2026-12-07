@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rumo · Protótipos</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;background:#EEF2F7;color:#1C2440;padding:64px 24px}
+  main{max-width:880px;margin:0 auto}
+  h1{font-family:Sora,system-ui,sans-serif;font-size:40px}
+  p.lead{font-size:18px;color:#56607E;margin:10px 0 36px;line-height:1.5}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  a.card{display:block;background:#fff;border-radius:20px;padding:22px;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(28,36,64,.08);border:2px solid transparent}
+  a.card:hover,a.card:focus-visible{border-color:#3456D9;outline:none}
+  a.card img{width:100%;height:220px;object-fit:cover;object-position:top;border-radius:12px;background:#DCE2EC}
+  a.card b{display:block;font-size:19px;margin-top:14px}
+  a.card span{font-size:15px;color:#56607E;line-height:1.4;display:block;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Rumo · Protótipos</h1>
+  <p class="lead">Protótipos estáticos do Hackathon FIAP (Parenting Tools). Cada tela indica os requisitos que atende.</p>
+  <div class="cards">
+    <a class="card" href="aluno-mobile.html"><img src="telas/aluno-02-mapa.png" alt=""><b>App do aluno</b><span>Mobile · 20 telas: mapa, lista, tarefa guiada, foco, progresso, loja, temas e acessibilidade</span></a>
+    <a class="card" href="responsaveis-mobile.html"><img src="telas/responsaveis-06-painel-da-semana.png" alt=""><b>App dos responsáveis</b><span>Mobile · 23 telas: primeiro acesso, semana, aprovação, rotina, família, preferências e alertas</span></a>
+    <a class="card" href="web.html"><img src="telas/web-01-semana.png" alt=""><b>Versão Web</b><span>Desktop · 6 telas: painel, aprovação, rotina, preferências, meu dia e modo foco</span></a>
+  </div>
+</main>
+</body>
+</html>
