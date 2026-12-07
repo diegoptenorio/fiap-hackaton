@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { DadosNovaTarefa } from '@rumo/domain';
 import {
   aprovarTarefas,
+  carregarFilaDeAprovacao,
   carregarMeuDia,
   concluirEtapaDaTarefa,
   concluirTarefa,
   decidirPedidoDeTroca,
   desfazerAprovacao,
+  excluirTarefa,
+  listarTarefas,
   pedirAjudaNaTarefa,
   pedirTroca,
   salvarTarefa,
@@ -125,5 +128,24 @@ describe('loja (RN-15, RN-36)', () => {
     const f = depsFalsas();
     await f.deps.recompensas.salvar({ id: 'filme', familiaId: 'souza', titulo: 'Filme', icone: '🎬', custo: 50, ativa: true });
     await expect(pedirTroca(f.deps)({ criancaId: 'bia', recompensaId: 'filme' })).rejects.toThrow('Faltam 50');
+  });
+});
+
+describe('fila e CRUD (RN-21, RN-22)', () => {
+  it('fila traz tarefa e criança de cada envio', async () => {
+    const { f, dia } = await cenario();
+    await concluirTarefa(f.deps)({ execucaoId: dia.agora!.execucao.id });
+    const fila = await carregarFilaDeAprovacao(f.deps)('souza');
+    expect(fila).toHaveLength(1);
+    expect(fila[0]!.tarefa.titulo).toBe('Lição de casa');
+    expect(fila[0]!.crianca.nome).toBe('Bia');
+  });
+
+  it('excluir desativa e some da lista, com registro no histórico', async () => {
+    const { f } = await cenario();
+    expect((await listarTarefas(f.deps)({ familiaId: 'souza' })).map((t) => t.titulo)).toEqual(['Arrumar a cama', 'Lição de casa']);
+    await excluirTarefa(f.deps)({ tarefaId: 'cama', responsavelId: 'ana' });
+    expect((await listarTarefas(f.deps)({ familiaId: 'souza', criancaId: 'bia' })).map((t) => t.id)).toEqual(['licao']);
+    expect(f.historico.at(-1)?.acao).toBe('excluiu_tarefa');
   });
 });

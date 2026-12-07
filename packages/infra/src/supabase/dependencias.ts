@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { carteiraVazia } from '@rumo/domain';
+import { carteiraVazia, type Crianca } from '@rumo/domain';
 import type { Dependencias, Notificador } from '@rumo/application';
 import {
   carteiraDaLinha,
@@ -37,7 +37,42 @@ function checar<T>(operacao: string, r: { data: T; error: { message: string } | 
  * A segurança (cada família só vê os próprios dados) fica nas políticas RLS do banco.
  */
 export function dependenciasSupabase(db: SupabaseClient, opcoes: { notificador?: Notificador } = {}): Dependencias {
+  type LinhaCrianca = { id: string; familia_id: string; nome: string; cor: string; nascimento: string | null; escola: string | null; turma: string | null };
+  const criancaDaLinha = (l: LinhaCrianca): Crianca => ({
+    id: l.id,
+    familiaId: l.familia_id,
+    nome: l.nome,
+    cor: l.cor,
+    ...(l.nascimento ? { nascimento: l.nascimento } : {}),
+    ...(l.escola ? { escola: l.escola } : {}),
+    ...(l.turma ? { turma: l.turma } : {}),
+  });
+
   return {
+    criancas: {
+      async porId(id) {
+        const l = checar('criancas.porId', await db.from('criancas').select('*').eq('id', id).maybeSingle<LinhaCrianca>());
+        return l ? criancaDaLinha(l) : null;
+      },
+      async daFamilia(familiaId) {
+        const ls = checar('criancas.daFamilia', await db.from('criancas').select('*').eq('familia_id', familiaId).order('nome').returns<LinhaCrianca[]>());
+        return (ls ?? []).map(criancaDaLinha);
+      },
+      async salvar(c) {
+        checar(
+          'criancas.salvar',
+          await db.from('criancas').upsert({
+            id: c.id,
+            familia_id: c.familiaId,
+            nome: c.nome,
+            cor: c.cor,
+            nascimento: c.nascimento ?? null,
+            escola: c.escola ?? null,
+            turma: c.turma ?? null,
+          }),
+        );
+      },
+    },
     tarefas: {
       async porId(id) {
         const l = checar('tarefas.porId', await db.from('tarefas').select('*').eq('id', id).maybeSingle<LinhaTarefa>());
@@ -45,6 +80,10 @@ export function dependenciasSupabase(db: SupabaseClient, opcoes: { notificador?:
       },
       async daCrianca(criancaId) {
         const ls = checar('tarefas.daCrianca', await db.from('tarefas').select('*').eq('crianca_id', criancaId).returns<LinhaTarefa[]>());
+        return (ls ?? []).map(tarefaDaLinha);
+      },
+      async daFamilia(familiaId) {
+        const ls = checar('tarefas.daFamilia', await db.from('tarefas').select('*').eq('familia_id', familiaId).returns<LinhaTarefa[]>());
         return (ls ?? []).map(tarefaDaLinha);
       },
       async salvar(t) {

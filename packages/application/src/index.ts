@@ -5,3 +5,5 @@ export * from './casos-de-uso/concluir-tarefa';
 export * from './casos-de-uso/aprovar-tarefas';
 export * from './casos-de-uso/trocas';
 export * from './casos-de-uso/meu-dia';
+export * from './casos-de-uso/fila';
+export * from './casos-de-uso/tarefas-da-familia';

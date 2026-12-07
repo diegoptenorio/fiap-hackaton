@@ -1,8 +1,9 @@
-import { carteiraVazia, type Carteira, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
+import { carteiraVazia, type Carteira, type Crianca, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
 import type { Dependencias, RegistroDoHistorico } from '../src';
 
 /** Dependências em memória para testar os casos de uso. */
 export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
+  const criancas = new Map<string, Crianca>([['bia', { id: 'bia', familiaId: 'souza', nome: 'Bia', cor: '#3456D9' }]]);
   const tarefas = new Map<string, Tarefa>();
   const execucoes = new Map<string, Execucao>();
   const carteiras = new Map<string, Carteira>();
@@ -13,9 +14,15 @@ export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
   let seq = 0;
 
   const deps: Dependencias = {
+    criancas: {
+      porId: async (id) => criancas.get(id) ?? null,
+      daFamilia: async (f) => [...criancas.values()].filter((c) => c.familiaId === f),
+      salvar: async (c) => void criancas.set(c.id, c),
+    },
     tarefas: {
       porId: async (id) => tarefas.get(id) ?? null,
       daCrianca: async (c) => [...tarefas.values()].filter((t) => t.criancaId === c),
+      daFamilia: async (f) => [...tarefas.values()].filter((t) => t.familiaId === f),
       salvar: async (t) => void tarefas.set(t.id, t),
     },
     execucoes: {

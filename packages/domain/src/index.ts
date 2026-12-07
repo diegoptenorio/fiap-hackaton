@@ -8,3 +8,4 @@ export * from './troca';
 export * from './habilidade';
 export * from './meu-dia';
 export * from './preferencias';
+export * from './familia';

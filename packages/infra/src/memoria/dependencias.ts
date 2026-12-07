@@ -1,7 +1,8 @@
-import { carteiraVazia, type Carteira, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
+import { carteiraVazia, type Carteira, type Crianca, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
 import type { Dependencias, RegistroDoHistorico } from '@rumo/application';
 
 export interface EstadoEmMemoria {
+  criancas: Map<string, Crianca>;
   tarefas: Map<string, Tarefa>;
   execucoes: Map<string, Execucao>;
   carteiras: Map<string, Carteira>;
@@ -11,7 +12,7 @@ export interface EstadoEmMemoria {
 }
 
 export function estadoVazio(): EstadoEmMemoria {
-  return { tarefas: new Map(), execucoes: new Map(), carteiras: new Map(), recompensas: new Map(), trocas: new Map(), historico: [] };
+  return { criancas: new Map(), tarefas: new Map(), execucoes: new Map(), carteiras: new Map(), recompensas: new Map(), trocas: new Map(), historico: [] };
 }
 
 /**
@@ -26,9 +27,15 @@ export function dependenciasEmMemoria(
   // dados do domínio são objetos simples: cópia por JSON evita vazar referências
   const copia = <T>(v: T): T => (v === null || v === undefined ? v : (JSON.parse(JSON.stringify(v)) as T));
   return {
+    criancas: {
+      porId: async (id) => copia(estado.criancas.get(id) ?? null),
+      daFamilia: async (f) => [...estado.criancas.values()].filter((c) => c.familiaId === f).map(copia),
+      salvar: async (c) => void estado.criancas.set(c.id, copia(c)),
+    },
     tarefas: {
       porId: async (id) => copia(estado.tarefas.get(id) ?? null),
       daCrianca: async (c) => [...estado.tarefas.values()].filter((t) => t.criancaId === c).map(copia),
+      daFamilia: async (f) => [...estado.tarefas.values()].filter((t) => t.familiaId === f).map(copia),
       salvar: async (t) => void estado.tarefas.set(t.id, copia(t)),
     },
     execucoes: {

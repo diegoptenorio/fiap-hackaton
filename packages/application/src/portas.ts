@@ -1,12 +1,19 @@
-import type { Carteira, Execucao, Id, Recompensa, Tarefa, Troca } from '@rumo/domain';
+import type { Carteira, Crianca, Execucao, Id, Recompensa, Tarefa, Troca } from '@rumo/domain';
 
 /**
  * Portas (interfaces) que a infraestrutura implementa (RT-12).
  * Os casos de uso dependem só destas interfaces; Supabase e memória são adaptadores.
  */
+export interface RepositorioDeCriancas {
+  porId(id: Id): Promise<Crianca | null>;
+  daFamilia(familiaId: Id): Promise<Crianca[]>;
+  salvar(crianca: Crianca): Promise<void>;
+}
+
 export interface RepositorioDeTarefas {
   porId(id: Id): Promise<Tarefa | null>;
   daCrianca(criancaId: Id): Promise<Tarefa[]>;
+  daFamilia(familiaId: Id): Promise<Tarefa[]>;
   salvar(tarefa: Tarefa): Promise<void>;
 }
 
@@ -34,7 +41,13 @@ export interface RepositorioDeTrocas {
 }
 
 /** Histórico de quem fez o quê (RN-24). */
-export type AcaoDoHistorico = 'aprovou_tarefa' | 'desfez_aprovacao' | 'aprovou_troca' | 'recusou_troca' | 'salvou_tarefa';
+export type AcaoDoHistorico =
+  | 'aprovou_tarefa'
+  | 'desfez_aprovacao'
+  | 'aprovou_troca'
+  | 'recusou_troca'
+  | 'salvou_tarefa'
+  | 'excluiu_tarefa';
 
 export interface RegistroDoHistorico {
   familiaId: Id;
@@ -64,6 +77,7 @@ export interface GeradorDeId {
 
 /** Dependências agrupadas, para montar os casos de uso de uma vez. */
 export interface Dependencias {
+  criancas: RepositorioDeCriancas;
   tarefas: RepositorioDeTarefas;
   execucoes: RepositorioDeExecucoes;
   carteiras: RepositorioDeCarteiras;
