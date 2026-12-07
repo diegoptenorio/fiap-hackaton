@@ -19,3 +19,4 @@ apps/mobile/android/
 # Supabase local
 supabase/.branches/
 supabase/.temp/
+*.tsbuildinfo
