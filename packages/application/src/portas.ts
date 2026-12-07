@@ -1,0 +1,76 @@
+import type { Carteira, Execucao, Id, Recompensa, Tarefa, Troca } from '@rumo/domain';
+
+/**
+ * Portas (interfaces) que a infraestrutura implementa (RT-12).
+ * Os casos de uso dependem só destas interfaces; Supabase e memória são adaptadores.
+ */
+export interface RepositorioDeTarefas {
+  porId(id: Id): Promise<Tarefa | null>;
+  daCrianca(criancaId: Id): Promise<Tarefa[]>;
+  salvar(tarefa: Tarefa): Promise<void>;
+}
+
+export interface RepositorioDeExecucoes {
+  porId(id: Id): Promise<Execucao | null>;
+  doDia(criancaId: Id, data: string): Promise<Execucao[]>;
+  aguardandoNaFamilia(familiaId: Id): Promise<Execucao[]>;
+  salvar(execucao: Execucao): Promise<void>;
+}
+
+export interface RepositorioDeCarteiras {
+  daCrianca(criancaId: Id): Promise<Carteira>;
+  salvar(carteira: Carteira): Promise<void>;
+}
+
+export interface RepositorioDeRecompensas {
+  porId(id: Id): Promise<Recompensa | null>;
+  daFamilia(familiaId: Id): Promise<Recompensa[]>;
+  salvar(recompensa: Recompensa): Promise<void>;
+}
+
+export interface RepositorioDeTrocas {
+  porId(id: Id): Promise<Troca | null>;
+  salvar(troca: Troca): Promise<void>;
+}
+
+/** Histórico de quem fez o quê (RN-24). */
+export type AcaoDoHistorico = 'aprovou_tarefa' | 'desfez_aprovacao' | 'aprovou_troca' | 'recusou_troca' | 'salvou_tarefa';
+
+export interface RegistroDoHistorico {
+  familiaId: Id;
+  responsavelId: Id;
+  acao: AcaoDoHistorico;
+  alvoId: Id;
+  descricao: string;
+  em: string;
+}
+
+export interface Historico {
+  registrar(registro: RegistroDoHistorico): Promise<void>;
+}
+
+/** Avisos para os responsáveis. Ajuda chega na hora; o resto vai para o resumo (RN-16, RN-27). */
+export interface Notificador {
+  pedidoDeAjuda(dados: { familiaId: Id; criancaId: Id; execucaoId: Id; tituloDaTarefa: string; etapa: number }): Promise<void>;
+}
+
+export interface Relogio {
+  agora(): Date;
+}
+
+export interface GeradorDeId {
+  novo(): Id;
+}
+
+/** Dependências agrupadas, para montar os casos de uso de uma vez. */
+export interface Dependencias {
+  tarefas: RepositorioDeTarefas;
+  execucoes: RepositorioDeExecucoes;
+  carteiras: RepositorioDeCarteiras;
+  recompensas: RepositorioDeRecompensas;
+  trocas: RepositorioDeTrocas;
+  historico: Historico;
+  notificador: Notificador;
+  relogio: Relogio;
+  ids: GeradorDeId;
+}

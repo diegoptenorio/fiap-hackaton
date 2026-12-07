@@ -1,0 +1,10 @@
+.pagina { max-width: 640px; margin: 0 auto; padding: 32px 16px; }
+.topo p { color: var(--cor-texto-suave); margin-top: 4px; }
+.agora { display: flex; gap: 16px; align-items: center; margin: 24px 0 16px; padding: 16px; border-radius: var(--raio-l); background: var(--cor-superficie); border: 2px solid var(--cor-destaque); }
+.agora small { color: var(--cor-texto-suave); font-weight: 700; }
+.lista { list-style: none; padding: 0; display: grid; gap: 8px; }
+.item { display: flex; align-items: center; gap: 12px; min-height: var(--toque-minimo); padding: 10px 12px; border-radius: var(--raio-m); background: var(--cor-superficie); }
+.icone { font-size: 28px; line-height: 1; }
+.titulo { flex: 1; display: flex; flex-direction: column; font-weight: 700; }
+.titulo small { font-weight: 400; color: var(--cor-texto-suave); }
+.status { font-size: 13px; font-weight: 700; color: var(--cor-texto-suave); }

@@ -19,15 +19,17 @@ supabase/            migrations, políticas de acesso (RLS), seed
 
 ## Fase 0 · Fundação (dias 1 a 3)
 
-- [ ] Monorepo (pnpm workspaces + Turborepo), TypeScript estrito, ESLint, Prettier
-- [ ] `packages/domain`: Tarefa, Etapa, Confirmação, Pontos, Troca, Habilidade; regras RN-28, RN-31, RN-32, RN-35, RN-36 com **testes unitários**
-- [ ] `packages/application`: casos de uso `ConcluirTarefa`, `AprovarTarefas`, `SolicitarTroca`, `AprovarTroca` + portas
-- [ ] `packages/infra`: repositório em memória (testes) e Supabase
-- [ ] Supabase: tabelas, RLS por família, seed com a família Souza do protótipo
-- [ ] `apps/web` e `apps/mobile` criados, lendo os tokens
-- [ ] **CI** no GitHub Actions: lint, typecheck, testes, build (RT-31)
+- [x] Monorepo (pnpm workspaces + Turborepo), TypeScript estrito, ESLint, Prettier
+- [x] `packages/domain`: Tarefa, Etapa, Confirmação, Pontos, Troca, Habilidade; regras RN-28, RN-31, RN-32, RN-35, RN-36 com **testes unitários**
+- [x] `packages/application`: casos de uso `ConcluirTarefa`, `AprovarTarefas`, `SolicitarTroca`, `AprovarTroca` + portas
+- [x] `packages/infra`: repositório em memória (testes) e Supabase
+- [x] Supabase: tabelas, RLS por família, seed com a família Souza do protótipo
+- [x] `apps/web` e `apps/mobile` criados, lendo os tokens
+- [x] **CI** no GitHub Actions: lint, typecheck, testes, build (RT-31)
 
 **Pronto quando:** CI verde e os testes de domínio passando.
+
+> Status: código escrito e validado (66 testes, tipos e banco num Postgres local). Falta rodar `pnpm install` e ver o CI verde no GitHub.
 
 ## Fase 1 · Fluxo principal (dias 4 a 8)
 

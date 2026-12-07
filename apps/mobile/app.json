@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Rumo",
+    "slug": "rumo",
+    "scheme": "rumo",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android"],
+    "ios": { "supportsTablet": true },
+    "android": { "edgeToEdgeEnabled": true }
+  }
+}

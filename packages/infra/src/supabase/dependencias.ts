@@ -1,0 +1,153 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { carteiraVazia } from '@rumo/domain';
+import type { Dependencias, Notificador } from '@rumo/application';
+import {
+  carteiraDaLinha,
+  execucaoDaLinha,
+  linhaDaCarteira,
+  linhaDaExecucao,
+  linhaDaRecompensa,
+  linhaDaTarefa,
+  linhaDaTroca,
+  recompensaDaLinha,
+  tarefaDaLinha,
+  trocaDaLinha,
+  type LinhaCarteira,
+  type LinhaExecucao,
+  type LinhaRecompensa,
+  type LinhaTarefa,
+  type LinhaTroca,
+} from './linhas';
+
+/** Erro de acesso ao banco, com a mensagem original do Supabase. */
+export class ErroDeBanco extends Error {
+  constructor(operacao: string, mensagem: string) {
+    super(`${operacao}: ${mensagem}`);
+    this.name = 'ErroDeBanco';
+  }
+}
+
+function checar<T>(operacao: string, r: { data: T; error: { message: string } | null }): T {
+  if (r.error) throw new ErroDeBanco(operacao, r.error.message);
+  return r.data;
+}
+
+/**
+ * Adaptadores Supabase (RT-05, RT-12). O domínio e os casos de uso não sabem que o Supabase existe.
+ * A segurança (cada família só vê os próprios dados) fica nas políticas RLS do banco.
+ */
+export function dependenciasSupabase(db: SupabaseClient, opcoes: { notificador?: Notificador } = {}): Dependencias {
+  return {
+    tarefas: {
+      async porId(id) {
+        const l = checar('tarefas.porId', await db.from('tarefas').select('*').eq('id', id).maybeSingle<LinhaTarefa>());
+        return l ? tarefaDaLinha(l) : null;
+      },
+      async daCrianca(criancaId) {
+        const ls = checar('tarefas.daCrianca', await db.from('tarefas').select('*').eq('crianca_id', criancaId).returns<LinhaTarefa[]>());
+        return (ls ?? []).map(tarefaDaLinha);
+      },
+      async salvar(t) {
+        checar('tarefas.salvar', await db.from('tarefas').upsert(linhaDaTarefa(t)));
+      },
+    },
+    execucoes: {
+      async porId(id) {
+        const l = checar('execucoes.porId', await db.from('execucoes').select('*').eq('id', id).maybeSingle<LinhaExecucao>());
+        return l ? execucaoDaLinha(l) : null;
+      },
+      async doDia(criancaId, data) {
+        const ls = checar(
+          'execucoes.doDia',
+          await db.from('execucoes').select('*').eq('crianca_id', criancaId).eq('data', data).returns<LinhaExecucao[]>(),
+        );
+        return (ls ?? []).map(execucaoDaLinha);
+      },
+      async aguardandoNaFamilia(familiaId) {
+        const ls = checar(
+          'execucoes.aguardando',
+          await db
+            .from('execucoes')
+            .select('*')
+            .eq('familia_id', familiaId)
+            .eq('status', 'aguardando')
+            .order('concluida_em', { ascending: false })
+            .returns<LinhaExecucao[]>(),
+        );
+        return (ls ?? []).map(execucaoDaLinha);
+      },
+      async salvar(e) {
+        // familia_id é preenchido por trigger a partir da tarefa
+        checar('execucoes.salvar', await db.from('execucoes').upsert(linhaDaExecucao(e)));
+      },
+    },
+    carteiras: {
+      async daCrianca(criancaId) {
+        const l = checar('carteiras.daCrianca', await db.from('carteiras').select('*').eq('crianca_id', criancaId).maybeSingle<LinhaCarteira>());
+        return l ? carteiraDaLinha(l) : carteiraVazia(criancaId);
+      },
+      async salvar(c) {
+        checar('carteiras.salvar', await db.from('carteiras').upsert(linhaDaCarteira(c)));
+      },
+    },
+    recompensas: {
+      async porId(id) {
+        const l = checar('recompensas.porId', await db.from('recompensas').select('*').eq('id', id).maybeSingle<LinhaRecompensa>());
+        return l ? recompensaDaLinha(l) : null;
+      },
+      async daFamilia(familiaId) {
+        const ls = checar('recompensas.daFamilia', await db.from('recompensas').select('*').eq('familia_id', familiaId).order('custo').returns<LinhaRecompensa[]>());
+        return (ls ?? []).map(recompensaDaLinha);
+      },
+      async salvar(r) {
+        checar('recompensas.salvar', await db.from('recompensas').upsert(linhaDaRecompensa(r)));
+      },
+    },
+    trocas: {
+      async porId(id) {
+        const l = checar('trocas.porId', await db.from('trocas').select('*').eq('id', id).maybeSingle<LinhaTroca>());
+        return l ? trocaDaLinha(l) : null;
+      },
+      async salvar(t) {
+        checar('trocas.salvar', await db.from('trocas').upsert(linhaDaTroca(t)));
+      },
+    },
+    historico: {
+      async registrar(r) {
+        checar(
+          'historico.registrar',
+          await db.from('historico').insert({
+            familia_id: r.familiaId,
+            responsavel_id: r.responsavelId,
+            acao: r.acao,
+            alvo_id: r.alvoId,
+            descricao: r.descricao,
+            em: r.em,
+          }),
+        );
+      },
+    },
+    notificador: opcoes.notificador ?? {
+      async pedidoDeAjuda(dados) {
+        // Fase 3 (RN-27): trocar por push. Por enquanto grava o aviso para o painel ler em tempo real.
+        checar(
+          'avisos.ajuda',
+          await db.from('avisos').insert({
+            familia_id: dados.familiaId,
+            crianca_id: dados.criancaId,
+            tipo: 'ajuda',
+            dados: { execucaoId: dados.execucaoId, tarefa: dados.tituloDaTarefa, etapa: dados.etapa },
+          }),
+        );
+      },
+    },
+    relogio: { agora: () => new Date() },
+    ids: {
+      novo: () => {
+        const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+        if (!c?.randomUUID) throw new Error('crypto.randomUUID indisponível; instale um polyfill (ex.: expo-crypto).');
+        return c.randomUUID();
+      },
+    },
+  };
+}

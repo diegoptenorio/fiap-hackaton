@@ -1,0 +1,21 @@
+node_modules/
+.turbo/
+.next/
+.expo/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Expo prebuild
+apps/mobile/ios/
+apps/mobile/android/
+
+# Segredos: nunca versionar (RT-44)
+.env
+.env.*
+!.env.example
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/

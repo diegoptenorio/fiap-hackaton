@@ -1,0 +1,46 @@
+import { carteiraVazia, type Carteira, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
+import type { Dependencias, RegistroDoHistorico } from '../src';
+
+/** Dependências em memória para testar os casos de uso. */
+export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
+  const tarefas = new Map<string, Tarefa>();
+  const execucoes = new Map<string, Execucao>();
+  const carteiras = new Map<string, Carteira>();
+  const recompensas = new Map<string, Recompensa>();
+  const trocas = new Map<string, Troca>();
+  const historico: RegistroDoHistorico[] = [];
+  const ajudas: unknown[] = [];
+  let seq = 0;
+
+  const deps: Dependencias = {
+    tarefas: {
+      porId: async (id) => tarefas.get(id) ?? null,
+      daCrianca: async (c) => [...tarefas.values()].filter((t) => t.criancaId === c),
+      salvar: async (t) => void tarefas.set(t.id, t),
+    },
+    execucoes: {
+      porId: async (id) => execucoes.get(id) ?? null,
+      doDia: async (c, data) => [...execucoes.values()].filter((e) => e.criancaId === c && e.data === data),
+      aguardandoNaFamilia: async () => [...execucoes.values()].filter((e) => e.status === 'aguardando'),
+      salvar: async (e) => void execucoes.set(e.id, e),
+    },
+    carteiras: {
+      daCrianca: async (c) => carteiras.get(c) ?? carteiraVazia(c),
+      salvar: async (c) => void carteiras.set(c.criancaId, c),
+    },
+    recompensas: {
+      porId: async (id) => recompensas.get(id) ?? null,
+      daFamilia: async (f) => [...recompensas.values()].filter((r) => r.familiaId === f),
+      salvar: async (r) => void recompensas.set(r.id, r),
+    },
+    trocas: {
+      porId: async (id) => trocas.get(id) ?? null,
+      salvar: async (t) => void trocas.set(t.id, t),
+    },
+    historico: { registrar: async (r) => void historico.push(r) },
+    notificador: { pedidoDeAjuda: async (a) => void ajudas.push(a) },
+    relogio: { agora: () => agora },
+    ids: { novo: () => `id-${++seq}` },
+  };
+  return { deps, mapas: { tarefas, execucoes, carteiras, recompensas, trocas }, historico, ajudas };
+}

@@ -23,11 +23,32 @@ Projeto **Rumo**: Hackathon da Pós-Graduação FIAP, tema Parenting Tools. App 
 ## Estrutura
 
 ```
-docs/            documentação, protótipos e telas
-apps/web/        (a criar) versão Web
-apps/mobile/     (a criar) versão Mobile
-packages/        (a criar) domínio, casos de uso e design tokens compartilhados
+apps/web/              Next.js (área dos responsáveis + área do aluno na web)
+apps/mobile/           Expo (React Native)
+packages/domain/       entidades e regras puras: sem React, sem Supabase (lint bloqueia)
+packages/application/  casos de uso + portas (interfaces dos repositórios)
+packages/infra/        adaptadores: memória (testes/demo) e Supabase
+packages/tokens/       cores, tipografia, espaçamento, temas do mapa
+supabase/              migrations (tabelas, RLS, funções) e seed
+docs/                  documentação, protótipos e telas
 ```
+
+## Comandos
+
+```
+pnpm install            instala tudo
+pnpm verificar          lint + tipos + testes (o mesmo que o CI)
+pnpm test               só testes
+pnpm dev:web            web em http://localhost:3000
+pnpm dev:mobile         Expo (abra no Expo Go)
+```
+
+## Como trabalhar
+
+- Regra de negócio nova → `packages/domain` com teste em `packages/domain/test`. Sem teste, não está pronto.
+- Fluxo novo (algo que lê/grava) → caso de uso em `packages/application`, testado com as dependências falsas de `test/fakes.ts`.
+- Banco → nova migration em `supabase/migrations`; nunca editar uma migration já aplicada.
+- Telas → `apps/web` e `apps/mobile` só chamam casos de uso; nada de regra de negócio dentro de componente.
 
 ## Stack
 
