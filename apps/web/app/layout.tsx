@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { ProvedorDoApp } from '../lib/estado';
 import { variaveisCss } from '../lib/tema';
 import './globals.css';
 
@@ -19,7 +20,9 @@ export default function Layout({ children }: { children: ReactNode }) {
           href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@600;700&family=Lexend:wght@400;700&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <ProvedorDoApp>{children}</ProvedorDoApp>
+      </body>
     </html>
   );
 }

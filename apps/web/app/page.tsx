@@ -1,58 +1,36 @@
-import { carregarMeuDia } from '@rumo/application';
-import { FAMILIA_EXEMPLO } from '@rumo/infra';
-import type { Turno } from '@rumo/domain';
-import { criarDependencias } from '../lib/dependencias';
-import styles from './page.module.css';
+'use client';
 
-const NOME_DO_TURNO: Record<Turno, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
-const STATUS = { pendente: 'Pendente', aguardando: 'A confirmar', confirmada: 'Feita' } as const;
+import Link from 'next/link';
+import { Avatar, Logo } from '../components/ui';
+import { FAMILIA_ID, RESPONSAVEL_ATUAL } from '../lib/constantes';
+import { useApp, useDados } from '../lib/estado';
 
-/** Fase 0: prova que web → casos de uso → domínio → adaptador estão ligados. */
-export default async function Inicio() {
-  const deps = criarDependencias();
-  const bia = FAMILIA_EXEMPLO.criancas[0];
-  const dia = await carregarMeuDia(deps)(bia.id);
-  const carteira = await deps.carteiras.daCrianca(bia.id);
+/** Escolha de perfil: a criança só toca no próprio perfil, sem PIN (RN-07). */
+export default function QuemEstaUsando() {
+  const { restaurarExemplo } = useApp();
+  const { dados: criancas } = useDados((d) => d.criancas.daFamilia(FAMILIA_ID));
 
   return (
-    <main className={styles.pagina}>
-      <header className={styles.topo}>
-        <h1>Rumo</h1>
-        <p>
-          Meu dia de {bia.nome} · {NOME_DO_TURNO[dia.turnoAtual]} · ★ {carteira.disponivel}
-        </p>
-      </header>
-
-      {dia.agora && (
-        <section className={styles.agora} aria-label="Agora">
-          <span className={styles.icone} aria-hidden>
-            {dia.agora.tarefa.icone}
-          </span>
-          <div>
-            <small>Agora</small>
-            <h2>{dia.agora.tarefa.titulo}</h2>
-          </div>
-        </section>
-      )}
-
-      <ul className={styles.lista}>
-        {dia.atividades.map((a) => (
-          <li key={a.execucao.id} className={styles.item}>
-            <span className={styles.icone} aria-hidden>
-              {a.tarefa.icone}
-            </span>
-            <span className={styles.titulo}>
-              {a.tarefa.titulo}
-              <small>
-                {NOME_DO_TURNO[a.turno]}
-                {a.tarefa.horario.tipo === 'hora' ? ` · ${a.tarefa.horario.hora}` : ''}
-              </small>
-            </span>
-            <span className={styles.status}>{STATUS[a.execucao.status]}</span>
-          </li>
+    <main className="perfis">
+      <Logo />
+      <h1>Quem está usando?</h1>
+      <p className="texto-suave">Escolha o seu perfil</p>
+      <div className="perfis-grade">
+        {(criancas ?? []).map((c) => (
+          <Link key={c.id} href={`/crianca/${c.id}`} className="perfil" aria-label={`Entrar como ${c.nome}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+            <Avatar nome={c.nome} cor={c.cor} tamanho={88} />
+            {c.nome}
+          </Link>
         ))}
-        {dia.atividades.length === 0 && <li className={styles.item}>Nenhuma atividade hoje.</li>}
-      </ul>
+      </div>
+      <div style={{ display: 'grid', gap: 8 }}>
+        <Link href="/responsavel/aprovar" className="botao botao-contorno" style={{ textDecoration: 'none' }}>
+          Entrar como responsável ({RESPONSAVEL_ATUAL.nome})
+        </Link>
+        <button type="button" className="link" onClick={restaurarExemplo}>
+          Restaurar dados de exemplo
+        </button>
+      </div>
     </main>
   );
 }

@@ -2,20 +2,17 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { excluirTarefa, salvarTarefa } from '@rumo/application';
-import {
-  ErroDeDominio,
-  type Categoria,
-  type DiaDaSemana,
-  type EuEscolho,
-  type Local,
-  type NivelConfirmacao,
-  type Tarefa,
-  type Turno,
-} from '@rumo/domain';
+import { ErroDeDominio, type Categoria, type DiaDaSemana, type Local, type NivelConfirmacao, type Turno } from '@rumo/domain';
 import { useApp } from '../src/estado/contexto';
 import { useDados } from '../src/estado/usar-dados';
 import {
+  alternarDia,
+  dadosDoFormulario,
   DIAS_CURTOS,
+  DIAS_POR_EXTENSO,
+  formularioDaTarefa,
+  formularioVazio,
+  type FormularioDeTarefa,
   FAMILIA_ID,
   ICONES_DE_TAREFA,
   NOME_DA_CATEGORIA,
@@ -26,57 +23,6 @@ import {
 } from '../src/constantes';
 import { Botao, Opcao, Tela } from '../src/ui/componentes';
 import { t } from '../src/ui/tema';
-
-interface Formulario {
-  titulo: string;
-  icone: string;
-  criancaId: string;
-  categoria: Categoria;
-  local: Local;
-  etapas: string[];
-  recorrencia: DiaDaSemana[];
-  quando: Turno | 'hora';
-  hora: string;
-  nivelConfirmacao: NivelConfirmacao;
-  pontos: number;
-  euEscolho: 'nao' | 'ordem' | 'opcoes';
-  opcoes: [string, string, string];
-}
-
-function formularioDe(tarefa: Tarefa | null, criancaId: string): Formulario {
-  if (!tarefa) {
-    return {
-      titulo: '',
-      icone: ICONES_DE_TAREFA[0]!,
-      criancaId,
-      categoria: 'organizacao',
-      local: 'quarto',
-      etapas: [],
-      recorrencia: [1, 2, 3, 4, 5],
-      quando: 'tarde',
-      hora: '16:00',
-      nivelConfirmacao: 'responsavel',
-      pontos: 10,
-      euEscolho: 'nao',
-      opcoes: ['', '', ''],
-    };
-  }
-  return {
-    titulo: tarefa.titulo,
-    icone: tarefa.icone,
-    criancaId: tarefa.criancaId,
-    categoria: tarefa.categoria,
-    local: tarefa.local,
-    etapas: tarefa.etapas,
-    recorrencia: tarefa.recorrencia,
-    quando: tarefa.horario.tipo === 'hora' ? 'hora' : tarefa.horario.turno,
-    hora: tarefa.horario.tipo === 'hora' ? tarefa.horario.hora : '16:00',
-    nivelConfirmacao: tarefa.nivelConfirmacao,
-    pontos: tarefa.pontos,
-    euEscolho: tarefa.euEscolho?.modo ?? 'nao',
-    opcoes: tarefa.euEscolho?.modo === 'opcoes' ? tarefa.euEscolho.opcoes : ['', '', ''],
-  };
-}
 
 /** Criar e editar tarefa (RN-22, RN-28, RN-12, RN-10b). */
 export default function EditarTarefa() {
@@ -89,39 +35,23 @@ export default function EditarTarefa() {
     }),
     [params.id],
   );
-  const [f, setF] = useState<Formulario | null>(null);
+  const [f, setF] = useState<FormularioDeTarefa | null>(null);
   const [novaEtapa, setNovaEtapa] = useState('');
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
-    if (dados && !f) setF(formularioDe(dados.tarefa, params.criancaId ?? dados.criancas[0]?.id ?? ''));
+    if (dados && !f) setF(dados.tarefa ? formularioDaTarefa(dados.tarefa) : formularioVazio(params.criancaId ?? dados.criancas[0]?.id ?? ''));
   }, [dados, f, params.criancaId]);
 
   if (!dados || !f) return <Tela />;
-  const muda = (parcial: Partial<Formulario>) => setF({ ...f, ...parcial });
+  const muda = (parcial: Partial<FormularioDeTarefa>) => setF({ ...f, ...parcial });
   const editando = !!dados.tarefa;
 
   const salvar = async () => {
     try {
       setErro(null);
-      const euEscolho: EuEscolho | undefined =
-        f.euEscolho === 'ordem' ? { modo: 'ordem' } : f.euEscolho === 'opcoes' ? { modo: 'opcoes', opcoes: f.opcoes } : undefined;
       await salvarTarefa(deps)(
-        {
-          id: dados.tarefa?.id ?? deps.ids.novo(),
-          familiaId: FAMILIA_ID,
-          criancaId: f.criancaId,
-          titulo: f.titulo,
-          icone: f.icone,
-          categoria: f.categoria,
-          local: f.local,
-          etapas: f.etapas,
-          recorrencia: f.recorrencia,
-          horario: f.quando === 'hora' ? { tipo: 'hora', hora: f.hora } : { tipo: 'turno', turno: f.quando },
-          nivelConfirmacao: f.nivelConfirmacao,
-          pontos: f.pontos,
-          ...(euEscolho ? { euEscolho } : {}),
-        },
+        dadosDoFormulario(f, { id: dados.tarefa?.id ?? deps.ids.novo(), familiaId: FAMILIA_ID }),
         RESPONSAVEL_ATUAL.id,
       );
       atualizar();
@@ -233,10 +163,10 @@ export default function EditarTarefa() {
               return (
                 <Pressable
                   key={i}
-                  onPress={() => muda({ recorrencia: sel ? f.recorrencia.filter((x) => x !== dia) : [...f.recorrencia, dia] })}
+                  onPress={() => muda({ recorrencia: alternarDia(f.recorrencia, dia) })}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: sel }}
-                  accessibilityLabel={['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][i]}
+                  accessibilityLabel={DIAS_POR_EXTENSO[i]}
                   style={[st.dia, sel && st.diaSel]}
                 >
                   <Text style={[st.diaTexto, sel && { color: '#fff' }]}>{d}</Text>
@@ -325,7 +255,7 @@ export default function EditarTarefa() {
                   key={i}
                   value={o}
                   onChangeText={(v) => {
-                    const opcoes = [...f.opcoes] as Formulario['opcoes'];
+                    const opcoes = [...f.opcoes] as FormularioDeTarefa['opcoes'];
                     opcoes[i] = v;
                     muda({ opcoes });
                   }}

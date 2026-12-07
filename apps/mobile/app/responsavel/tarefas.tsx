@@ -2,18 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { listarTarefas } from '@rumo/application';
-import type { Tarefa } from '@rumo/domain';
 import { useDados } from '../../src/estado/usar-dados';
-import { DIAS_CURTOS, FAMILIA_ID, NOME_DO_LOCAL, NOME_DO_NIVEL, NOME_DO_TURNO } from '../../src/constantes';
+import { descreverQuando, FAMILIA_ID, NOME_DO_NIVEL } from '../../src/constantes';
 import { Avatar, Cartao, Selo, Tela } from '../../src/ui/componentes';
 import { t } from '../../src/ui/tema';
-
-function quando(tarefa: Tarefa): string {
-  const r = tarefa.recorrencia;
-  const dias = r.length === 7 ? 'Todo dia' : r.join(',') === '1,2,3,4,5' ? 'Seg a sex' : r.map((d) => DIAS_CURTOS[d]).join(' ');
-  const h = tarefa.horario.tipo === 'hora' ? tarefa.horario.hora : NOME_DO_TURNO[tarefa.horario.turno].toLowerCase();
-  return `${dias} · ${h} · ${NOME_DO_LOCAL[tarefa.local]}`;
-}
 
 /** Lista do CRUD de tarefas por filho (RN-22). */
 export default function Tarefas() {
@@ -64,7 +56,7 @@ export default function Tarefas() {
               </View>
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={st.itemTitulo}>{tarefa.titulo}</Text>
-                <Text style={st.sub}>{quando(tarefa)}</Text>
+                <Text style={st.sub}>{descreverQuando(tarefa)}</Text>
                 <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
                   <Selo texto={`★ ${tarefa.pontos}`} />
                   <Selo texto={NOME_DO_NIVEL[tarefa.nivelConfirmacao].titulo} tom="primario" />
