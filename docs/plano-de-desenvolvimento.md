@@ -39,15 +39,17 @@ Enquanto não há servidor, **cada app tem as duas áreas** (criança e respons�
 
 ## Fase 1 · Fluxo principal com dados de exemplo (dias 4 a 8)
 
-- [ ] Adaptador local persistente (memória + localStorage / AsyncStorage) e botão "restaurar dados de exemplo"
-- [ ] Navegação: escolha de perfil (criança sem PIN, RN-07) e "Entrar como responsável"
-- [ ] Criança: Meu dia em **Lista** com turno automático e destaque "Agora" (RN-10, RN-10a, RN-10d)
-- [ ] Criança: concluir tarefa, inclusive com foto simulada (RN-28)
-- [ ] Responsável: fila de confirmação com aprovação em 1 toque, em lote e desfazer (RN-21, RN-31)
-- [ ] Responsável: CRUD de tarefas (RN-22)
-- [ ] Mobile primeiro; web com as mesmas telas em seguida
+- [x] Adaptador local persistente (memória + localStorage / AsyncStorage) e botão "restaurar dados de exemplo"
+- [x] Navegação: escolha de perfil (criança sem PIN, RN-07) e "Entrar como responsável"
+- [x] Criança: Meu dia em **Lista** com turno automático e destaque "Agora" (RN-10, RN-10a, RN-10d)
+- [x] Criança: concluir tarefa, inclusive com foto simulada (RN-28)
+- [x] Responsável: fila de confirmação com aprovação em 1 toque, em lote e desfazer (RN-21, RN-31)
+- [x] Responsável: CRUD de tarefas (RN-22)
+- [x] Mobile primeiro; web com as mesmas telas em seguida
 
 **Pronto quando:** num mesmo aparelho, a Bia conclui, a Ana aprova e os pontos aparecem — no mobile e na web.
+
+> Status: concluída. Mobile (Expo Router) e web (Next.js) com o mesmo fluxo; textos e formulário compartilhados em `packages/apresentacao`.
 
 ## Fase 2 · Telas obrigatórias com dados de exemplo (dias 9 a 14)
 

@@ -41,6 +41,9 @@ importers:
       '@rumo/application':
         specifier: workspace:*
         version: link:../../packages/application
+      '@rumo/apresentacao':
+        specifier: workspace:*
+        version: link:../../packages/apresentacao
       '@rumo/domain':
         specifier: workspace:*
         version: link:../../packages/domain
@@ -96,6 +99,9 @@ importers:
       '@rumo/application':
         specifier: workspace:*
         version: link:../../packages/application
+      '@rumo/apresentacao':
+        specifier: workspace:*
+        version: link:../../packages/apresentacao
       '@rumo/domain':
         specifier: workspace:*
         version: link:../../packages/domain
@@ -135,6 +141,19 @@ importers:
         version: 3.2.7(@types/node@22.20.7)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
 
   packages/application:
+    dependencies:
+      '@rumo/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.7)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
+
+  packages/apresentacao:
     dependencies:
       '@rumo/domain':
         specifier: workspace:*
