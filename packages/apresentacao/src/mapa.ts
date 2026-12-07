@@ -1,5 +1,5 @@
-import type { AtividadeDoDia, MarcadorDoMapa } from '@rumo/domain';
-import { VAGAS_NO_MAPA } from '@rumo/tokens';
+import type { AtividadeDoDia, MarcadorDoMapa, TemaDoMapa } from '@rumo/domain';
+import { temasDoMapa } from '@rumo/tokens';
 import { NOME_DO_LOCAL, NOME_DO_STATUS } from './textos';
 
 export interface MarcadorPosicionado {
@@ -20,13 +20,13 @@ function descreverAtividade(a: AtividadeDoDia): string {
 }
 
 /**
- * Coloca os marcadores nas vagas de cada cômodo (RT-27). Cada cômodo tem até 2 vagas;
+ * Coloca os marcadores nas vagas de cada cômodo, na imagem do tema escolhido (RT-27). Cada cômodo tem até 2 vagas;
  * se houver mais atividades que vagas, o domínio já entrega um marcador agrupado (RN-10c).
  */
-export function posicionarMarcadores(marcadores: MarcadorDoMapa[]): MarcadorPosicionado[] {
+export function posicionarMarcadores(marcadores: MarcadorDoMapa[], tema: TemaDoMapa): MarcadorPosicionado[] {
   const usadas = new Map<string, number>();
   return marcadores.map((m) => {
-    const vagas = VAGAS_NO_MAPA[m.local];
+    const vagas = temasDoMapa[tema].vagas[m.local];
     const i = usadas.get(m.local) ?? 0;
     usadas.set(m.local, i + 1);
     const vaga = vagas[Math.min(i, vagas.length - 1)]!;

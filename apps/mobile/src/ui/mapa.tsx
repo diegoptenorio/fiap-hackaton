@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import type { AtividadeDoDia, MarcadorDoMapa, TemaDoMapa } from '@rumo/domain';
 import { horaMarcada } from '@rumo/domain';
-import { PROPORCAO_DO_MAPA, temasDoMapa } from '@rumo/tokens';
+import { temasDoMapa } from '@rumo/tokens';
 import { NOME_DO_LOCAL, posicionarMarcadores } from '../constantes';
 import { Cartao, Selo } from './componentes';
 import { t } from './tema';
-import classico from '../../assets/mapa/mapa-classico.png';
-import natal from '../../assets/mapa/mapa-natal.png';
-import noite from '../../assets/mapa/mapa-noite.png';
+import classico from '../../assets/mapa/mapa-classico.jpg';
+import natal from '../../assets/mapa/mapa-natal.jpg';
+import noite from '../../assets/mapa/mapa-noite.jpg';
 import { IconeDaTarefa } from './icone';
 
 /** Uma imagem de fundo por tema (RT-27). Geradas a partir do protótipo. */
@@ -36,8 +36,8 @@ export function MapaDoDia({
   const escuro = temasDoMapa[tema].escuro;
 
   // cabe a imagem inteira na área disponível, mantendo a proporção
-  const largura = Math.min(area.w, area.h * PROPORCAO_DO_MAPA);
-  const altura = largura / PROPORCAO_DO_MAPA;
+  const largura = Math.min(area.w, area.h * temasDoMapa[tema].proporcao);
+  const altura = largura / temasDoMapa[tema].proporcao;
 
   return (
     <View
@@ -52,7 +52,7 @@ export function MapaDoDia({
             resizeMode="contain"
             accessibilityIgnoresInvertColors
           />
-          {posicionarMarcadores(marcadores).map((p) => {
+          {posicionarMarcadores(marcadores, tema).map((p) => {
             const m = p.marcador;
             const agora = m.tipo === 'atividade' ? m.prioritaria : m.contemPrioritaria;
             const tamanho = m.tipo === 'atividade' && m.prioritaria ? BOLHA_AGORA : BOLHA;

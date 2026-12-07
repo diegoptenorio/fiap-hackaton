@@ -42,7 +42,7 @@
 | RT-24 | Preferências persistidas **por criança no back-end** e aplicadas via tema/tokens, não com estilos isolados por tela |
 | RT-25 | **Modo foco:** o app silencia as próprias notificações. Silenciar outros apps depende do SO: no Android, pedir a permissão de "Não perturbe"; no iOS não é possível ligar o Foco do sistema, então o app sugere que a criança ative. Explicar essa limitação no vídeo. |
 | RT-26 | **Turno automático:** manhã, tarde e noite calculados pelo horário do aparelho (faixas configuráveis). |
-| RT-27 | **Mapa:** uma **imagem de fundo por tema** (ilustração da casa); os marcadores ficam por cima, posicionados por coordenadas relativas (% x/y) de cada cômodo, definidas em dados. Trocar o tema = trocar a imagem. Cuidado nos marcadores: área de toque ≥ 44 px, rótulo para leitor de tela, agrupamento (3+ por cômodo) e destaque da prioritária. A Lista usa os mesmos dados. |
+| RT-27 | **Mapa:** uma **imagem de fundo por tema** (ilustração da casa); os marcadores ficam por cima, posicionados por coordenadas relativas (% x/y) de cada cômodo, definidas em dados **por tema** (cada ilustração tem as suas vagas e a sua proporção, em `temasDoMapa`). Trocar o tema = trocar a imagem. Ilustrações em `docs/prototipo/mapa`. Cuidado nos marcadores: área de toque ≥ 44 px, rótulo para leitor de tela, agrupamento (3+ por cômodo) e destaque da prioritária. A Lista usa os mesmos dados. |
 | RT-28 | **Agenda escolar:** integração com a FIAP School **simulada** por um adaptador (porta `SchoolCalendarGateway`) com dados de exemplo, permitindo trocar por uma API real. |
 
 ## 4. Qualidade

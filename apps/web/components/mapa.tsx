@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { horaMarcada, type AtividadeDoDia, type MarcadorDoMapa, type TemaDoMapa } from '@rumo/domain';
-import { PROPORCAO_DO_MAPA, temasDoMapa } from '@rumo/tokens';
+import { temasDoMapa } from '@rumo/tokens';
 import { NOME_DO_LOCAL, posicionarMarcadores } from '../lib/constantes';
 import { Selo, IconeDaTarefa } from './ui';
 
-export const imagemDoTema = (tema: TemaDoMapa) => `/mapa/mapa-${tema}.png`;
+export const imagemDoTema = (tema: TemaDoMapa) => `/mapa/mapa-${tema}.jpg`;
 
 /**
  * Mapa da casa (RN-10b): imagem do tema + marcadores por cômodo, destaque da atividade
@@ -19,9 +19,9 @@ export function MapaDoDia({ marcadores, tema }: { marcadores: MarcadorDoMapa[]; 
 
   return (
     <div className="mapa-area" style={{ background: temasDoMapa[tema].fundo }}>
-      <div className="mapa" style={{ aspectRatio: PROPORCAO_DO_MAPA }} role="group" aria-label="Mapa da casa">
+      <div className="mapa" style={{ aspectRatio: temasDoMapa[tema].proporcao }} role="group" aria-label="Mapa da casa">
         <img src={imagemDoTema(tema)} alt="" className="mapa-imagem" />
-        {posicionarMarcadores(marcadores).map((p) => {
+        {posicionarMarcadores(marcadores, tema).map((p) => {
           const m = p.marcador;
           const agora = m.tipo === 'atividade' ? m.prioritaria : m.contemPrioritaria;
           const atividade = m.tipo === 'atividade' ? m.atividade : null;
