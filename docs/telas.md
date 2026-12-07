@@ -26,11 +26,11 @@ As ilustrações finais do mapa (abaixo) substituem as dos protótipos. Foram ge
 
 | **Escolher tema**<br><sub>RN-45 · troca na hora, pelo próprio aluno</sub> | **Clássico**<br><sub>Padrão</sub> |
 |---|---|
-| <img src="prototipo/telas/aluno-04-escolher-tema.png" width="240" alt="Escolher tema"> | <img src="prototipo/mapa/mapa-classico.jpg" width="320" alt="Mapa clássico: casa isométrica de dia, com jardim"> |
+| <img src="prototipo/telas/aluno-04-escolher-tema.png" width="240" alt="Escolher tema"> | <img src="prototipo/mapa/mapa-classico.jpg" width="240" alt="Mapa clássico: casa isométrica de dia, com jardim"> |
 
 | **Noite estrelada**<br><sub>Tema escuro; substituiu o Neon</sub> | **Natal**<br><sub>Sazonal</sub> |
 |---|---|
-| <img src="prototipo/mapa/mapa-noite.jpg" width="320" alt="Mapa noite estrelada: a casa à noite com luzes acesas"> | <img src="prototipo/mapa/mapa-natal.jpg" width="320" alt="Mapa de Natal: a casa com neve, boneco de neve e árvore iluminada"> |
+| <img src="prototipo/mapa/mapa-noite.jpg" width="240" alt="Mapa noite estrelada: a casa à noite com luzes acesas"> | <img src="prototipo/mapa/mapa-natal.jpg" width="240" alt="Mapa de Natal: a casa com neve, boneco de neve e árvore iluminada"> |
 
 ### 4. Meu dia: Lista
 

@@ -20,3 +20,6 @@ apps/mobile/android/
 supabase/.branches/
 supabase/.temp/
 *.tsbuildinfo
+
+# pacotes temporários
+*.tgz
