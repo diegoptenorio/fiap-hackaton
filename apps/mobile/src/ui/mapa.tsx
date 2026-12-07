@@ -44,8 +44,13 @@ export function MapaDoDia({
       onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
       {largura > 0 && (
-        <View style={{ width: largura, height: altura }} accessibilityLabel="Mapa da casa">
-          <Image source={IMAGEM_DO_TEMA[tema]} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
+        <View style={{ width: largura, height: altura, overflow: 'hidden' }} accessibilityLabel="Mapa da casa">
+          <Image
+            source={IMAGEM_DO_TEMA[tema]}
+            style={{ position: 'absolute', left: 0, top: 0, width: largura, height: altura }}
+            resizeMode="contain"
+            accessibilityIgnoresInvertColors
+          />
           {posicionarMarcadores(marcadores).map((p) => {
             const m = p.marcador;
             const agora = m.tipo === 'atividade' ? m.prioritaria : m.contemPrioritaria;
@@ -88,8 +93,12 @@ export function MapaDoDia({
                     </View>
                   )}
                   {hora && (
-                    <View style={st.hora}>
-                      <Text style={st.horaTexto}>{hora}</Text>
+                    <View style={st.horaFaixa} pointerEvents="none">
+                      <View style={st.hora}>
+                        <Text style={st.horaTexto} numberOfLines={1}>
+                          {hora}
+                        </Text>
+                      </View>
                     </View>
                   )}
                 </View>
@@ -162,7 +171,9 @@ const st = StyleSheet.create({
   rotuloTexto: { fontSize: 12, fontWeight: '800', color: t.cor.texto },
   selo: { position: 'absolute', top: -8, right: -10, minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff', paddingHorizontal: 4 },
   seloTexto: { color: '#fff', fontSize: 12, fontWeight: '800' },
-  hora: { position: 'absolute', top: -12, backgroundColor: t.cor.horaMarcada, borderRadius: 999, paddingHorizontal: 6 },
+  // faixa mais larga que a bolha, para o horário nunca quebrar linha
+  horaFaixa: { position: 'absolute', top: -12, left: -20, right: -20, alignItems: 'center' },
+  hora: { backgroundColor: t.cor.horaMarcada, borderRadius: 999, paddingHorizontal: 7, minWidth: 44, alignItems: 'center' },
   horaTexto: { color: '#fff', fontSize: 11, fontWeight: '800' },
   fundoModal: { flex: 1, backgroundColor: 'rgba(12,16,36,.5)' },
   gaveta: { backgroundColor: t.cor.superficie, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 8 },

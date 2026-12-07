@@ -158,6 +158,9 @@ importers:
       '@rumo/domain':
         specifier: workspace:*
         version: link:../domain
+      '@rumo/tokens':
+        specifier: workspace:*
+        version: link:../tokens
     devDependencies:
       typescript:
         specifier: ^5.9.0

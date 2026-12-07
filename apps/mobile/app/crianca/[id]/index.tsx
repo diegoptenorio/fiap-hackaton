@@ -176,7 +176,7 @@ export default function MeuDia() {
                   accessibilityLabel={`Tema ${temasDoMapa[tema].nome}`}
                   style={[st.tema, sel && st.temaSel]}
                 >
-                  <Image source={IMAGEM_DO_TEMA[tema]} style={st.temaImagem} resizeMode="cover" />
+                  <Image source={IMAGEM_DO_TEMA[tema]} style={[st.temaImagem, { backgroundColor: temasDoMapa[tema].fundo }]} resizeMode="contain" />
                   <Text style={st.temaNome}>
                     {temasDoMapa[tema].nome}
                     {sel ? ' ✓' : ''}
