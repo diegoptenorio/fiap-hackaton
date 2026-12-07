@@ -125,6 +125,7 @@ export const temasDoMapa = {
     fundo: '#3D6B1E',
     escuro: false,
     proporcao: 1024 / 1536,
+    foco: 52,
     vagas: {
       quarto: [{ x: 39.1, y: 39.1 }, { x: 64.5, y: 40.4 }],
       banheiro: [{ x: 65.4, y: 44.3 }, { x: 78.1, y: 47.5 }],
@@ -140,6 +141,7 @@ export const temasDoMapa = {
     fundo: '#0F1E22',
     escuro: true,
     proporcao: 1024 / 1536,
+    foco: 53,
     vagas: {
       quarto: [{ x: 40.2, y: 39.4 }, { x: 66.2, y: 40.8 }],
       banheiro: [{ x: 67.3, y: 44.7 }, { x: 80.3, y: 48.1 }],
@@ -155,6 +157,7 @@ export const temasDoMapa = {
     fundo: '#B9C0DD',
     escuro: false,
     proporcao: 1024 / 1536,
+    foco: 50,
     vagas: {
       quarto: [{ x: 39.7, y: 35.2 }, { x: 66.0, y: 36.8 }],
       banheiro: [{ x: 67.0, y: 40.9 }, { x: 80.1, y: 44.3 }],
@@ -179,6 +182,8 @@ export interface TemaVisualDoMapa {
   fundo: string;
   escuro: boolean;
   proporcao: number;
+  /** Altura (% da imagem) do centro da casa: quando a imagem sobra na vertical, é esse ponto que fica no meio da tela. */
+  foco: number;
   vagas: Record<LocalDoMapa, readonly VagaNoMapa[]>;
 }
 

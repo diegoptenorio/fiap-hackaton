@@ -35,9 +35,13 @@ export function MapaDoDia({
   const [grupo, setGrupo] = useState<AtividadeDoDia[] | null>(null);
   const escuro = temasDoMapa[tema].escuro;
 
-  // cabe a imagem inteira na área disponível, mantendo a proporção
-  const largura = Math.min(area.w, area.h * temasDoMapa[tema].proporcao);
-  const altura = largura / temasDoMapa[tema].proporcao;
+  // ocupa toda a largura; se a imagem sobrar na vertical, corta em cima e embaixo
+  // mantendo a casa (foco do tema) no meio da área, sem deixar faixa vazia
+  const { proporcao, foco } = temasDoMapa[tema];
+  const largura = area.w;
+  const altura = largura / proporcao;
+  const topo =
+    altura > area.h ? Math.min(0, Math.max(area.h - altura, area.h / 2 - (altura * foco) / 100)) : (area.h - altura) / 2;
 
   return (
     <View
@@ -45,7 +49,7 @@ export function MapaDoDia({
       onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
       {largura > 0 && (
-        <View style={{ width: largura, height: altura, overflow: 'hidden' }} accessibilityLabel="Mapa da casa">
+        <View style={{ position: 'absolute', left: 0, top: topo, width: largura, height: altura }} accessibilityLabel="Mapa da casa">
           <Image
             source={IMAGEM_DO_TEMA[tema]}
             style={{ position: 'absolute', left: 0, top: 0, width: largura, height: altura }}

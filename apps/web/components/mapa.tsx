@@ -19,7 +19,12 @@ export function MapaDoDia({ marcadores, tema }: { marcadores: MarcadorDoMapa[]; 
 
   return (
     <div className="mapa-area" style={{ background: temasDoMapa[tema].fundo }}>
-      <div className="mapa" style={{ aspectRatio: temasDoMapa[tema].proporcao }} role="group" aria-label="Mapa da casa">
+      <div
+        className="mapa"
+        style={{ aspectRatio: temasDoMapa[tema].proporcao, ['--foco' as string]: `-${temasDoMapa[tema].foco}%` }}
+        role="group"
+        aria-label="Mapa da casa"
+      >
         <img src={imagemDoTema(tema)} alt="" className="mapa-imagem" />
         {posicionarMarcadores(marcadores, tema).map((p) => {
           const m = p.marcador;

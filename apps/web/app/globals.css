@@ -149,8 +149,9 @@ table.tabela { width: 100%; border-collapse: collapse; }
 .mapa-card { position: relative; border-radius: 24px; overflow: hidden; height: calc(100vh - 124px); min-height: 520px; box-shadow: 0 4px 14px rgba(28,36,64,.08); position: sticky; top: 24px; }
 .mapa-ferramentas { position: absolute; left: 16px; top: 16px; z-index: 5; display: flex; gap: 8px; }
 .mapa-ferramentas button { min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--cor-superficie); font-weight: 800; box-shadow: 0 4px 14px rgba(28,36,64,.12); }
-.mapa-area { position: absolute; inset: 0; display: grid; place-items: center; }
-.mapa { position: relative; height: 100%; max-width: 100%; }
+/* O mapa ocupa toda a largura; a sobra vertical é cortada, com a casa (foco do tema) no meio. */
+.mapa-area { position: absolute; inset: 0; overflow: hidden; }
+.mapa { position: absolute; left: 0; width: 100%; top: 50%; transform: translateY(var(--foco, -50%)); }
 .mapa-imagem { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
 .marcador { position: absolute; width: 130px; margin-left: -65px; transform: translateY(calc(-1 * (var(--bolha, 46px) + 8px))); display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; z-index: 2; }
 .marcador-com-agora { z-index: 3; }
