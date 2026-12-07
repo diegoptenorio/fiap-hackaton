@@ -167,9 +167,11 @@ table.tabela { width: 100%; border-collapse: collapse; }
 .marcador-agora .ponta { background: #fff; }
 .marcador-grupo .bolha { border: 2px dashed var(--cor-primaria); }
 .marcador-hora .bolha { border: 2px dashed var(--cor-hora); }
-.marcador-escuro .bolha { background: #170F38; border-color: #3A2A74; }
-.marcador-escuro .ponta { background: #3A2A74; }
-.marcador-escuro.marcador-agora .bolha { background: #0D0820; border-color: #2DE2E6; box-shadow: 0 0 0 4px rgba(45,226,230,.25), 0 0 26px #2DE2E6; }
+.marcador-escuro .bolha { background: #FFF6E5; border-color: #FFD98A; box-shadow: 0 0 18px rgba(255,217,138,.35), 0 6px 14px rgba(0,0,0,.4); }
+.marcador-escuro .ponta { background: #FFD98A; }
+.marcador-escuro.marcador-agora .bolha { background: var(--cor-destaque); border-color: #fff; box-shadow: 0 0 0 6px rgba(255,217,138,.35), 0 0 26px rgba(255,217,138,.6); }
+.icone-img { width: 1.15em; height: 1.15em; display: block; }
+.bolha-icone { display: grid; place-items: center; }
 .marcador:focus-visible .bolha { outline: 3px solid var(--cor-primaria); outline-offset: 3px; }
 .marcador-selo { position: absolute; top: -9px; right: -10px; min-width: 22px; height: 22px; border-radius: 11px; border: 2px solid #fff; color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
 .marcador-selo-n { background: var(--cor-primaria); } .marcador-selo-ok { background: var(--cor-sucesso); } .marcador-selo-espera { background: #B45309; }

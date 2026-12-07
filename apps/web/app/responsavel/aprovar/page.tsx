@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { aprovarTarefas, carregarFilaDeAprovacao, desfazerAprovacao, type ItemDaFila } from '@rumo/application';
-import { Avatar, Aviso, Botao, Selo, Vazio } from '../../../components/ui';
+import { Avatar, Aviso, Botao, Selo, Vazio, IconeDaTarefa } from '../../../components/ui';
 import { FAMILIA_ID, horaCurta, NOME_DO_LOCAL, RESPONSAVEL_ATUAL } from '../../../lib/constantes';
 import { useApp, useDados } from '../../../lib/estado';
 
@@ -108,7 +108,7 @@ export default function Aprovar() {
                       <td>
                         <div className="celula-tarefa">
                           <span className="icone-tarefa" aria-hidden>
-                            {item.tarefa.icone}
+                            <IconeDaTarefa icone={item.tarefa.icone} />
                           </span>
                           <div>
                             <b>{item.tarefa.titulo}</b>

@@ -7,6 +7,7 @@ import { useDados } from '../../src/estado/usar-dados';
 import { FAMILIA_ID, horaCurta, NOME_DO_LOCAL, RESPONSAVEL_ATUAL } from '../../src/constantes';
 import { Avatar, Aviso, Botao, Cartao, Selo, Tela, Vazio } from '../../src/ui/componentes';
 import { t } from '../../src/ui/tema';
+import { IconeDaTarefa } from '../../src/ui/icone';
 
 /** Fila de confirmação: aprovar com 1 toque, em lote, e desfazer (RN-21, RN-24, UX-03). */
 export default function Aprovar() {
@@ -90,7 +91,7 @@ export default function Aprovar() {
                   )}
                   <View>
                     <View style={st.icone}>
-                      <Text style={{ fontSize: 24 }}>{item.tarefa.icone}</Text>
+                      <IconeDaTarefa icone={item.tarefa.icone} tamanho={28} />
                     </View>
                     <View style={st.quem}>
                       <Avatar nome={item.crianca.nome} cor={item.crianca.cor} tamanho={22} />

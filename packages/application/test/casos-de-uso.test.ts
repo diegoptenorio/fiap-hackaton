@@ -157,9 +157,9 @@ describe('preferências (RN-40 a RN-45)', () => {
   it('a criança troca o tema; os responsáveis não mexem no tema ao salvar acessibilidade', async () => {
     const f = depsFalsas();
     expect((await carregarPreferencias(f.deps)('bia')).temaDoMapa).toBe('classico');
-    await escolherTemaDoMapa(f.deps)('bia', 'neon');
+    await escolherTemaDoMapa(f.deps)('bia', 'noite');
     const p = await salvarAcessibilidade(f.deps)('bia', { altoContraste: true, temaDoMapa: 'natal' } as never);
-    expect(p.temaDoMapa).toBe('neon');
+    expect(p.temaDoMapa).toBe('noite');
     expect(p.altoContraste).toBe(true);
   });
 });

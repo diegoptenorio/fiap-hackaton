@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { concluirEtapaDaTarefa, concluirTarefa, pedirAjudaNaTarefa } from '@rumo/application';
 import { ErroDeDominio, type Execucao } from '@rumo/domain';
-import { Botao, Opcao, Selo } from '../../../components/ui';
+import { Botao, Opcao, Selo, IconeDaTarefa } from '../../../components/ui';
 import { NOME_DO_LOCAL } from '../../../lib/constantes';
 import { useApp, useDados } from '../../../lib/estado';
 
@@ -74,7 +74,7 @@ export default function FazerTarefa() {
       </div>
 
       <div className="cartao capa">
-        <span aria-hidden>{tarefa.icone}</span>
+        <span aria-hidden><IconeDaTarefa icone={tarefa.icone} /></span>
         <small>{NOME_DO_LOCAL[tarefa.local]}</small>
       </div>
 

@@ -20,7 +20,7 @@
 - [x] Fonte no maior nível
 - [x] Fonte para dislexia (Lexend)
 - [x] Modo simples
-- [x] Temas do mapa (Clássico, Neon, Natal)
+- [x] Temas do mapa (Clássico, Noite estrelada, Natal)
 - [ ] Movimento reduzido: estado estático das animações (descrever no vídeo, pois o protótipo é estático)
 
 ## 3. Decisões de UX tomadas na prototipação
@@ -36,7 +36,7 @@
 
 ## 4. Boas práticas (não estão no briefing, mas sustentam a nota)
 
-- Contraste mínimo WCAG AA (4,5:1 para texto); no modo alto contraste, mirar AAA (7:1). Atenção ao tema Neon: texto sempre sobre fundo sólido.
+- Contraste mínimo WCAG AA (4,5:1 para texto); no modo alto contraste, mirar AAA (7:1). Atenção ao tema Noite estrelada (fundo escuro): texto sempre sobre fundo sólido.
 - Ícones acompanhados de rótulo nas abas e nos marcadores do mapa.
 - Temporizador visual que não gera ansiedade: anel que esvazia com calma, sem alarme piscando.
 - Área dos pais otimizada para "visão rápida": o painel da semana responde "o que falta?" em poucos segundos.
@@ -44,6 +44,6 @@
 
 ## 5. Tipografia e cores do protótipo
 
-- **Títulos:** Sora · **Texto:** Atkinson Hyperlegible (criada para baixa visão) · **Leitura facilitada:** Lexend · **Tema Neon:** Chakra Petch nos títulos.
+- **Títulos:** Sora · **Texto:** Atkinson Hyperlegible (criada para baixa visão) · **Leitura facilitada:** Lexend
 - **Cores base:** primária `#3456D9`, destaque `#FFB020`, sucesso `#12805F`, escola `#7247D1`, horário marcado `#0E7490`, fundo `#EEF2F7`, texto `#1C2440`.
 - O design system completo (tokens) será documentado na etapa de preparação do código.

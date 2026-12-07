@@ -6,6 +6,7 @@ import { useDados } from '../../src/estado/usar-dados';
 import { descreverQuando, FAMILIA_ID, NOME_DO_NIVEL } from '../../src/constantes';
 import { Avatar, Cartao, Selo, Tela } from '../../src/ui/componentes';
 import { t } from '../../src/ui/tema';
+import { IconeDaTarefa } from '../../src/ui/icone';
 
 /** Lista do CRUD de tarefas por filho (RN-22). */
 export default function Tarefas() {
@@ -52,7 +53,7 @@ export default function Tarefas() {
           >
             <Cartao style={st.item}>
               <View style={st.icone}>
-                <Text style={{ fontSize: 24 }}>{tarefa.icone}</Text>
+                <IconeDaTarefa icone={tarefa.icone} tamanho={28} />
               </View>
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={st.itemTitulo}>{tarefa.titulo}</Text>

@@ -15,6 +15,8 @@ import {
   type FormularioDeTarefa,
   FAMILIA_ID,
   ICONES_DE_TAREFA,
+  NOME_DO_ICONE,
+  chaveDoIcone,
   NOME_DA_CATEGORIA,
   NOME_DO_LOCAL,
   NOME_DO_NIVEL,
@@ -23,6 +25,7 @@ import {
 } from '../src/constantes';
 import { Botao, Opcao, Tela } from '../src/ui/componentes';
 import { t } from '../src/ui/tema';
+import { IconeDaTarefa } from '../src/ui/icone';
 
 /** Criar e editar tarefa (RN-22, RN-28, RN-12, RN-10b). */
 export default function EditarTarefa() {
@@ -93,7 +96,14 @@ export default function EditarTarefa() {
         <Campo rotulo="Ícone">
           <View style={st.opcoes}>
             {ICONES_DE_TAREFA.map((i) => (
-              <Opcao key={i} titulo={i} quadrada selecionada={f.icone === i} aoTocar={() => muda({ icone: i })} />
+              <Opcao
+                key={i}
+                titulo={NOME_DO_ICONE[chaveDoIcone(i)!]}
+                icone={<IconeDaTarefa icone={i} tamanho={32} />}
+                quadrada
+                selecionada={f.icone === i}
+                aoTocar={() => muda({ icone: i })}
+              />
             ))}
           </View>
         </Campo>

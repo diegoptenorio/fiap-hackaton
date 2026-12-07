@@ -8,6 +8,7 @@ import { useDados } from '../../src/estado/usar-dados';
 import { NOME_DO_LOCAL } from '../../src/constantes';
 import { Botao, Cartao, Opcao, Selo, Tela } from '../../src/ui/componentes';
 import { t } from '../../src/ui/tema';
+import { IconeDaTarefa } from '../../src/ui/icone';
 
 /**
  * Fazer a tarefa (Fase 1): etapas (RN-11), "Eu escolho" (RN-12), foto simulada (RN-28),
@@ -83,7 +84,7 @@ export default function FazerTarefa() {
 
       <ScrollView contentContainerStyle={st.conteudo}>
         <Cartao style={st.capa}>
-          <Text style={{ fontSize: 64 }}>{tarefa.icone}</Text>
+          <IconeDaTarefa icone={tarefa.icone} tamanho={74} />
           <Text style={st.meta}>{NOME_DO_LOCAL[tarefa.local]}</Text>
         </Cartao>
 

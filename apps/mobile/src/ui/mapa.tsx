@@ -8,10 +8,11 @@ import { Cartao, Selo } from './componentes';
 import { t } from './tema';
 import classico from '../../assets/mapa/mapa-classico.png';
 import natal from '../../assets/mapa/mapa-natal.png';
-import neon from '../../assets/mapa/mapa-neon.png';
+import noite from '../../assets/mapa/mapa-noite.png';
+import { IconeDaTarefa } from './icone';
 
 /** Uma imagem de fundo por tema (RT-27). Geradas a partir do protótipo. */
-export const IMAGEM_DO_TEMA: Record<TemaDoMapa, ImageSourcePropType> = { classico, neon, natal };
+export const IMAGEM_DO_TEMA: Record<TemaDoMapa, ImageSourcePropType> = { classico, noite, natal };
 
 const BOLHA = 46;
 const BOLHA_AGORA = 60;
@@ -76,7 +77,7 @@ export function MapaDoDia({
                     hora ? st.bolhaHora : null,
                   ]}
                 >
-                  <Text style={{ fontSize: tamanho * 0.52 }}>{m.tipo === 'grupo' ? m.atividades[0]!.tarefa.icone : m.atividade.tarefa.icone}</Text>
+                  <IconeDaTarefa icone={m.tipo === 'grupo' ? m.atividades[0]!.tarefa.icone : m.atividade.tarefa.icone} tamanho={tamanho * 0.62} />
                   {m.tipo === 'grupo' && (
                     <View style={[st.selo, { backgroundColor: t.cor.primaria }]}>
                       <Text style={st.seloTexto}>{m.atividades.length}</Text>
@@ -133,7 +134,7 @@ export function MapaDoDia({
               accessibilityLabel={`${a.tarefa.titulo}, ${a.tarefa.pontos} pontos`}
             >
               <Cartao style={st.itemGrupo}>
-                <Text style={{ fontSize: 26 }}>{a.tarefa.icone}</Text>
+                <IconeDaTarefa icone={a.tarefa.icone} tamanho={30} />
                 <Text style={st.itemGrupoTitulo}>{a.tarefa.titulo}</Text>
                 <Selo texto={horaMarcada(a.tarefa) ?? `★ ${a.tarefa.pontos}`} tom={horaMarcada(a.tarefa) ? 'hora' : 'neutro'} />
               </Cartao>
@@ -160,12 +161,12 @@ const st = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 5,
   },
-  bolhaEscura: { backgroundColor: '#170F38', borderColor: '#3A2A74' },
+  bolhaEscura: { backgroundColor: '#FFF6E5', borderColor: '#FFD98A' },
   bolhaAgora: { backgroundColor: t.cor.destaque, borderColor: '#fff', borderWidth: 3 },
   bolhaGrupo: { borderStyle: 'dashed', borderColor: t.cor.primaria },
   bolhaHora: { borderStyle: 'dashed', borderColor: t.cor.horaMarcada },
   ponta: { width: 12, height: 12, backgroundColor: t.cor.superficie, transform: [{ rotate: '45deg' }], marginTop: -7 },
-  pontaEscura: { backgroundColor: '#3A2A74' },
+  pontaEscura: { backgroundColor: '#FFD98A' },
   rotulo: { marginTop: 4, backgroundColor: t.cor.superficie, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, maxWidth: 120 },
   rotuloAgora: { backgroundColor: t.cor.texto },
   rotuloTexto: { fontSize: 12, fontWeight: '800', color: t.cor.texto },

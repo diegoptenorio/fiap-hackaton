@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { horaMarcada, type AtividadeDoDia, type MarcadorDoMapa, type TemaDoMapa } from '@rumo/domain';
 import { PROPORCAO_DO_MAPA, temasDoMapa } from '@rumo/tokens';
 import { NOME_DO_LOCAL, posicionarMarcadores } from '../lib/constantes';
-import { Selo } from './ui';
+import { Selo, IconeDaTarefa } from './ui';
 
 export const imagemDoTema = (tema: TemaDoMapa) => `/mapa/mapa-${tema}.png`;
 
@@ -37,7 +37,9 @@ export function MapaDoDia({ marcadores, tema }: { marcadores: MarcadorDoMapa[]; 
           const conteudo = (
             <>
               <span className="bolha">
-                <span aria-hidden>{m.tipo === 'grupo' ? m.atividades[0]!.tarefa.icone : m.atividade.tarefa.icone}</span>
+                <span aria-hidden className="bolha-icone">
+                  <IconeDaTarefa icone={m.tipo === 'grupo' ? m.atividades[0]!.tarefa.icone : m.atividade.tarefa.icone} />
+                </span>
                 {m.tipo === 'grupo' && <span className="marcador-selo marcador-selo-n">{m.atividades.length}</span>}
                 {atividade?.execucao.status === 'confirmada' && <span className="marcador-selo marcador-selo-ok">✓</span>}
                 {atividade?.execucao.status === 'aguardando' && <span className="marcador-selo marcador-selo-espera">…</span>}
@@ -73,7 +75,7 @@ export function MapaDoDia({ marcadores, tema }: { marcadores: MarcadorDoMapa[]; 
             {grupo.map((a) => (
               <Link key={a.execucao.id} href={`/tarefa/${a.execucao.id}`} className="cartao item-dia" style={{ textDecoration: 'none', color: 'inherit' }}>
                 <span className="icone-tarefa" aria-hidden>
-                  {a.tarefa.icone}
+                  <IconeDaTarefa icone={a.tarefa.icone} />
                 </span>
                 <b style={{ flex: 1 }}>{a.tarefa.titulo}</b>
                 <Selo tom={horaMarcada(a.tarefa) ? 'hora' : 'neutro'}>{horaMarcada(a.tarefa) ?? `★ ${a.tarefa.pontos}`}</Selo>

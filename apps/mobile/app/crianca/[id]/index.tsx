@@ -11,6 +11,7 @@ import { useDados } from '../../../src/estado/usar-dados';
 import { dataPorExtenso, NOME_DO_LOCAL, NOME_DO_STATUS, NOME_DO_TURNO } from '../../../src/constantes';
 import { Avatar, Botao, Cartao, Selo, Tela, type TomDoSelo } from '../../../src/ui/componentes';
 import { t } from '../../../src/ui/tema';
+import { IconeDaTarefa } from '../../../src/ui/icone';
 
 /**
  * Meu dia (RN-10): Mapa da casa ou Lista por turno, com uma atividade em destaque.
@@ -98,7 +99,7 @@ export default function MeuDia() {
           {dia.agora && (
             <Cartao style={st.agoraCartao}>
               <View style={st.agoraIcone}>
-                <Text style={{ fontSize: 26 }}>{dia.agora.tarefa.icone}</Text>
+                <IconeDaTarefa icone={dia.agora.tarefa.icone} tamanho={30} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={st.agoraRotulo}>Agora · {NOME_DO_LOCAL[dia.agora.tarefa.local]}</Text>
@@ -198,7 +199,7 @@ function Destaque({ atividade: a, aoComecar }: { atividade: AtividadeDoDia; aoCo
     <Cartao destaque style={{ padding: 14 }}>
       <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
         <View style={st.tile}>
-          <Text style={{ fontSize: 44 }}>{a.tarefa.icone}</Text>
+          <IconeDaTarefa icone={a.tarefa.icone} tamanho={51} />
         </View>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={st.destaqueTitulo}>{a.tarefa.titulo}</Text>
@@ -235,7 +236,7 @@ function ItemDoDia({ atividade: a, aoTocar }: { atividade: AtividadeDoDia; aoToc
     >
       <Cartao style={[st.item, a.execucao.status === 'confirmada' && { opacity: 0.7 }, hora && a.execucao.status === 'pendente' ? st.itemHora : null]}>
         <View style={st.icone}>
-          <Text style={{ fontSize: 26 }}>{a.tarefa.icone}</Text>
+          <IconeDaTarefa icone={a.tarefa.icone} tamanho={30} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={st.itemTitulo}>{a.tarefa.titulo}</Text>

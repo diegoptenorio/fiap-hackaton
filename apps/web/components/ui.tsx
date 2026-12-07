@@ -2,6 +2,7 @@
 
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { inicial } from '@rumo/domain';
+import { chaveDoIcone } from '@rumo/apresentacao';
 
 type Variante = 'primario' | 'secundario' | 'contorno' | 'ajuda' | 'sucesso';
 
@@ -95,4 +96,11 @@ export function Logo() {
       Rumo
     </span>
   );
+}
+
+/** Ícone flat da tarefa (SVG em /public/icones); emojis sem desenho aparecem como texto. Decorativo. */
+export function IconeDaTarefa({ icone }: { icone: string }) {
+  const chave = chaveDoIcone(icone);
+  if (!chave) return <>{icone}</>;
+  return <img src={`/icones/${chave}.svg`} alt="" className="icone-img" draggable={false} />;
 }

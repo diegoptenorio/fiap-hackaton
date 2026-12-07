@@ -56,7 +56,8 @@ pnpm dev:mobile         Expo (abra no Expo Go)
 - **Mobile:** React Native com Expo (TypeScript) em `apps/mobile`.
 - **Compartilhado:** domínio, casos de uso e design tokens em `packages/`, usados pelos dois apps.
 - **Dados:** Supabase (Postgres, Auth, Realtime), sempre atrás de adaptadores. O domínio não importa nada do Supabase.
-- **Mapa:** uma imagem de fundo por tema + marcadores posicionados por coordenadas em % definidas em dados. Não gerar a casa por código.
+- **Mapa:** uma imagem de fundo por tema (390×380, exportada em 2x) + marcadores posicionados por coordenadas em % (`VAGAS_NO_MAPA`). Não gerar a casa por código no app: a arte vem de `docs/prototipo/fonte/mapa_v2.py`; se mudar o enquadramento, recalcule as vagas.
+- **Ícones de tarefa:** a tarefa guarda o emoji; a interface mostra o ícone flat (`chaveDoIcone`, SVG no web, PNG no mobile, gerados por `docs/prototipo/fonte/icones.py`).
 
 ## Protótipos
 

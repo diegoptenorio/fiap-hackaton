@@ -22,7 +22,7 @@ Protótipo navegável: [`prototipo/aluno-mobile.html`](prototipo/aluno-mobile.ht
 
 ### 3. Temas do mapa
 
-| **Escolher tema**<br><sub>RN-45 · troca na hora, pelo próprio aluno</sub> | **Clássico**<br><sub>Padrão</sub> | **Neon**<br><sub>Inspirado na estética de jogos de mundo aberto</sub> |
+| **Escolher tema**<br><sub>RN-45 · troca na hora, pelo próprio aluno</sub> | **Clássico**<br><sub>Padrão</sub> | **Noite estrelada**<br><sub>Substituiu o Neon (imagem ao lado é do protótipo antigo)</sub> |
 |---|---|---|
 | <img src="prototipo/telas/aluno-04-escolher-tema.png" width="240" alt="Escolher tema"> | <img src="prototipo/telas/aluno-05-classico.png" width="240" alt="Clássico"> | <img src="prototipo/telas/aluno-06-neon.png" width="240" alt="Neon"> |
 

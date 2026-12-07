@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { carregarMeuDia, carregarPreferencias, escolherTemaDoMapa } from '@rumo/application';
 import { horaMarcada, ORDEM_DOS_TURNOS, visaoInicialDoDia, type AtividadeDoDia, type TemaDoMapa, type Turno } from '@rumo/domain';
 import { EscolherTema, MapaDoDia } from '../../../components/mapa';
-import { Selo, type TomDoSelo } from '../../../components/ui';
+import { Selo, type TomDoSelo, IconeDaTarefa } from '../../../components/ui';
 import { dataPorExtenso, NOME_DO_LOCAL, NOME_DO_STATUS, NOME_DO_TURNO } from '../../../lib/constantes';
 import { useApp, useDados } from '../../../lib/estado';
 
@@ -107,7 +107,7 @@ function Destaque({ atividade: a }: { atividade: AtividadeDoDia }) {
     <div className="cartao cartao-destaque destaque">
       <div className="destaque-topo">
         <span className="destaque-tile" aria-hidden>
-          {a.tarefa.icone}
+          <IconeDaTarefa icone={a.tarefa.icone} />
         </span>
         <div style={{ display: 'grid', gap: 4 }}>
           <h2>{a.tarefa.titulo}</h2>
@@ -145,7 +145,7 @@ function ItemDoDia({ atividade: a }: { atividade: AtividadeDoDia }) {
       aria-label={`${a.tarefa.titulo}, ${NOME_DO_LOCAL[a.tarefa.local]}, ${hora ? `às ${hora}, ` : ''}${NOME_DO_STATUS[a.execucao.status]}`}
     >
       <span className="icone-tarefa" aria-hidden>
-        {a.tarefa.icone}
+        <IconeDaTarefa icone={a.tarefa.icone} />
       </span>
       <span style={{ flex: 1 }}>
         <b>{a.tarefa.titulo}</b>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { carregarMeuDia, concluirTarefa } from '@rumo/application';
 import { armazenamentoEmMemoria, CHAVE_DO_ESTADO, dependenciasLocais, FAMILIA_EXEMPLO } from '../src';
+import { desserializar } from '../src/local/persistente';
 
 const BIA = FAMILIA_EXEMPLO.criancas[0].id;
 const agora = () => new Date(2026, 11, 2, 7, 30);
@@ -48,5 +49,10 @@ describe('preferências salvas no aparelho (RN-45)', () => {
     await a.deps.preferencias.salvar(BIA, { ...(await a.deps.preferencias.daCrianca(BIA)), temaDoMapa: 'natal' });
     const b = await dependenciasLocais(arm);
     expect((await b.deps.preferencias.daCrianca(BIA)).temaDoMapa).toBe('natal');
+  });
+
+  it('quem tinha o tema Neon salvo passa para Noite estrelada', () => {
+    const json = JSON.stringify({ preferencias: [[BIA, { criancaId: BIA, temaDoMapa: 'neon' }]] });
+    expect(desserializar(json).preferencias.get(BIA)?.temaDoMapa).toBe('noite');
   });
 });

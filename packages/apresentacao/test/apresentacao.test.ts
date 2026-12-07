@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { criarTarefa } from '@rumo/domain';
-import { alternarDia, dadosDoFormulario, dataPorExtenso, descreverQuando, formularioDaTarefa, formularioVazio } from '../src';
+import { alternarDia, CHAVES_DE_ICONE, chaveDoIcone, dadosDoFormulario, dataPorExtenso, descreverQuando, formularioDaTarefa, formularioVazio, ICONES_DE_TAREFA, NOME_DO_ICONE } from '../src';
 
 describe('textos (UX-06)', () => {
   it('data por extenso', () => {
@@ -36,5 +36,20 @@ describe('formulário de tarefa (RN-22)', () => {
   it('alterna dias mantendo a ordem', () => {
     expect(alternarDia([1, 5], 3)).toEqual([1, 3, 5]);
     expect(alternarDia([1, 3, 5], 3)).toEqual([1, 5]);
+  });
+});
+
+describe('ícones flat das tarefas', () => {
+  it('todo emoji da lista de escolha tem desenho e nome falado', () => {
+    for (const emoji of ICONES_DE_TAREFA) {
+      const chave = chaveDoIcone(emoji);
+      expect(chave === null).toBe(false);
+      expect(NOME_DO_ICONE[chave!].length > 0).toBe(true);
+    }
+    expect(new Set(ICONES_DE_TAREFA.map(chaveDoIcone)).size).toBe(CHAVES_DE_ICONE.length);
+  });
+
+  it('emoji sem desenho continua como emoji', () => {
+    expect(chaveDoIcone('🎮')).toBeNull();
   });
 });

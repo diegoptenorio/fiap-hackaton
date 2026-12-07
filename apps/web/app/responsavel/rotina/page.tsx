@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { excluirTarefa, listarTarefas, salvarTarefa } from '@rumo/application';
 import { ErroDeDominio, type Categoria, type DiaDaSemana, type Local, type NivelConfirmacao, type Tarefa, type Turno } from '@rumo/domain';
-import { Avatar, Aviso, Botao, Opcao, Selo } from '../../../components/ui';
+import { Avatar, Aviso, Botao, Opcao, Selo, IconeDaTarefa } from '../../../components/ui';
 import {
   alternarDia,
   dadosDoFormulario,
@@ -14,6 +14,8 @@ import {
   formularioDaTarefa,
   formularioVazio,
   ICONES_DE_TAREFA,
+  NOME_DO_ICONE,
+  chaveDoIcone,
   NOME_DA_CATEGORIA,
   NOME_DO_LOCAL,
   NOME_DO_NIVEL,
@@ -91,7 +93,7 @@ export default function Rotina() {
                   <td>
                     <div className="celula-tarefa">
                       <span className="icone-tarefa" aria-hidden>
-                        {t.icone}
+                        <IconeDaTarefa icone={t.icone} />
                       </span>
                       <div>
                         <b>{t.titulo}</b>
@@ -182,8 +184,8 @@ function FormularioLateral({
         <span>Ícone</span>
         <div className="opcoes">
           {ICONES_DE_TAREFA.map((i) => (
-            <button key={i} type="button" className={`opcao opcao-icone${f.icone === i ? ' opcao-sel' : ''}`} aria-pressed={f.icone === i} onClick={() => muda({ icone: i })}>
-              {i}
+            <button key={i} type="button" className={`opcao opcao-icone${f.icone === i ? ' opcao-sel' : ''}`} aria-pressed={f.icone === i} aria-label={NOME_DO_ICONE[chaveDoIcone(i)!]} onClick={() => muda({ icone: i })}>
+              <IconeDaTarefa icone={i} />
             </button>
           ))}
         </div>

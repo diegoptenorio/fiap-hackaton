@@ -108,11 +108,14 @@ export function Opcao({
   selecionada,
   aoTocar,
   quadrada,
+  icone,
 }: {
   titulo: string;
   selecionada: boolean;
   aoTocar: () => void;
   quadrada?: boolean;
+  /** Desenho no lugar do texto; o título vira só o rótulo acessível. */
+  icone?: ReactNode;
 }) {
   return (
     <Pressable
@@ -122,7 +125,7 @@ export function Opcao({
       accessibilityLabel={titulo}
       style={[s.opcao, quadrada && s.opcaoQuadrada, selecionada && s.opcaoSelecionada]}
     >
-      <Text style={[s.opcaoTexto, quadrada && { fontSize: 24 }, selecionada && { color: t.cor.primaria }]}>{titulo}</Text>
+      {icone ?? <Text style={[s.opcaoTexto, quadrada && { fontSize: 24 }, selecionada && { color: t.cor.primaria }]}>{titulo}</Text>}
     </Pressable>
   );
 }
