@@ -31,6 +31,7 @@ O aluno vê o dia como um **mapa da casa**, faz as tarefas em **etapas guiadas**
 | [Regras técnicas](produto/regras-tecnicas.md) | Stack, arquitetura, qualidade e entrega (RT-xx) |
 | [Telas](telas.md) | Galeria com as 49 telas do protótipo, por fluxo |
 | [Rastreabilidade](rastreabilidade.md) | Onde cada requisito é atendido (tela → código → teste) |
+| [Plano de desenvolvimento](plano-de-desenvolvimento.md) | Fases, entregas e o que cortar se o tempo apertar |
 | [Protótipo navegável](prototipo/index.html) | Protótipos HTML: aluno (mobile), responsáveis (mobile) e Web |
 
 ## Protótipo

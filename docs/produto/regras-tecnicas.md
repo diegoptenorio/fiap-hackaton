@@ -6,9 +6,11 @@
 
 | ID | Regra |
 |----|-------|
-| RT-01 | **Web:** React, Angular ou Next.js |
-| RT-02 | **Mobile:** Flutter ou React Native |
+| RT-01 | **Web:** Next.js (React + TypeScript) — *decidido* |
+| RT-02 | **Mobile:** React Native com Expo (TypeScript) — *decidido* |
 | RT-03 | Web e Mobile devem manter coerência visual e cognitiva (ver UX-06) |
+| RT-04 | **Monorepo TypeScript:** domínio, casos de uso e design tokens em pacotes compartilhados entre web e mobile |
+| RT-05 | **Dados:** Supabase (Postgres, Auth e Realtime) atrás de adaptadores; o domínio não conhece o Supabase |
 
 > Sugestão: com React/Next.js na web e React Native no mobile, dá para compartilhar domínio, casos de uso e tokens de design num pacote comum (monorepo).
 
@@ -40,7 +42,7 @@
 | RT-24 | Preferências persistidas **por criança no back-end** e aplicadas via tema/tokens, não com estilos isolados por tela |
 | RT-25 | **Modo foco:** o app silencia as próprias notificações. Silenciar outros apps depende do SO: no Android, pedir a permissão de "Não perturbe"; no iOS não é possível ligar o Foco do sistema, então o app sugere que a criança ative. Explicar essa limitação no vídeo. |
 | RT-26 | **Turno automático:** manhã, tarde e noite calculados pelo horário do aparelho (faixas configuráveis). |
-| RT-27 | **Mapa isométrico:** renderizado a partir de dados (cômodos, posições e atividades), não de imagem fixa; os temas trocam só os assets visuais. A Lista usa os mesmos dados. |
+| RT-27 | **Mapa:** uma **imagem de fundo por tema** (ilustração da casa); os marcadores ficam por cima, posicionados por coordenadas relativas (% x/y) de cada cômodo, definidas em dados. Trocar o tema = trocar a imagem. Cuidado nos marcadores: área de toque ≥ 44 px, rótulo para leitor de tela, agrupamento (3+ por cômodo) e destaque da prioritária. A Lista usa os mesmos dados. |
 | RT-28 | **Agenda escolar:** integração com a FIAP School **simulada** por um adaptador (porta `SchoolCalendarGateway`) com dados de exemplo, permitindo trocar por uma API real. |
 
 ## 4. Qualidade

@@ -31,7 +31,11 @@ packages/        (a criar) domínio, casos de uso e design tokens compartilhados
 
 ## Stack
 
-A definir. O briefing permite: Web com React, Angular ou Next.js; Mobile com Flutter ou React Native. Atualize esta seção e `docs/produto/regras-tecnicas.md` quando o grupo decidir.
+- **Web:** Next.js (React + TypeScript) em `apps/web`.
+- **Mobile:** React Native com Expo (TypeScript) em `apps/mobile`.
+- **Compartilhado:** domínio, casos de uso e design tokens em `packages/`, usados pelos dois apps.
+- **Dados:** Supabase (Postgres, Auth, Realtime), sempre atrás de adaptadores. O domínio não importa nada do Supabase.
+- **Mapa:** uma imagem de fundo por tema + marcadores posicionados por coordenadas em % definidas em dados. Não gerar a casa por código.
 
 ## Protótipos
 
