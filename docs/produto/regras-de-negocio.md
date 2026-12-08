@@ -98,7 +98,7 @@ As preferências de acessibilidade são **salvas por criança** (decisão), conf
 | RN-42 | Fonte | Fonte padrão ou **leitura facilitada** (Lexend), indicada para dislexia |
 | RN-43 | Complexidade da interface | **Modo simples** (uma coisa por tela) ou **padrão** |
 | RN-44 | Baixo estímulo | **Movimento reduzido** (sem animações e abre na Lista); **sons ligados/desligados** |
-| RN-45 | **Tema do mapa** (decisão) | Escolhido **pela própria criança**, a qualquer momento, pelo ícone de paleta no mapa: Clássico, Noite estrelada ou Natal. Muda só o visual. As preferências RN-40 a RN-44 valem por cima de qualquer tema. |
+| RN-45 | **Tema do mapa** (decisão) | Escolhido **pela própria criança**, a qualquer momento, pelo ícone de paleta no mapa: Clássico ou Natal. Cada tema tem uma ilustração para **manhã, tarde e noite**, trocada sozinha pela hora do aparelho, nos mesmos turnos da Lista (RN-10a). Muda só o visual. As preferências RN-40 a RN-44 valem por cima de qualquer tema. |
 
 ## 7. Decisões tomadas
 

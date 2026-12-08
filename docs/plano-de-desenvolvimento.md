@@ -90,7 +90,7 @@ Enquanto não há servidor, **cada app tem as duas áreas** (criança e respons�
 1. Versão web da área da criança (manter só a web dos pais)
 2. Sincronização em tempo real (atualizar ao abrir a tela)
 3. Notificações push reais (mostrar o resumo dentro do app)
-4. Temas Noite estrelada e Natal (manter o Clássico); o Neon foi substituído pela Noite estrelada
+4. Temas Clássico e Natal, cada um com ilustração de manhã, tarde e noite pela hora do aparelho (o Neon e a Noite estrelada deixaram de ser temas)
 5. Convite por e-mail real (simular o aceite)
 
 O fluxo principal, a acessibilidade e a Clean Architecture **não entram no corte**: são o centro da nota.

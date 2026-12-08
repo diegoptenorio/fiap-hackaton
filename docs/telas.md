@@ -22,15 +22,11 @@ Protótipo navegável: [`prototipo/aluno-mobile.html`](prototipo/aluno-mobile.ht
 
 ### 3. Temas do mapa
 
-As ilustrações finais do mapa (abaixo) substituem as dos protótipos. Foram geradas com IA (ChatGPT) a partir da direção de arte do projeto e ficam em `prototipo/mapa/`; as mesmas imagens estão em `apps/web/public/mapa` e `apps/mobile/assets/mapa`.
+A criança escolhe o tema (Clássico ou Natal). A iluminação acompanha a hora do aparelho, nos mesmos turnos da Lista: manhã, tarde e noite (RN-45, RN-10a). As ilustrações finais foram geradas com IA (ChatGPT) a partir da direção de arte do projeto e ficam em `prototipo/mapa/`; as mesmas imagens estão em `apps/web/public/mapa` e `apps/mobile/assets/mapa`. Turnos que ainda não têm ilustração própria reaproveitam a mais próxima.
 
-| **Escolher tema**<br><sub>RN-45 · troca na hora, pelo próprio aluno</sub> | **Clássico**<br><sub>Padrão</sub> |
-|---|---|
-| <img src="prototipo/telas/aluno-04-escolher-tema.png" width="240" alt="Escolher tema"> | <img src="prototipo/mapa/mapa-classico.jpg" width="240" alt="Mapa clássico: casa isométrica de dia, com jardim"> |
-
-| **Noite estrelada**<br><sub>Tema escuro; substituiu o Neon</sub> | **Natal**<br><sub>Sazonal</sub> |
-|---|---|
-| <img src="prototipo/mapa/mapa-noite.jpg" width="240" alt="Mapa noite estrelada: a casa à noite com luzes acesas"> | <img src="prototipo/mapa/mapa-natal.jpg" width="240" alt="Mapa de Natal: a casa com neve, boneco de neve e árvore iluminada"> |
+| **Escolher tema**<br><sub>RN-45 · troca na hora, pelo próprio aluno</sub> | **Clássico · dia**<br><sub>Manhã e tarde (por enquanto a mesma)</sub> | **Clássico · noite**<br><sub>Depois das 18h</sub> | **Natal**<br><sub>Sazonal (por enquanto a mesma nos três turnos)</sub> |
+|---|---|---|---|
+| <img src="prototipo/telas/aluno-04-escolher-tema.png" width="200" alt="Escolher tema"> | <img src="prototipo/mapa/mapa-classico.jpg" width="200" alt="Mapa clássico de dia: casa isométrica com jardim"> | <img src="prototipo/mapa/mapa-classico-noite.jpg" width="200" alt="Mapa clássico à noite: a casa com as luzes acesas e céu estrelado"> | <img src="prototipo/mapa/mapa-natal.jpg" width="200" alt="Mapa de Natal: a casa com neve, boneco de neve e árvore iluminada"> |
 
 ### 4. Meu dia: Lista
 

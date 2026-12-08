@@ -1,6 +1,7 @@
 /** Preferências de acessibilidade por criança (RN-40 a RN-44) e tema do mapa (RN-45). */
 export type NivelDeTexto = 1 | 2 | 3 | 4;
-export type TemaDoMapa = 'classico' | 'noite' | 'natal';
+/** Visual do mapa escolhido pela criança; a iluminação (manhã, tarde, noite) vem da hora do aparelho (RN-45). */
+export type TemaDoMapa = 'classico' | 'natal';
 
 export interface Preferencias {
   nivelDeTexto: NivelDeTexto;

@@ -56,7 +56,7 @@ pnpm dev:mobile         Expo (abra no Expo Go)
 - **Mobile:** React Native com Expo (TypeScript) em `apps/mobile`.
 - **Compartilhado:** domínio, casos de uso e design tokens em `packages/`, usados pelos dois apps.
 - **Dados:** Supabase (Postgres, Auth, Realtime), sempre atrás de adaptadores. O domínio não importa nada do Supabase.
-- **Mapa:** uma imagem de fundo por tema (JPEG, 1024×1536, em pé) + marcadores posicionados por coordenadas em %. Proporção e vagas ficam em `temasDoMapa[tema]` (`packages/tokens`), porque cada ilustração é um pouco diferente. Não gerar a casa por código: as ilustrações estão em `docs/prototipo/mapa` (geradas com IA). Se trocar uma imagem, remarque as vagas dela.
+- **Mapa:** tema escolhido pela criança (Clássico, Natal) × turno pela hora do aparelho (manhã, tarde, noite) = uma ilustração (JPEG, 1024×1536, em pé) + marcadores posicionados por coordenadas em %. Imagem, proporção, foco e vagas ficam em `temasDoMapa[tema].turnos[turno]` (`cenarioDoMapa`, em `packages/tokens`), porque cada ilustração é um pouco diferente. No mobile, registre o arquivo novo em `IMAGENS` (`apps/mobile/src/ui/mapa.tsx`). Não gerar a casa por código: as ilustrações estão em `docs/prototipo/mapa` (geradas com IA). Se trocar uma imagem, remarque as vagas dela.
 - **Ícones de tarefa:** a tarefa guarda o emoji; a interface mostra o ícone flat (`chaveDoIcone`, SVG no web, PNG no mobile, gerados por `docs/prototipo/fonte/icones.py`).
 
 ## Protótipos

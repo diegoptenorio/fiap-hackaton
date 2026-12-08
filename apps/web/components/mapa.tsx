@@ -2,31 +2,33 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { horaMarcada, type AtividadeDoDia, type MarcadorDoMapa, type TemaDoMapa } from '@rumo/domain';
-import { temasDoMapa } from '@rumo/tokens';
+import { horaMarcada, type AtividadeDoDia, type MarcadorDoMapa, type TemaDoMapa, type Turno } from '@rumo/domain';
+import { cenarioDoMapa, temasDoMapa } from '@rumo/tokens';
 import { NOME_DO_LOCAL, posicionarMarcadores } from '../lib/constantes';
 import { Selo, IconeDaTarefa } from './ui';
 
-export const imagemDoTema = (tema: TemaDoMapa) => `/mapa/mapa-${tema}.jpg`;
+/** Ilustração do tema no turno atual (RN-45). */
+export const imagemDoMapa = (tema: TemaDoMapa, turno: Turno) => `/mapa/${cenarioDoMapa(tema, turno).imagem}`;
 
 /**
  * Mapa da casa (RN-10b): imagem do tema + marcadores por cômodo, destaque da atividade
  * de agora (RN-10), agrupamento com 3+ (RN-10c) e selo de hora (RN-10a).
  */
-export function MapaDoDia({ marcadores, tema }: { marcadores: MarcadorDoMapa[]; tema: TemaDoMapa }) {
+export function MapaDoDia({ marcadores, tema, turno }: { marcadores: MarcadorDoMapa[]; tema: TemaDoMapa; turno: Turno }) {
   const [grupo, setGrupo] = useState<AtividadeDoDia[] | null>(null);
-  const escuro = temasDoMapa[tema].escuro;
+  const cenario = cenarioDoMapa(tema, turno);
+  const escuro = cenario.escuro;
 
   return (
-    <div className="mapa-area" style={{ background: temasDoMapa[tema].fundo }}>
+    <div className="mapa-area" style={{ background: cenario.fundo }}>
       <div
         className="mapa"
-        style={{ aspectRatio: temasDoMapa[tema].proporcao, ['--foco' as string]: `-${temasDoMapa[tema].foco}%` }}
+        style={{ aspectRatio: cenario.proporcao, ['--foco' as string]: `-${cenario.foco}%` }}
         role="group"
         aria-label="Mapa da casa"
       >
-        <img src={imagemDoTema(tema)} alt="" className="mapa-imagem" />
-        {posicionarMarcadores(marcadores, tema).map((p) => {
+        <img src={imagemDoMapa(tema, turno)} alt="" className="mapa-imagem" />
+        {posicionarMarcadores(marcadores, tema, turno).map((p) => {
           const m = p.marcador;
           const agora = m.tipo === 'atividade' ? m.prioritaria : m.contemPrioritaria;
           const atividade = m.tipo === 'atividade' ? m.atividade : null;
@@ -94,7 +96,17 @@ export function MapaDoDia({ marcadores, tema }: { marcadores: MarcadorDoMapa[]; 
 }
 
 /** Escolha do tema pela própria criança (RN-45). */
-export function EscolherTema({ atual, aoEscolher, aoFechar }: { atual: TemaDoMapa; aoEscolher: (t: TemaDoMapa) => void; aoFechar: () => void }) {
+export function EscolherTema({
+  atual,
+  turno,
+  aoEscolher,
+  aoFechar,
+}: {
+  atual: TemaDoMapa;
+  turno: Turno;
+  aoEscolher: (t: TemaDoMapa) => void;
+  aoFechar: () => void;
+}) {
   return (
     <div className="dialogo-fundo" onClick={aoFechar}>
       <div className="dialogo" role="dialog" aria-modal="true" aria-label="Tema do mapa" onClick={(e) => e.stopPropagation()}>
@@ -104,11 +116,11 @@ export function EscolherTema({ atual, aoEscolher, aoFechar }: { atual: TemaDoMap
             ×
           </button>
         </div>
-        <p className="texto-suave">Escolha o visual da sua casa. Dá para trocar quando quiser.</p>
+        <p className="texto-suave">Escolha o visual da sua casa. A luz muda sozinha de manhã, à tarde e à noite.</p>
         <div className="temas" role="radiogroup" aria-label="Temas">
           {(Object.keys(temasDoMapa) as TemaDoMapa[]).map((tema) => (
             <button key={tema} type="button" role="radio" aria-checked={atual === tema} className="tema" onClick={() => aoEscolher(tema)}>
-              <img src={imagemDoTema(tema)} alt="" />
+              <img src={imagemDoMapa(tema, turno)} alt="" />
               <b>
                 {temasDoMapa[tema].nome}
                 {atual === tema ? ' ✓' : ''}

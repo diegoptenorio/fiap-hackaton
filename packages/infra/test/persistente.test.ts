@@ -51,8 +51,10 @@ describe('preferências salvas no aparelho (RN-45)', () => {
     expect((await b.deps.preferencias.daCrianca(BIA)).temaDoMapa).toBe('natal');
   });
 
-  it('quem tinha o tema Neon salvo passa para Noite estrelada', () => {
-    const json = JSON.stringify({ preferencias: [[BIA, { criancaId: BIA, temaDoMapa: 'neon' }]] });
-    expect(desserializar(json).preferencias.get(BIA)?.temaDoMapa).toBe('noite');
+  it('temas antigos (Neon, Noite estrelada) salvos viram Clássico', () => {
+    for (const antigo of ['neon', 'noite']) {
+      const json = JSON.stringify({ preferencias: [[BIA, { criancaId: BIA, temaDoMapa: antigo }]] });
+      expect(desserializar(json).preferencias.get(BIA)?.temaDoMapa).toBe('classico');
+    }
   });
 });

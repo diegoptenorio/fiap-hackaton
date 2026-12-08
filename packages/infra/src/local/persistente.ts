@@ -39,10 +39,10 @@ export function desserializar(json: string): EstadoEmMemoria {
     carteiras: new Map(s.carteiras ?? vazio.carteiras),
     recompensas: new Map(s.recompensas ?? vazio.recompensas),
     trocas: new Map(s.trocas ?? vazio.trocas),
-    // O tema Neon foi substituído pelo Noite estrelada: quem tinha Neon salvo passa para Noite.
+    // Neon e Noite estrelada deixaram de ser temas (a noite agora vem da hora do aparelho): viram Clássico.
     preferencias: new Map(
       (s.preferencias ?? []).map(([id, p]) =>
-        [id, (p.temaDoMapa as string) === 'neon' ? { ...p, temaDoMapa: 'noite' as const } : p] as const,
+        [id, ['neon', 'noite'].includes(p.temaDoMapa as string) ? { ...p, temaDoMapa: 'classico' as const } : p] as const,
       ),
     ),
     historico: s.historico ?? [],

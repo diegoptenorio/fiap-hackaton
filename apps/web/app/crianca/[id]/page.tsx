@@ -48,10 +48,10 @@ export default function MeuDia() {
               🎨 Tema
             </button>
           </div>
-          <MapaDoDia marcadores={dia.marcadores} tema={preferencias.temaDoMapa} />
+          <MapaDoDia marcadores={dia.marcadores} tema={preferencias.temaDoMapa} turno={dia.turnoAtual} />
         </section>
       )}
-      {escolhendoTema && <EscolherTema atual={preferencias.temaDoMapa} aoEscolher={trocarTema} aoFechar={() => setEscolhendoTema(false)} />}
+      {escolhendoTema && <EscolherTema atual={preferencias.temaDoMapa} turno={dia.turnoAtual} aoEscolher={trocarTema} aoFechar={() => setEscolhendoTema(false)} />}
     <main className="meu-dia">
       <div className="meu-dia-topo">
         <h1>Meu dia, {crianca.nome}</h1>

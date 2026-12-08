@@ -6,7 +6,7 @@ import { horaMarcada, ORDEM_DOS_TURNOS, visaoInicialDoDia, type AtividadeDoDia, 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { temasDoMapa } from '@rumo/tokens';
 import { useApp } from '../../../src/estado/contexto';
-import { IMAGEM_DO_TEMA, MapaDoDia } from '../../../src/ui/mapa';
+import { imagemDoMapa, MapaDoDia } from '../../../src/ui/mapa';
 import { useDados } from '../../../src/estado/usar-dados';
 import { dataPorExtenso, NOME_DO_LOCAL, NOME_DO_STATUS, NOME_DO_TURNO } from '../../../src/constantes';
 import { Avatar, Botao, Cartao, Selo, Tela, type TomDoSelo } from '../../../src/ui/componentes';
@@ -95,7 +95,7 @@ export default function MeuDia() {
 
       {visaoAtual === 'mapa' ? (
         <View style={{ flex: 1 }}>
-          <MapaDoDia marcadores={dia.marcadores} tema={preferencias.temaDoMapa} aoAbrir={abrir} />
+          <MapaDoDia marcadores={dia.marcadores} tema={preferencias.temaDoMapa} turno={dia.turnoAtual} aoAbrir={abrir} />
           {dia.agora && (
             <Cartao style={st.agoraCartao}>
               <View style={st.agoraIcone}>
@@ -164,7 +164,7 @@ export default function MeuDia() {
           <Text style={st.gavetaTitulo} accessibilityRole="header">
             Tema do mapa
           </Text>
-          <Text style={st.data}>Escolha o visual da sua casa. Dá para trocar quando quiser.</Text>
+          <Text style={st.data}>Escolha o visual da sua casa. A luz muda sozinha de manhã, à tarde e à noite.</Text>
           <View style={st.temas}>
             {(Object.keys(temasDoMapa) as TemaDoMapa[]).map((tema) => {
               const sel = preferencias.temaDoMapa === tema;
@@ -177,7 +177,11 @@ export default function MeuDia() {
                   accessibilityLabel={`Tema ${temasDoMapa[tema].nome}`}
                   style={[st.tema, sel && st.temaSel]}
                 >
-                  <Image source={IMAGEM_DO_TEMA[tema]} style={[st.temaImagem, { backgroundColor: temasDoMapa[tema].fundo }]} resizeMode="contain" />
+                  <Image
+                    source={imagemDoMapa(tema, dia.turnoAtual)}
+                    style={[st.temaImagem, { backgroundColor: temasDoMapa[tema].turnos[dia.turnoAtual].fundo }]}
+                    resizeMode="contain"
+                  />
                   <Text style={st.temaNome}>
                     {temasDoMapa[tema].nome}
                     {sel ? ' ✓' : ''}

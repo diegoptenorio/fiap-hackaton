@@ -109,82 +109,101 @@ export function duracao(ms: number, animacoesLigadas: boolean): number {
   return animacoesLigadas ? ms : 0;
 }
 
-/**
- * Temas do mapa (RN-45): uma imagem de fundo por tema (RT-27), com a proporção da imagem
- * e as vagas dos marcadores daquela imagem.
- *
- * Vagas: % da largura/altura da imagem, no ponto onde a "ponta" do marcador encosta no chão.
- * Um cômodo tem até 2 vagas; com 3 ou mais atividades, o marcador agrupado usa a primeira (RN-10c).
- * Cada tema tem as suas porque as ilustrações não são idênticas (docs/prototipo/mapa).
- * Se trocar uma imagem, remarque as vagas dela.
- */
-export const temasDoMapa = {
-  classico: {
-    nome: 'Clássico',
-    imagem: 'mapa-classico.jpg',
-    fundo: '#3D6B1E',
-    escuro: false,
-    proporcao: 1024 / 1536,
-    foco: 52,
-    vagas: {
-      quarto: [{ x: 39.1, y: 39.1 }, { x: 64.5, y: 40.4 }],
-      banheiro: [{ x: 65.4, y: 44.3 }, { x: 78.1, y: 47.5 }],
-      cozinha: [{ x: 41.0, y: 51.4 }, { x: 43.0, y: 61.2 }],
-      sala: [{ x: 17.6, y: 49.5 }, { x: 32.2, y: 42.3 }],
-      fora: [{ x: 5.9, y: 54.0 }, { x: 35.2, y: 68.4 }],
-      escola: [{ x: 85.9, y: 58.6 }],
-    },
-  },
-  noite: {
-    nome: 'Noite estrelada',
-    imagem: 'mapa-noite.jpg',
-    fundo: '#0F1E22',
-    escuro: true,
-    proporcao: 1024 / 1536,
-    foco: 53,
-    vagas: {
-      quarto: [{ x: 40.2, y: 39.4 }, { x: 66.2, y: 40.8 }],
-      banheiro: [{ x: 67.3, y: 44.7 }, { x: 80.3, y: 48.1 }],
-      cozinha: [{ x: 42.2, y: 52.1 }, { x: 44.1, y: 62.1 }],
-      sala: [{ x: 18.2, y: 50.1 }, { x: 33.2, y: 42.7 }],
-      fora: [{ x: 6.1, y: 54.8 }, { x: 36.1, y: 69.5 }],
-      escola: [{ x: 88.3, y: 59.4 }],
-    },
-  },
-  natal: {
-    nome: 'Natal',
-    imagem: 'mapa-natal.jpg',
-    fundo: '#B9C0DD',
-    escuro: false,
-    proporcao: 1024 / 1536,
-    foco: 50,
-    vagas: {
-      quarto: [{ x: 39.7, y: 35.2 }, { x: 66.0, y: 36.8 }],
-      banheiro: [{ x: 67.0, y: 40.9 }, { x: 80.1, y: 44.3 }],
-      cozinha: [{ x: 41.5, y: 48.0 }, { x: 43.3, y: 58.2 }],
-      sala: [{ x: 17.2, y: 45.8 }, { x: 32.5, y: 38.5 }],
-      fora: [{ x: 4.9, y: 50.4 }, { x: 28.3, y: 69.3 }],
-      escola: [{ x: 87.9, y: 55.9 }],
-    },
-  },
-} as const satisfies Record<string, TemaVisualDoMapa>;
+/** Turnos do dia (mesmos do domínio): a hora do aparelho escolhe a iluminação do mapa. */
+export type TurnoDoMapa = 'manha' | 'tarde' | 'noite';
+
+export type LocalDoMapa = 'quarto' | 'banheiro' | 'cozinha' | 'sala' | 'fora' | 'escola';
 
 export interface VagaNoMapa {
   x: number;
   y: number;
 }
 
-export type LocalDoMapa = 'quarto' | 'banheiro' | 'cozinha' | 'sala' | 'fora' | 'escola';
-
-export interface TemaVisualDoMapa {
-  nome: string;
+/** Uma ilustração do mapa: imagem, cor das sobras, proporção, ponto central da casa e vagas dos marcadores. */
+export interface CenarioDoMapa {
   imagem: string;
   fundo: string;
+  /** Imagem escura: marcadores em tom quente para contrastar. */
   escuro: boolean;
   proporcao: number;
   /** Altura (% da imagem) do centro da casa: quando a imagem sobra na vertical, é esse ponto que fica no meio da tela. */
   foco: number;
+  /**
+   * % da largura/altura da imagem, no ponto onde a "ponta" do marcador encosta no chão.
+   * Um cômodo tem até 2 vagas; com 3 ou mais atividades, o marcador agrupado usa a primeira (RN-10c).
+   */
   vagas: Record<LocalDoMapa, readonly VagaNoMapa[]>;
+}
+
+export interface TemaVisualDoMapa {
+  nome: string;
+  /** Uma ilustração por turno (RN-45): manhã, tarde e noite, pela hora do aparelho (RN-10a). */
+  turnos: Record<TurnoDoMapa, CenarioDoMapa>;
+}
+
+const CLASSICO_DIA: CenarioDoMapa = {
+  imagem: 'mapa-classico.jpg',
+  fundo: '#3D6B1E',
+  escuro: false,
+  proporcao: 1024 / 1536,
+  foco: 52,
+  vagas: {
+    quarto: [{ x: 39.1, y: 39.1 }, { x: 64.5, y: 40.4 }],
+    banheiro: [{ x: 65.4, y: 44.3 }, { x: 78.1, y: 47.5 }],
+    cozinha: [{ x: 41.0, y: 51.4 }, { x: 43.0, y: 61.2 }],
+    sala: [{ x: 17.6, y: 49.5 }, { x: 32.2, y: 42.3 }],
+    fora: [{ x: 5.9, y: 54.0 }, { x: 35.2, y: 68.4 }],
+    escola: [{ x: 85.9, y: 58.6 }],
+  },
+};
+
+const CLASSICO_NOITE: CenarioDoMapa = {
+  imagem: 'mapa-classico-noite.jpg',
+  fundo: '#0F1E22',
+  escuro: true,
+  proporcao: 1024 / 1536,
+  foco: 53,
+  vagas: {
+    quarto: [{ x: 40.2, y: 39.4 }, { x: 66.2, y: 40.8 }],
+    banheiro: [{ x: 67.3, y: 44.7 }, { x: 80.3, y: 48.1 }],
+    cozinha: [{ x: 42.2, y: 52.1 }, { x: 44.1, y: 62.1 }],
+    sala: [{ x: 18.2, y: 50.1 }, { x: 33.2, y: 42.7 }],
+    fora: [{ x: 6.1, y: 54.8 }, { x: 36.1, y: 69.5 }],
+    escola: [{ x: 88.3, y: 59.4 }],
+  },
+};
+
+const NATAL: CenarioDoMapa = {
+  imagem: 'mapa-natal.jpg',
+  fundo: '#B9C0DD',
+  escuro: false,
+  proporcao: 1024 / 1536,
+  foco: 50,
+  vagas: {
+    quarto: [{ x: 39.7, y: 35.2 }, { x: 66.0, y: 36.8 }],
+    banheiro: [{ x: 67.0, y: 40.9 }, { x: 80.1, y: 44.3 }],
+    cozinha: [{ x: 41.5, y: 48.0 }, { x: 43.3, y: 58.2 }],
+    sala: [{ x: 17.2, y: 45.8 }, { x: 32.5, y: 38.5 }],
+    fora: [{ x: 4.9, y: 50.4 }, { x: 28.3, y: 69.3 }],
+    escola: [{ x: 87.9, y: 55.9 }],
+  },
+};
+
+/**
+ * Temas do mapa (RN-45), escolhidos pela criança; cada um com uma ilustração por turno (RT-27).
+ * Cada ilustração tem as suas vagas, porque as imagens não são idênticas (docs/prototipo/mapa).
+ * Turnos sem ilustração própria ainda reaproveitam a mais próxima. Ao trocar uma imagem, remarque as vagas dela.
+ */
+export const temasDoMapa = {
+  classico: { nome: 'Clássico', turnos: { manha: CLASSICO_DIA, tarde: CLASSICO_DIA, noite: CLASSICO_NOITE } },
+  natal: { nome: 'Natal', turnos: { manha: NATAL, tarde: NATAL, noite: NATAL } },
+} as const satisfies Record<string, TemaVisualDoMapa>;
+
+export type TemaVisual = keyof typeof temasDoMapa;
+
+/** Ilustração do tema para o turno atual. */
+export function cenarioDoMapa(tema: TemaVisual, turno: TurnoDoMapa): CenarioDoMapa {
+  return temasDoMapa[tema].turnos[turno];
 }
 
 /** Contraste WCAG entre duas cores hex (#RRGGBB). */

@@ -20,7 +20,7 @@
 - [x] Fonte no maior nível
 - [x] Fonte para dislexia (Lexend)
 - [x] Modo simples
-- [x] Temas do mapa (Clássico, Noite estrelada, Natal)
+- [x] Temas do mapa (Clássico e Natal, com luz de manhã, tarde e noite)
 - [ ] Movimento reduzido: estado estático das animações (descrever no vídeo, pois o protótipo é estático)
 
 ## 3. Decisões de UX tomadas na prototipação
@@ -36,7 +36,7 @@
 
 ## 4. Boas práticas (não estão no briefing, mas sustentam a nota)
 
-- Contraste mínimo WCAG AA (4,5:1 para texto); no modo alto contraste, mirar AAA (7:1). Atenção ao tema Noite estrelada (fundo escuro): texto sempre sobre fundo sólido.
+- Contraste mínimo WCAG AA (4,5:1 para texto); no modo alto contraste, mirar AAA (7:1). Atenção ao mapa à noite (fundo escuro): texto sempre sobre fundo sólido.
 - Ícones acompanhados de rótulo nas abas e nos marcadores do mapa.
 - Temporizador visual que não gera ansiedade: anel que esvazia com calma, sem alarme piscando.
 - Área dos pais otimizada para "visão rápida": o painel da semana responde "o que falta?" em poucos segundos.

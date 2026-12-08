@@ -1,43 +1,55 @@
 import { useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
-import type { AtividadeDoDia, MarcadorDoMapa, TemaDoMapa } from '@rumo/domain';
+import type { AtividadeDoDia, MarcadorDoMapa, TemaDoMapa, Turno } from '@rumo/domain';
 import { horaMarcada } from '@rumo/domain';
-import { temasDoMapa } from '@rumo/tokens';
+import { cenarioDoMapa } from '@rumo/tokens';
 import { NOME_DO_LOCAL, posicionarMarcadores } from '../constantes';
 import { Cartao, Selo } from './componentes';
 import { t } from './tema';
 import classico from '../../assets/mapa/mapa-classico.jpg';
+import classicoNoite from '../../assets/mapa/mapa-classico-noite.jpg';
 import natal from '../../assets/mapa/mapa-natal.jpg';
-import noite from '../../assets/mapa/mapa-noite.jpg';
 import { IconeDaTarefa } from './icone';
 
-/** Uma imagem de fundo por tema (RT-27). Geradas a partir do protótipo. */
-export const IMAGEM_DO_TEMA: Record<TemaDoMapa, ImageSourcePropType> = { classico, noite, natal };
+/** Arquivos das ilustrações (RT-27), pelo nome usado em temasDoMapa. O Metro precisa de imports estáticos. */
+const IMAGENS: Record<string, ImageSourcePropType> = {
+  'mapa-classico.jpg': classico,
+  'mapa-classico-noite.jpg': classicoNoite,
+  'mapa-natal.jpg': natal,
+};
+
+/** Ilustração do tema no turno atual (RN-45). */
+export function imagemDoMapa(tema: TemaDoMapa, turno: Turno): ImageSourcePropType {
+  return IMAGENS[cenarioDoMapa(tema, turno).imagem]!;
+}
 
 const BOLHA = 46;
 const BOLHA_AGORA = 60;
 
 /**
- * Mapa da casa (RN-10b): imagem do tema + marcadores por cômodo.
+ * Mapa da casa (RN-10b): ilustração do tema no turno atual (RN-45) + marcadores por cômodo.
  * Destaque para a atividade de agora (RN-10), agrupamento com 3+ (RN-10c), selo de hora (RN-10a).
  * Não mostra a posição da criança: só ambientes e atividades.
  */
 export function MapaDoDia({
   marcadores,
   tema,
+  turno,
   aoAbrir,
 }: {
   marcadores: MarcadorDoMapa[];
   tema: TemaDoMapa;
+  turno: Turno;
   aoAbrir: (a: AtividadeDoDia) => void;
 }) {
   const [area, setArea] = useState({ w: 0, h: 0 });
   const [grupo, setGrupo] = useState<AtividadeDoDia[] | null>(null);
-  const escuro = temasDoMapa[tema].escuro;
+  const cenario = cenarioDoMapa(tema, turno);
+  const escuro = cenario.escuro;
 
   // ocupa toda a largura; se a imagem sobrar na vertical, corta em cima e embaixo
   // mantendo a casa (foco do tema) no meio da área, sem deixar faixa vazia
-  const { proporcao, foco } = temasDoMapa[tema];
+  const { proporcao, foco } = cenario;
   const largura = area.w;
   const altura = largura / proporcao;
   const topo =
@@ -45,18 +57,18 @@ export function MapaDoDia({
 
   return (
     <View
-      style={[st.area, { backgroundColor: temasDoMapa[tema].fundo }]}
+      style={[st.area, { backgroundColor: cenario.fundo }]}
       onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
       {largura > 0 && (
         <View style={{ position: 'absolute', left: 0, top: topo, width: largura, height: altura }} accessibilityLabel="Mapa da casa">
           <Image
-            source={IMAGEM_DO_TEMA[tema]}
+            source={imagemDoMapa(tema, turno)}
             style={{ position: 'absolute', left: 0, top: 0, width: largura, height: altura }}
             resizeMode="contain"
             accessibilityIgnoresInvertColors
           />
-          {posicionarMarcadores(marcadores, tema).map((p) => {
+          {posicionarMarcadores(marcadores, tema, turno).map((p) => {
             const m = p.marcador;
             const agora = m.tipo === 'atividade' ? m.prioritaria : m.contemPrioritaria;
             const tamanho = m.tipo === 'atividade' && m.prioritaria ? BOLHA_AGORA : BOLHA;
