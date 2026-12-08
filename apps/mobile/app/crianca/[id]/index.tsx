@@ -119,7 +119,7 @@ export default function MeuDia() {
           const aberto = abertos[turno] ?? atual;
 
           if (!aberto) {
-            const resumo = i < idxAtual ? `${feitas} de ${doTurno.length} feitas` : `${doTurno.length} atividades`;
+            const resumo = i < idxAtual ? `${feitas} de ${doTurno.length} feitas` : `${doTurno.length} ${doTurno.length === 1 ? 'atividade' : 'atividades'}`;
             return (
               <Pressable
                 key={turno}

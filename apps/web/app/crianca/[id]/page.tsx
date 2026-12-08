@@ -68,7 +68,7 @@ export default function MeuDia() {
         const feitas = doTurno.filter((a) => a.execucao.status !== 'pendente').length;
 
         if (!aberto) {
-          const resumo = i < idxAtual ? `${feitas} de ${doTurno.length} feitas` : `${doTurno.length} atividades`;
+          const resumo = i < idxAtual ? `${feitas} de ${doTurno.length} feitas` : `${doTurno.length} ${doTurno.length === 1 ? 'atividade' : 'atividades'}`;
           return (
             <button key={turno} type="button" className="recolhido" onClick={() => setAbertos((a) => ({ ...a, [turno]: true }))}>
               <span>
