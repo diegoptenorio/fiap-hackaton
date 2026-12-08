@@ -27,7 +27,8 @@ describe('marcadores no mapa (RT-27, RN-10c)', () => {
 
 describe('ilustração por turno (RN-45)', () => {
   it('o mesmo tema troca de ilustração conforme o turno', () => {
-    expect(cenarioDoMapa('classico', 'manha').imagem).toBe('mapa-classico.jpg');
+    expect(cenarioDoMapa('classico', 'manha').imagem).toBe('mapa-classico-manha.jpg');
+    expect(cenarioDoMapa('natal', 'tarde').imagem).toBe('mapa-natal-tarde.jpg');
     expect(cenarioDoMapa('classico', 'noite').imagem).toBe('mapa-classico-noite.jpg');
     expect(cenarioDoMapa('classico', 'noite').escuro).toBe(true);
   });

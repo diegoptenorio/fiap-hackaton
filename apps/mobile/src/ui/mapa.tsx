@@ -6,16 +6,22 @@ import { cenarioDoMapa } from '@rumo/tokens';
 import { NOME_DO_LOCAL, posicionarMarcadores } from '../constantes';
 import { Cartao, Selo } from './componentes';
 import { t } from './tema';
-import classico from '../../assets/mapa/mapa-classico.jpg';
+import classicoManha from '../../assets/mapa/mapa-classico-manha.jpg';
+import classicoTarde from '../../assets/mapa/mapa-classico-tarde.jpg';
 import classicoNoite from '../../assets/mapa/mapa-classico-noite.jpg';
-import natal from '../../assets/mapa/mapa-natal.jpg';
+import natalManha from '../../assets/mapa/mapa-natal-manha.jpg';
+import natalTarde from '../../assets/mapa/mapa-natal-tarde.jpg';
+import natalNoite from '../../assets/mapa/mapa-natal-noite.jpg';
 import { IconeDaTarefa } from './icone';
 
 /** Arquivos das ilustrações (RT-27), pelo nome usado em temasDoMapa. O Metro precisa de imports estáticos. */
 const IMAGENS: Record<string, ImageSourcePropType> = {
-  'mapa-classico.jpg': classico,
+  'mapa-classico-manha.jpg': classicoManha,
+  'mapa-classico-tarde.jpg': classicoTarde,
   'mapa-classico-noite.jpg': classicoNoite,
-  'mapa-natal.jpg': natal,
+  'mapa-natal-manha.jpg': natalManha,
+  'mapa-natal-tarde.jpg': natalTarde,
+  'mapa-natal-noite.jpg': natalNoite,
 };
 
 /** Ilustração do tema no turno atual (RN-45). */
