@@ -16,7 +16,7 @@ Protótipo navegável: [`prototipo/aluno-mobile.html`](prototipo/aluno-mobile.ht
 
 ### 2. Meu dia: Mapa
 
-| **Mapa**<br><sub>RN-10 · RN-26 escola · atividade agendada 17:00</sub> | **Cômodo agrupado aberto**<br><sub>RN-12 a ordem fica a critério do aluno</sub> |
+| **Mapa**<br><sub>RN-10 · RN-10a horário marcado · RN-10c cozinha agrupada · tema Clássico à tarde</sub> | **Cômodo agrupado aberto**<br><sub>RN-12 a ordem fica a critério do aluno</sub> |
 |---|---|
 | <img src="prototipo/telas/aluno-02-mapa.png" width="240" alt="Mapa"> | <img src="prototipo/telas/aluno-03-comodo-agrupado-aberto.png" width="240" alt="Cômodo agrupado aberto"> |
 
