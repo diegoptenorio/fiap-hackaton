@@ -13,7 +13,9 @@ export interface Armazenamento {
 
 export const CHAVE_DO_ESTADO = 'rumo:estado:v1';
 
-type Serializado = { [K in keyof EstadoEmMemoria]: EstadoEmMemoria[K] extends Map<string, infer V> ? [string, V][] : EstadoEmMemoria[K] };
+type Serializado = {
+  [K in keyof EstadoEmMemoria]: EstadoEmMemoria[K] extends Map<string, infer V> ? [string, V][] : EstadoEmMemoria[K];
+};
 
 export function serializar(e: EstadoEmMemoria): string {
   const s: Serializado = {
@@ -41,8 +43,12 @@ export function desserializar(json: string): EstadoEmMemoria {
     trocas: new Map(s.trocas ?? vazio.trocas),
     // Neon e Noite estrelada deixaram de ser temas (a noite agora vem da hora do aparelho): viram Clássico.
     preferencias: new Map(
-      (s.preferencias ?? []).map(([id, p]) =>
-        [id, ['neon', 'noite'].includes(p.temaDoMapa as string) ? { ...p, temaDoMapa: 'classico' as const } : p] as const,
+      (s.preferencias ?? []).map(
+        ([id, p]) =>
+          [
+            id,
+            ['neon', 'noite'].includes(p.temaDoMapa as string) ? { ...p, temaDoMapa: 'classico' as const } : p,
+          ] as const,
       ),
     ),
     historico: s.historico ?? [],
@@ -63,12 +69,13 @@ export async function dependenciasLocais(
   armazenamento: Armazenamento,
   opcoes: { agora?: () => Date; aoPedirAjuda?: (dados: unknown) => void } = {},
 ): Promise<DependenciasLocais> {
+  const hoje = () => opcoes.agora?.() ?? new Date();
   let estado: EstadoEmMemoria;
   try {
     const salvo = await armazenamento.ler(CHAVE_DO_ESTADO);
-    estado = salvo ? desserializar(salvo) : estadoDeExemplo();
+    estado = salvo ? desserializar(salvo) : estadoDeExemplo(hoje());
   } catch {
-    estado = estadoDeExemplo(); // dado corrompido: recomeça do exemplo
+    estado = estadoDeExemplo(hoje()); // dado corrompido: recomeça do exemplo
   }
 
   const gravar = () => armazenamento.gravar(CHAVE_DO_ESTADO, serializar(estado));
@@ -98,14 +105,16 @@ export async function dependenciasLocais(
   return {
     deps,
     async restaurarExemplo() {
-      estado = estadoDeExemplo();
+      estado = estadoDeExemplo(hoje());
       await gravar();
     },
   };
 }
 
 /** Armazenamento em memória, para testes. */
-export function armazenamentoEmMemoria(inicial: Record<string, string> = {}): Armazenamento & { dados: Record<string, string> } {
+export function armazenamentoEmMemoria(
+  inicial: Record<string, string> = {},
+): Armazenamento & { dados: Record<string, string> } {
   const dados = { ...inicial };
   return {
     dados,

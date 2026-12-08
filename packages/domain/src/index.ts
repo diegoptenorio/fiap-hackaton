@@ -7,6 +7,8 @@ export * from './temporizador';
 export * from './carteira';
 export * from './troca';
 export * from './habilidade';
+export * from './datas';
+export * from './progresso';
 export * from './meu-dia';
 export * from './preferencias';
 export * from './familia';

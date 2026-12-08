@@ -1,19 +1,46 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { aprovarTarefas, carregarFilaDeAprovacao, desfazerAprovacao, type ItemDaFila } from '@rumo/application';
+import {
+  aprovarTarefas,
+  carregarFilaDeAprovacao,
+  carregarPedidosDaLoja,
+  decidirPedidoDeTroca,
+  desfazerAprovacao,
+  type ItemDaFila,
+  type PedidoNaFila,
+} from '@rumo/application';
 import { Avatar, Aviso, Botao, Selo, Vazio, IconeDaTarefa } from '../../../components/ui';
 import { FAMILIA_ID, horaCurta, NOME_DO_LOCAL, RESPONSAVEL_ATUAL } from '../../../lib/constantes';
 import { useApp, useDados } from '../../../lib/estado';
 
-/** Fila de confirmação em tabela: 1 toque, lote e desfazer (RN-21, RN-24, UX-03). */
+/** Fila de confirmação: pedidos da loja e tarefas em tabela; 1 toque, lote e desfazer (RN-21, RN-24, RN-36, UX-03). */
 export default function Aprovar() {
   const { deps, atualizar } = useApp();
-  const { dados: fila } = useDados((d) => carregarFilaDeAprovacao(d)(FAMILIA_ID));
+  const { dados } = useDados(async (d) => ({
+    fila: await carregarFilaDeAprovacao(d)(FAMILIA_ID),
+    pedidos: await carregarPedidosDaLoja(d)(FAMILIA_ID),
+  }));
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
   const [aviso, setAviso] = useState<{ titulo: string; detalhe: string; ids: string[] } | null>(null);
   const fecharAviso = useCallback(() => setAviso(null), []);
-  const itens = fila ?? [];
+  const [avisoDaLoja, setAvisoDaLoja] = useState<{ titulo: string; detalhe: string } | null>(null);
+  const fecharAvisoDaLoja = useCallback(() => setAvisoDaLoja(null), []);
+  const itens = dados?.fila ?? [];
+  const pedidos = dados?.pedidos ?? [];
+
+  const decidir = async (p: PedidoNaFila, decisao: 'aprovar' | 'recusar') => {
+    await decidirPedidoDeTroca(deps)({ trocaId: p.troca.id, decisao, responsavelId: RESPONSAVEL_ATUAL.id });
+    setAvisoDaLoja(
+      decisao === 'aprovar'
+        ? { titulo: `${p.recompensa.titulo}: aprovado`, detalhe: `Combinem quando vai ser com ${p.crianca.nome}.` }
+        : {
+            titulo: `${p.recompensa.titulo}: recusado`,
+            detalhe: `Os ${p.troca.custo} pontos voltaram para ${p.crianca.nome}.`,
+          },
+    );
+    atualizar();
+  };
 
   const aprovar = async (lista: ItemDaFila[]) => {
     const ids = lista.map((i) => i.execucao.id);
@@ -21,7 +48,11 @@ export default function Aprovar() {
     const pontos = lista.reduce((s, i) => s + i.execucao.pontos, 0);
     setAviso(
       lista.length === 1
-        ? { titulo: `${lista[0]!.tarefa.titulo} aprovada`, detalhe: `+${pontos} pontos para ${lista[0]!.crianca.nome}`, ids }
+        ? {
+            titulo: `${lista[0]!.tarefa.titulo} aprovada`,
+            detalhe: `+${pontos} pontos para ${lista[0]!.crianca.nome}`,
+            ids,
+          }
         : { titulo: `${lista.length} tarefas aprovadas`, detalhe: `+${pontos} pontos no total`, ids },
     );
     setSelecionados(new Set());
@@ -50,14 +81,60 @@ export default function Aprovar() {
       <div className="conteudo-topo">
         <div>
           <h1>Aprovar</h1>
-          <p className="texto-suave">Tarefas enviadas pelos filhos</p>
+          <p className="texto-suave">Tarefas e pedidos da loja</p>
         </div>
       </div>
 
+      {pedidos.length > 0 && (
+        <section className="pedidos-loja" aria-labelledby="t-pedidos">
+          <h2 id="t-pedidos">Pedidos da loja · {pedidos.length}</h2>
+          <ul>
+            {pedidos.map((p) => (
+              <li key={p.troca.id} className="cartao pedido-loja">
+                <span className="icone-tarefa" aria-hidden>
+                  {p.recompensa.icone}
+                </span>
+                <div style={{ flex: 1 }}>
+                  <b>{p.recompensa.titulo}</b>
+                  <span className="texto-suave">
+                    <Avatar nome={p.crianca.nome} cor={p.crianca.cor} tamanho={20} /> {p.crianca.nome} · pediu{' '}
+                    {horaCurta(p.troca.pedidaEm)}
+                  </span>
+                </div>
+                <Selo tom="pontos">★ {p.troca.custo} reservados</Selo>
+                <Botao
+                  variante="contorno"
+                  compacto
+                  onClick={() => decidir(p, 'recusar')}
+                  aria-label={`Recusar ${p.recompensa.titulo} para ${p.crianca.nome}`}
+                >
+                  Recusar
+                </Botao>
+                <Botao
+                  variante="sucesso"
+                  compacto
+                  onClick={() => decidir(p, 'aprovar')}
+                  aria-label={`Aprovar ${p.recompensa.titulo} para ${p.crianca.nome}`}
+                >
+                  ✓ Aprovar
+                </Botao>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {itens.length === 0 ? (
-        <Vazio emoji="✅" titulo="Tudo em dia" texto="Nenhuma tarefa esperando sua aprovação. Quando um filho concluir algo, aparece aqui." />
+        pedidos.length === 0 && (
+          <Vazio
+            emoji="✅"
+            titulo="Tudo em dia"
+            texto="Nada esperando sua aprovação. Quando um filho concluir uma tarefa ou pedir uma troca, aparece aqui."
+          />
+        )
       ) : (
         <div style={{ maxWidth: 960 }}>
+          {pedidos.length > 0 && <h2 className="titulo-secao">Tarefas · {itens.length}</h2>}
           {escolhidos.length > 0 && (
             <div className="lote">
               <span>
@@ -127,14 +204,21 @@ export default function Aprovar() {
                         <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
                           {item.execucao.fotoUrl && <Selo tom="primario">📷 Foto</Selo>}
                           {item.execucao.opcaoEscolhida && <Selo tom="primario">{item.execucao.opcaoEscolhida}</Selo>}
-                          {!item.execucao.fotoUrl && !item.execucao.opcaoEscolhida && <span className="texto-suave">—</span>}
+                          {!item.execucao.fotoUrl && !item.execucao.opcaoEscolhida && (
+                            <span className="texto-suave">—</span>
+                          )}
                         </span>
                       </td>
                       <td>
                         <b>★ {item.execucao.pontos}</b>
                       </td>
                       <td>
-                        <Botao variante="sucesso" compacto onClick={() => aprovar([item])} aria-label={`Aprovar ${item.tarefa.titulo} de ${item.crianca.nome}`}>
+                        <Botao
+                          variante="sucesso"
+                          compacto
+                          onClick={() => aprovar([item])}
+                          aria-label={`Aprovar ${item.tarefa.titulo} de ${item.crianca.nome}`}
+                        >
                           ✓ Aprovar
                         </Botao>
                       </td>
@@ -147,7 +231,15 @@ export default function Aprovar() {
         </div>
       )}
 
-      {aviso && <Aviso titulo={aviso.titulo} detalhe={aviso.detalhe} acao={{ titulo: 'Desfazer', aoTocar: () => desfazer(aviso.ids) }} aoFechar={fecharAviso} />}
+      {avisoDaLoja && <Aviso titulo={avisoDaLoja.titulo} detalhe={avisoDaLoja.detalhe} aoFechar={fecharAvisoDaLoja} />}
+      {aviso && (
+        <Aviso
+          titulo={aviso.titulo}
+          detalhe={aviso.detalhe}
+          acao={{ titulo: 'Desfazer', aoTocar: () => desfazer(aviso.ids) }}
+          aoFechar={fecharAviso}
+        />
+      )}
     </>
   );
 }

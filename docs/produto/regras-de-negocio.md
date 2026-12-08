@@ -83,7 +83,7 @@ Navegação (decisão): **Semana · Aprovar · Rotina · Família**.
 | RN-31 | Os pontos só são creditados depois da confirmação, conforme o nível de confirmação da tarefa (RN-28). Até lá aparecem como "aguardando confirmação". |
 | RN-32 | Pontos são trocados por experiências na Loja de trocas. O saldo nunca fica negativo. |
 | RN-33 | Além dos pontos, a criança evolui em **4 habilidades** (decisão): **Autocuidado, Organização, Estudos e Colaboração em casa**. A **categoria** da tarefa define qual habilidade ela alimenta. |
-| RN-34 | Conquistas reconhecem domínio e constância, não só volume. |
+| RN-34 | Conquistas reconhecem domínio e constância, não só volume. Primeiras conquistas (decisão): **Manhãs em dia** (5 manhãs com tudo feito), **Constância** (3 dias seguidos com tudo feito), **Estudo firme** (nível 3 em Estudos) e **Parceria** (nível 2 em Colaboração em casa). |
 | RN-35 | Não existe perda de pontos como punição (P-01). |
 | RN-36 | **Troca na loja precisa de aprovação** (decisão). Ao pedir, os pontos ficam reservados; se o responsável recusar, voltam para o saldo. |
 

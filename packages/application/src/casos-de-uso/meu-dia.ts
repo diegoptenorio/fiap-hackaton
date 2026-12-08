@@ -1,5 +1,6 @@
 import {
   atividadePrioritaria,
+  dataLocal,
   marcadoresDoMapa,
   montarAtividade,
   novaExecucao,
@@ -19,11 +20,6 @@ export interface MeuDia {
   agora: AtividadeDoDia | null;
   /** Marcadores do turno atual para o mapa (RN-10b, RN-10c). */
   marcadores: MarcadorDoMapa[];
-}
-
-function dataLocal(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 /**

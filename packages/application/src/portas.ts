@@ -21,6 +21,8 @@ export interface RepositorioDeExecucoes {
   porId(id: Id): Promise<Execucao | null>;
   doDia(criancaId: Id, data: string): Promise<Execucao[]>;
   aguardandoNaFamilia(familiaId: Id): Promise<Execucao[]>;
+  /** Histórico da criança, para o progresso (RN-14). */
+  daCrianca(criancaId: Id): Promise<Execucao[]>;
   salvar(execucao: Execucao): Promise<void>;
 }
 
@@ -37,6 +39,9 @@ export interface RepositorioDeRecompensas {
 
 export interface RepositorioDeTrocas {
   porId(id: Id): Promise<Troca | null>;
+  daCrianca(criancaId: Id): Promise<Troca[]>;
+  /** Pedidos da loja esperando um responsável (RN-21, RN-36). */
+  aguardandoNaFamilia(familiaId: Id): Promise<Troca[]>;
   salvar(troca: Troca): Promise<void>;
 }
 
@@ -48,12 +53,7 @@ export interface RepositorioDePreferencias {
 
 /** Histórico de quem fez o quê (RN-24). */
 export type AcaoDoHistorico =
-  | 'aprovou_tarefa'
-  | 'desfez_aprovacao'
-  | 'aprovou_troca'
-  | 'recusou_troca'
-  | 'salvou_tarefa'
-  | 'excluiu_tarefa';
+  'aprovou_tarefa' | 'desfez_aprovacao' | 'aprovou_troca' | 'recusou_troca' | 'salvou_tarefa' | 'excluiu_tarefa';
 
 export interface RegistroDoHistorico {
   familiaId: Id;
@@ -70,7 +70,13 @@ export interface Historico {
 
 /** Avisos para os responsáveis. Ajuda chega na hora; o resto vai para o resumo (RN-16, RN-27). */
 export interface Notificador {
-  pedidoDeAjuda(dados: { familiaId: Id; criancaId: Id; execucaoId: Id; tituloDaTarefa: string; etapa: number }): Promise<void>;
+  pedidoDeAjuda(dados: {
+    familiaId: Id;
+    criancaId: Id;
+    execucaoId: Id;
+    tituloDaTarefa: string;
+    etapa: number;
+  }): Promise<void>;
 }
 
 export interface Relogio {

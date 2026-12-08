@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { concluirEtapa, criarTarefa, novaExecucao } from '@rumo/domain';
 import {
   ajustarDuracao,
+  botaoDaLoja,
   dadosDoFormulario,
   duracaoDoPassoMs,
   formatarTempo,
@@ -15,7 +16,10 @@ import {
 
 function tarefaCom(etapas: string[], duracao = 4) {
   return criarTarefa(
-    dadosDoFormulario({ ...formularioVazio('bia'), titulo: 'Escovar os dentes', categoria: 'autocuidado', etapas, duracao }, { id: 't', familiaId: 'f' }),
+    dadosDoFormulario(
+      { ...formularioVazio('bia'), titulo: 'Escovar os dentes', categoria: 'autocuidado', etapas, duracao },
+      { id: 't', familiaId: 'f' },
+    ),
   );
 }
 
@@ -77,5 +81,13 @@ describe('tempo estimado no formulário', () => {
     expect(ajustarDuracao(10, 1)).toBe(15);
     expect(ajustarDuracao(10, -1)).toBe(9);
     expect(ajustarDuracao(180, 1)).toBe(180);
+  });
+});
+
+describe('loja (RN-32)', () => {
+  it('mostra quanto falta em vez de deixar o saldo negativo', () => {
+    const c = { criancaId: 'bia', disponivel: 60, reservado: 0 };
+    expect(botaoDaLoja(c, 50)).toEqual({ pode: true, texto: 'Trocar' });
+    expect(botaoDaLoja(c, 80)).toEqual({ pode: false, texto: 'Faltam 20' });
   });
 });

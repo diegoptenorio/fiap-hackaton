@@ -56,8 +56,9 @@ Enquanto não há servidor, **cada app tem as duas áreas** (criança e respons�
 - [x] Tarefa guiada com etapas e temporizador (RN-11); tempo estimado por tarefa, dividido entre as etapas
 - [x] Modo foco (RN-13, RT-25) e Preciso de ajuda (RN-16); tela acesa durante o foco
 - [ ] Eu escolho: ordem e 1 de 3 (RN-12)
-- [ ] Recompensas, Loja e troca com aprovação (RN-15, RN-23, RN-36)
-- [ ] Progresso, habilidades e conquistas (RN-14, RN-33, RN-34)
+- [x] Loja e troca com aprovação dos responsáveis na fila (RN-15, RN-21, RN-36)
+- [ ] Cadastro de recompensas pelos responsáveis (RN-23); hoje vêm dos dados de exemplo
+- [x] Progresso, habilidades, conquistas e semana (RN-14, RN-33, RN-34)
 - [ ] **Mapa**: imagem de fundo + marcadores por coordenadas, agrupamento e destaque (RN-10b, RN-10c, RT-27)
 - [ ] Painel da semana (RN-20) e agenda escolar com dados simulados da FIAP School (RN-26, RT-28)
 - [ ] Família: filhos, responsáveis, convite simulado e histórico (RN-04, RN-05, RN-24, RN-25)

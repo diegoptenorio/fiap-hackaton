@@ -1,4 +1,14 @@
-import { carteiraVazia, PREFERENCIAS_PADRAO, type Preferencias, type Carteira, type Crianca, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
+import {
+  carteiraVazia,
+  PREFERENCIAS_PADRAO,
+  type Preferencias,
+  type Carteira,
+  type Crianca,
+  type Execucao,
+  type Recompensa,
+  type Tarefa,
+  type Troca,
+} from '@rumo/domain';
 import type { Dependencias, RegistroDoHistorico } from '@rumo/application';
 
 export interface EstadoEmMemoria {
@@ -13,7 +23,16 @@ export interface EstadoEmMemoria {
 }
 
 export function estadoVazio(): EstadoEmMemoria {
-  return { criancas: new Map(), tarefas: new Map(), execucoes: new Map(), carteiras: new Map(), recompensas: new Map(), trocas: new Map(), preferencias: new Map(), historico: [] };
+  return {
+    criancas: new Map(),
+    tarefas: new Map(),
+    execucoes: new Map(),
+    carteiras: new Map(),
+    recompensas: new Map(),
+    trocas: new Map(),
+    preferencias: new Map(),
+    historico: [],
+  };
 }
 
 /**
@@ -41,11 +60,13 @@ export function dependenciasEmMemoria(
     },
     execucoes: {
       porId: async (id) => copia(estado.execucoes.get(id) ?? null),
-      doDia: async (c, data) => [...estado.execucoes.values()].filter((e) => e.criancaId === c && e.data === data).map(copia),
+      doDia: async (c, data) =>
+        [...estado.execucoes.values()].filter((e) => e.criancaId === c && e.data === data).map(copia),
       aguardandoNaFamilia: async (familiaId) =>
         [...estado.execucoes.values()]
           .filter((e) => e.status === 'aguardando' && estado.tarefas.get(e.tarefaId)?.familiaId === familiaId)
           .map(copia),
+      daCrianca: async (c) => [...estado.execucoes.values()].filter((e) => e.criancaId === c).map(copia),
       salvar: async (e) => void estado.execucoes.set(e.id, copia(e)),
     },
     carteiras: {
@@ -59,6 +80,11 @@ export function dependenciasEmMemoria(
     },
     trocas: {
       porId: async (id) => copia(estado.trocas.get(id) ?? null),
+      daCrianca: async (c) => [...estado.trocas.values()].filter((t) => t.criancaId === c).map(copia),
+      aguardandoNaFamilia: async (f) =>
+        [...estado.trocas.values()]
+          .filter((t) => t.status === 'aguardando' && estado.criancas.get(t.criancaId)?.familiaId === f)
+          .map(copia),
       salvar: async (t) => void estado.trocas.set(t.id, copia(t)),
     },
     preferencias: {
@@ -74,7 +100,10 @@ export function dependenciasEmMemoria(
 
 /** UUID v4 sem depender de crypto (funciona em Node, navegador e React Native). */
 function uuidV4(seq: number): string {
-  const hex = (n: number) => Math.floor(Math.random() * 16 ** n).toString(16).padStart(n, '0');
+  const hex = (n: number) =>
+    Math.floor(Math.random() * 16 ** n)
+      .toString(16)
+      .padStart(n, '0');
   const variante = (8 + (seq % 4)).toString(16);
   return `${hex(8)}-${hex(4)}-4${hex(3)}-${variante}${hex(3)}-${hex(12)}`;
 }

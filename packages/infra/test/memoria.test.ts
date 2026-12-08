@@ -6,7 +6,9 @@ const BIA = FAMILIA_EXEMPLO.criancas[0].id;
 
 describe('adaptadores em memória + dados de exemplo', () => {
   it('quarta 15:20: tarefas "da tarde" vêm antes das de hora marcada e a cozinha agrupa (RN-10, RN-10c)', async () => {
-    const deps = dependenciasEmMemoria(estadoDeExemplo(), { agora: () => new Date(2026, 11, 2, 15, 20) });
+    const deps = dependenciasEmMemoria(estadoDeExemplo(new Date(2026, 11, 2)), {
+      agora: () => new Date(2026, 11, 2, 15, 20),
+    });
     const dia = await carregarMeuDia(deps)(BIA);
     expect(dia.turnoAtual).toBe('tarde');
     expect(dia.agora?.tarefa.titulo).toBe('Lavar a louça do lanche');
@@ -24,7 +26,9 @@ describe('adaptadores em memória + dados de exemplo', () => {
   });
 
   it('fluxo com foto: concluir e aprovar credita 20', async () => {
-    const deps = dependenciasEmMemoria(estadoDeExemplo(), { agora: () => new Date(2026, 11, 2, 16, 40) });
+    const deps = dependenciasEmMemoria(estadoDeExemplo(new Date(2026, 11, 2)), {
+      agora: () => new Date(2026, 11, 2, 16, 40),
+    });
     const dia = await carregarMeuDia(deps)(BIA);
     const licao = dia.atividades.find((a) => a.tarefa.titulo === 'Lição de casa')!;
     await concluirTarefa(deps)({ execucaoId: licao.execucao.id, fotoUrl: 'licao.jpg' });

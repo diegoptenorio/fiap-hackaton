@@ -1,4 +1,14 @@
-import { carteiraVazia, PREFERENCIAS_PADRAO, type Preferencias, type Carteira, type Crianca, type Execucao, type Recompensa, type Tarefa, type Troca } from '@rumo/domain';
+import {
+  carteiraVazia,
+  PREFERENCIAS_PADRAO,
+  type Preferencias,
+  type Carteira,
+  type Crianca,
+  type Execucao,
+  type Recompensa,
+  type Tarefa,
+  type Troca,
+} from '@rumo/domain';
 import type { Dependencias, RegistroDoHistorico } from '../src';
 
 /** Dependências em memória para testar os casos de uso. */
@@ -30,6 +40,7 @@ export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
       porId: async (id) => execucoes.get(id) ?? null,
       doDia: async (c, data) => [...execucoes.values()].filter((e) => e.criancaId === c && e.data === data),
       aguardandoNaFamilia: async () => [...execucoes.values()].filter((e) => e.status === 'aguardando'),
+      daCrianca: async (c) => [...execucoes.values()].filter((e) => e.criancaId === c),
       salvar: async (e) => void execucoes.set(e.id, e),
     },
     carteiras: {
@@ -43,6 +54,8 @@ export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
     },
     trocas: {
       porId: async (id) => trocas.get(id) ?? null,
+      daCrianca: async (c) => [...trocas.values()].filter((t) => t.criancaId === c),
+      aguardandoNaFamilia: async () => [...trocas.values()].filter((t) => t.status === 'aguardando'),
       salvar: async (t) => void trocas.set(t.id, t),
     },
     preferencias: {
