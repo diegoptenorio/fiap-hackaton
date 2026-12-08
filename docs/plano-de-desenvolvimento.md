@@ -53,8 +53,8 @@ Enquanto não há servidor, **cada app tem as duas áreas** (criança e respons�
 
 ## Fase 2 · Telas obrigatórias com dados de exemplo (dias 9 a 14)
 
-- [ ] Tarefa guiada com etapas e temporizador (RN-11)
-- [ ] Modo foco (RN-13, RT-25) e Preciso de ajuda (RN-16)
+- [x] Tarefa guiada com etapas e temporizador (RN-11); tempo estimado por tarefa, dividido entre as etapas
+- [x] Modo foco (RN-13, RT-25) e Preciso de ajuda (RN-16); tela acesa durante o foco
 - [ ] Eu escolho: ordem e 1 de 3 (RN-12)
 - [ ] Recompensas, Loja e troca com aprovação (RN-15, RN-23, RN-36)
 - [ ] Progresso, habilidades e conquistas (RN-14, RN-33, RN-34)

@@ -22,10 +22,16 @@ export interface Tarefa {
   nivelConfirmacao: NivelConfirmacao;
   pontos: number;
   euEscolho?: EuEscolho;
+  /** Tempo estimado em minutos, base do temporizador visual (RN-11). Sem valor, usa DURACAO_PADRAO_MINUTOS. */
+  duracaoMinutos?: number;
   ativa: boolean;
 }
 
 export const PONTOS_MAXIMOS_POR_TAREFA = 500;
+
+/** Tempo estimado quando os responsáveis não informam (RN-11). */
+export const DURACAO_PADRAO_MINUTOS = 10;
+export const DURACAO_MAXIMA_MINUTOS = 180;
 
 export type DadosNovaTarefa = Omit<Tarefa, 'ativa'> & { ativa?: boolean };
 
@@ -45,6 +51,13 @@ export function criarTarefa(dados: DadosNovaTarefa): Tarefa {
 
   if (dados.horario.tipo === 'hora') minutosDaHora(dados.horario.hora);
 
+  if (
+    dados.duracaoMinutos !== undefined &&
+    (!Number.isInteger(dados.duracaoMinutos) || dados.duracaoMinutos < 1 || dados.duracaoMinutos > DURACAO_MAXIMA_MINUTOS)
+  ) {
+    throw new ErroDeDominio('DURACAO_INVALIDA', `O tempo estimado deve ser de 1 a ${DURACAO_MAXIMA_MINUTOS} minutos.`);
+  }
+
   const etapas = dados.etapas.map((e) => e.trim());
   if (etapas.some((e) => !e)) throw new ErroDeDominio('ETAPA_VAZIA', 'Etapas não podem ficar em branco.');
 
@@ -56,6 +69,11 @@ export function criarTarefa(dados: DadosNovaTarefa): Tarefa {
   }
 
   return { ...dados, titulo, etapas, recorrencia, ativa: dados.ativa ?? true };
+}
+
+/** Tempo estimado da tarefa inteira, em minutos (RN-11). */
+export function duracaoDaTarefa(tarefa: Pick<Tarefa, 'duracaoMinutos'>): number {
+  return tarefa.duracaoMinutos ?? DURACAO_PADRAO_MINUTOS;
 }
 
 export function ocorreNoDia(tarefa: Tarefa, data: Date): boolean {

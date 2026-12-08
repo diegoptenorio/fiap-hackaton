@@ -15,6 +15,7 @@ import {
   type FormularioDeTarefa,
   FAMILIA_ID,
   ICONES_DE_TAREFA,
+  ajustarDuracao,
   NOME_DO_ICONE,
   chaveDoIcone,
   NOME_DA_CATEGORIA,
@@ -236,6 +237,20 @@ export default function EditarTarefa() {
               ★ {f.pontos}
             </Text>
             <Pressable onPress={() => muda({ pontos: Math.min(500, f.pontos + 5) })} accessibilityRole="button" accessibilityLabel="Mais 5 pontos" style={st.stepBotao}>
+              <Text style={st.stepSinal}>+</Text>
+            </Pressable>
+          </View>
+        </Campo>
+
+        <Campo rotulo="Tempo estimado">
+          <View style={st.stepper}>
+            <Pressable onPress={() => muda({ duracao: ajustarDuracao(f.duracao, -1) })} accessibilityRole="button" accessibilityLabel="Menos tempo" style={st.stepBotao}>
+              <Text style={st.stepSinal}>−</Text>
+            </Pressable>
+            <Text style={st.stepValor} accessibilityLiveRegion="polite">
+              {f.duracao} min
+            </Text>
+            <Pressable onPress={() => muda({ duracao: ajustarDuracao(f.duracao, 1) })} accessibilityRole="button" accessibilityLabel="Mais tempo" style={st.stepBotao}>
               <Text style={st.stepSinal}>+</Text>
             </Pressable>
           </View>

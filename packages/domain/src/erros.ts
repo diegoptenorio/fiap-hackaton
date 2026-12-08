@@ -12,6 +12,7 @@ export class ErroDeDominio extends Error {
 export type CodigoDeErro =
   | 'TITULO_OBRIGATORIO'
   | 'PONTOS_INVALIDOS'
+  | 'DURACAO_INVALIDA'
   | 'RECORRENCIA_VAZIA'
   | 'HORA_INVALIDA'
   | 'OPCOES_EU_ESCOLHO'

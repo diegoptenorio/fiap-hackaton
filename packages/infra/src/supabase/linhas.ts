@@ -16,6 +16,7 @@ export interface LinhaTarefa {
   nivel_confirmacao: Tarefa['nivelConfirmacao'];
   pontos: number;
   eu_escolho: Tarefa['euEscolho'] | null;
+  duracao_minutos: number | null;
   ativa: boolean;
 }
 
@@ -33,6 +34,7 @@ export const tarefaDaLinha = (l: LinhaTarefa): Tarefa => ({
   nivelConfirmacao: l.nivel_confirmacao,
   pontos: l.pontos,
   ...(l.eu_escolho ? { euEscolho: l.eu_escolho } : {}),
+  ...(l.duracao_minutos ? { duracaoMinutos: l.duracao_minutos } : {}),
   ativa: l.ativa,
 });
 
@@ -50,6 +52,7 @@ export const linhaDaTarefa = (t: Tarefa): LinhaTarefa => ({
   nivel_confirmacao: t.nivelConfirmacao,
   pontos: t.pontos,
   eu_escolho: t.euEscolho ?? null,
+  duracao_minutos: t.duracaoMinutos ?? null,
   ativa: t.ativa,
 });
 

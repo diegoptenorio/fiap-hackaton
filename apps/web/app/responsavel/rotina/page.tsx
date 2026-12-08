@@ -14,6 +14,7 @@ import {
   formularioDaTarefa,
   formularioVazio,
   ICONES_DE_TAREFA,
+  ajustarDuracao,
   NOME_DO_ICONE,
   chaveDoIcone,
   NOME_DA_CATEGORIA,
@@ -288,6 +289,21 @@ function FormularioLateral({
           </button>
           <b aria-live="polite">★ {f.pontos}</b>
           <button type="button" onClick={() => muda({ pontos: Math.min(500, f.pontos + 5) })} aria-label="Mais 5 pontos">
+            +
+          </button>
+        </div>
+      </div>
+
+      <div className="campo">
+        <span>
+          Tempo estimado <em>· para o temporizador da tarefa</em>
+        </span>
+        <div className="stepper">
+          <button type="button" onClick={() => muda({ duracao: ajustarDuracao(f.duracao, -1) })} aria-label="Menos tempo">
+            −
+          </button>
+          <b aria-live="polite">{f.duracao} min</b>
+          <button type="button" onClick={() => muda({ duracao: ajustarDuracao(f.duracao, 1) })} aria-label="Mais tempo">
             +
           </button>
         </div>

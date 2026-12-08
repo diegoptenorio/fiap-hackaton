@@ -52,9 +52,9 @@
 | RN-10b | Mapa (decisão) | Visão lúdica em **mapa isométrico da casa** com cômodos genéricos: Quarto, Banheiro, Cozinha, Sala e Lá fora (inclui a escola). Cada atividade aparece no cômodo onde acontece. A atividade prioritária tem marcador maior e fica fixa num cartão "Agora". **Não mostra a posição da criança**: só ambientes e atividades. |
 | RN-10c | Agrupamento (decisão) | Com **3 ou mais atividades no mesmo cômodo**, um marcador agrupado com o número substitui os ícones; os detalhes aparecem ao tocar. |
 | RN-10d | Lista (decisão) | A mesma rotina em cards, organizada por turno. É a **versão acessível** do mapa e abre por padrão no modo simples ou com baixo estímulo. |
-| RN-11 | **Tarefa guiada** | Cada tarefa abre em **etapas**, com **temporizador visual**. |
+| RN-11 | **Tarefa guiada** | Cada tarefa abre em **etapas**, com **temporizador visual**. O tempo vem do **tempo estimado** que os responsáveis definem na tarefa (padrão 10 min), dividido entre as etapas (decisão). O tempo só informa: acabar o tempo **não muda pontos nem status**, e a criança pode pausar. |
 | RN-12 | **Eu escolho** | Em parte das tarefas (marcadas pelos pais), a criança **decide a ordem** ou **escolhe 1 entre 3 opções** cadastradas pelos pais. |
-| RN-13 | **Modo foco** | Tela sem distrações e **sem notificações** durante a atividade, com relógio visual do tempo restante. Ativado pela criança dentro da tarefa guiada; para sair, mantém o botão pressionado por 2 s (decisão). |
+| RN-13 | **Modo foco** | Tela sem distrações e **sem notificações** durante a atividade, com relógio visual do tempo restante. Ativado pela criança dentro da tarefa guiada; para sair, mantém o botão pressionado por 2 s (decisão). "Sem notificações" vale para os avisos do próprio Rumo: o sistema não permite ao app silenciar outros apps, e a tela fica acesa durante o foco (decisão). |
 | RN-14 | **Meu progresso** | Mostra pontos, conquistas e habilidades (ver Gamificação). |
 | RN-15 | **Loja de trocas** | A criança troca pontos por **experiências cadastradas pela família**. |
 | RN-16 | **Preciso de ajuda** | Botão que **avisa o responsável sem punir** a criança (não afeta pontos nem progresso). O aviso chega na hora, fora do resumo (RN-27). |

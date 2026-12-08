@@ -3,6 +3,7 @@ export * from './tipos';
 export * from './turno';
 export * from './tarefa';
 export * from './execucao';
+export * from './temporizador';
 export * from './carteira';
 export * from './troca';
 export * from './habilidade';
