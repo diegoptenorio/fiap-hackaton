@@ -1,4 +1,4 @@
-import type { Carteira, Execucao, Recompensa, Tarefa, Troca } from '@rumo/domain';
+import type { Carteira, EventoEscolar, Execucao, Recompensa, Tarefa, Troca } from '@rumo/domain';
 
 /** Conversão entre linhas do banco (snake_case) e objetos do domínio. */
 
@@ -70,6 +70,7 @@ export interface LinhaExecucao {
   confirmada_em: string | null;
   confirmada_por: string | null;
   pedidos_de_ajuda: number;
+  ultima_ajuda_em: string | null;
 }
 
 export const execucaoDaLinha = (l: LinhaExecucao): Execucao => ({
@@ -81,6 +82,7 @@ export const execucaoDaLinha = (l: LinhaExecucao): Execucao => ({
   pontos: l.pontos,
   etapasConcluidas: l.etapas_concluidas,
   pedidosDeAjuda: l.pedidos_de_ajuda,
+  ...(l.ultima_ajuda_em ? { ultimaAjudaEm: l.ultima_ajuda_em } : {}),
   ...(l.foto_url ? { fotoUrl: l.foto_url } : {}),
   ...(l.opcao_escolhida ? { opcaoEscolhida: l.opcao_escolhida } : {}),
   ...(l.concluida_em ? { concluidaEm: l.concluida_em } : {}),
@@ -102,6 +104,7 @@ export const linhaDaExecucao = (e: Execucao): LinhaExecucao => ({
   confirmada_em: e.confirmadaEm ?? null,
   confirmada_por: e.confirmadaPor ?? null,
   pedidos_de_ajuda: e.pedidosDeAjuda,
+  ultima_ajuda_em: e.ultimaAjudaEm ?? null,
 });
 
 export interface LinhaCarteira {
@@ -109,8 +112,16 @@ export interface LinhaCarteira {
   disponivel: number;
   reservado: number;
 }
-export const carteiraDaLinha = (l: LinhaCarteira): Carteira => ({ criancaId: l.crianca_id, disponivel: l.disponivel, reservado: l.reservado });
-export const linhaDaCarteira = (c: Carteira): LinhaCarteira => ({ crianca_id: c.criancaId, disponivel: c.disponivel, reservado: c.reservado });
+export const carteiraDaLinha = (l: LinhaCarteira): Carteira => ({
+  criancaId: l.crianca_id,
+  disponivel: l.disponivel,
+  reservado: l.reservado,
+});
+export const linhaDaCarteira = (c: Carteira): LinhaCarteira => ({
+  crianca_id: c.criancaId,
+  disponivel: c.disponivel,
+  reservado: c.reservado,
+});
 
 export interface LinhaRecompensa {
   id: string;
@@ -120,8 +131,22 @@ export interface LinhaRecompensa {
   custo: number;
   ativa: boolean;
 }
-export const recompensaDaLinha = (l: LinhaRecompensa): Recompensa => ({ id: l.id, familiaId: l.familia_id, titulo: l.titulo, icone: l.icone, custo: l.custo, ativa: l.ativa });
-export const linhaDaRecompensa = (r: Recompensa): LinhaRecompensa => ({ id: r.id, familia_id: r.familiaId, titulo: r.titulo, icone: r.icone, custo: r.custo, ativa: r.ativa });
+export const recompensaDaLinha = (l: LinhaRecompensa): Recompensa => ({
+  id: l.id,
+  familiaId: l.familia_id,
+  titulo: l.titulo,
+  icone: l.icone,
+  custo: l.custo,
+  ativa: l.ativa,
+});
+export const linhaDaRecompensa = (r: Recompensa): LinhaRecompensa => ({
+  id: r.id,
+  familia_id: r.familiaId,
+  titulo: r.titulo,
+  icone: r.icone,
+  custo: r.custo,
+  ativa: r.ativa,
+});
 
 export interface LinhaTroca {
   id: string;
@@ -143,6 +168,42 @@ export const trocaDaLinha = (l: LinhaTroca): Troca => ({
   ...(l.decidida_em ? { decididaEm: l.decidida_em } : {}),
   ...(l.decidida_por ? { decididaPor: l.decidida_por } : {}),
 });
+export interface LinhaEvento {
+  id: string;
+  familia_id: string;
+  crianca_id: string;
+  tipo: EventoEscolar['tipo'];
+  titulo: string;
+  detalhe: string | null;
+  data: string;
+  hora: string | null;
+  origem: EventoEscolar['origem'];
+}
+
+export const eventoDaLinha = (l: LinhaEvento): EventoEscolar => ({
+  id: l.id,
+  familiaId: l.familia_id,
+  criancaId: l.crianca_id,
+  tipo: l.tipo,
+  titulo: l.titulo,
+  ...(l.detalhe ? { detalhe: l.detalhe } : {}),
+  data: l.data,
+  ...(l.hora ? { hora: l.hora.slice(0, 5) } : {}),
+  origem: l.origem,
+});
+
+export const linhaDoEvento = (e: EventoEscolar): LinhaEvento => ({
+  id: e.id,
+  familia_id: e.familiaId,
+  crianca_id: e.criancaId,
+  tipo: e.tipo,
+  titulo: e.titulo,
+  detalhe: e.detalhe ?? null,
+  data: e.data,
+  hora: e.hora ?? null,
+  origem: e.origem,
+});
+
 export const linhaDaTroca = (t: Troca): LinhaTroca => ({
   id: t.id,
   crianca_id: t.criancaId,

@@ -41,10 +41,10 @@ export function concluirEtapaDaTarefa(d: Pick<Dependencias, 'tarefas' | 'execuco
 }
 
 /** "Preciso de ajuda" (RN-16): avisa os responsáveis na hora, sem mexer em pontos. */
-export function pedirAjudaNaTarefa(d: Pick<Dependencias, 'tarefas' | 'execucoes' | 'notificador'>) {
+export function pedirAjudaNaTarefa(d: Pick<Dependencias, 'tarefas' | 'execucoes' | 'notificador' | 'relogio'>) {
   return async (execucaoId: string): Promise<Execucao> => {
     const { execucao, tarefa } = await carregar(d, execucaoId);
-    const atualizada = pedirAjuda(execucao);
+    const atualizada = pedirAjuda(execucao, d.relogio.agora());
     await d.execucoes.salvar(atualizada);
     await d.notificador.pedidoDeAjuda({
       familiaId: tarefa.familiaId,

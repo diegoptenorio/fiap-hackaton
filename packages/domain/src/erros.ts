@@ -23,4 +23,5 @@ export type CodigoDeErro =
   | 'VALOR_INVALIDO'
   | 'RECOMPENSA_INATIVA'
   | 'CUSTO_INVALIDO'
+  | 'DATA_INVALIDA'
   | 'OPCAO_INVALIDA';

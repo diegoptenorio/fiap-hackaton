@@ -4,6 +4,7 @@ import {
   type Preferencias,
   type Carteira,
   type Crianca,
+  type EventoEscolar,
   type Execucao,
   type Recompensa,
   type Tarefa,
@@ -19,6 +20,7 @@ export interface EstadoEmMemoria {
   recompensas: Map<string, Recompensa>;
   trocas: Map<string, Troca>;
   preferencias: Map<string, Preferencias>;
+  eventos: Map<string, EventoEscolar>;
   historico: RegistroDoHistorico[];
 }
 
@@ -30,6 +32,7 @@ export function estadoVazio(): EstadoEmMemoria {
     carteiras: new Map(),
     recompensas: new Map(),
     trocas: new Map(),
+    eventos: new Map(),
     preferencias: new Map(),
     historico: [],
   };
@@ -90,6 +93,11 @@ export function dependenciasEmMemoria(
     preferencias: {
       daCrianca: async (c) => ({ ...PREFERENCIAS_PADRAO, ...copia(estado.preferencias.get(c) ?? {}) }),
       salvar: async (c, p) => void estado.preferencias.set(c, copia(p)),
+    },
+    eventos: {
+      daFamilia: async (f) => [...estado.eventos.values()].filter((e) => e.familiaId === f).map(copia),
+      salvar: async (e) => void estado.eventos.set(e.id, copia(e)),
+      remover: async (id) => void estado.eventos.delete(id),
     },
     historico: { registrar: async (r) => void estado.historico.push(copia(r)) },
     notificador: { pedidoDeAjuda: async (dados) => opcoes.aoPedirAjuda?.(dados) },

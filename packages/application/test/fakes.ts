@@ -4,6 +4,7 @@ import {
   type Preferencias,
   type Carteira,
   type Crianca,
+  type EventoEscolar,
   type Execucao,
   type Recompensa,
   type Tarefa,
@@ -20,6 +21,7 @@ export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
   const recompensas = new Map<string, Recompensa>();
   const trocas = new Map<string, Troca>();
   const preferencias = new Map<string, Preferencias>();
+  const eventos = new Map<string, EventoEscolar>();
   const historico: RegistroDoHistorico[] = [];
   const ajudas: unknown[] = [];
   let seq = 0;
@@ -61,6 +63,11 @@ export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
     preferencias: {
       daCrianca: async (c) => preferencias.get(c) ?? PREFERENCIAS_PADRAO,
       salvar: async (c, p) => void preferencias.set(c, p),
+    },
+    eventos: {
+      daFamilia: async (f) => [...eventos.values()].filter((e) => e.familiaId === f),
+      salvar: async (e) => void eventos.set(e.id, e),
+      remover: async (id) => void eventos.delete(id),
     },
     historico: { registrar: async (r) => void historico.push(r) },
     notificador: { pedidoDeAjuda: async (a) => void ajudas.push(a) },

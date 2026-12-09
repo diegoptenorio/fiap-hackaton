@@ -11,3 +11,5 @@ export * from './casos-de-uso/preferencias';
 export * from './casos-de-uso/progresso-e-loja';
 export * from './casos-de-uso/recompensas';
 export * from './casos-de-uso/recompensas';
+export * from './casos-de-uso/agenda';
+export * from './casos-de-uso/painel';

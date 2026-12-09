@@ -10,6 +10,7 @@ import {
   type Responsavel,
   type Tarefa,
 } from '@rumo/domain';
+import { eventosSimuladosDaFiapSchool } from '@rumo/application';
 import { estadoVazio, type EstadoEmMemoria } from './dependencias';
 
 /** Família Souza do protótipo: Ana e Carlos, Bia (9) e Theo (14). Mesmos dados do seed do Supabase. */
@@ -17,8 +18,22 @@ export const FAMILIA_EXEMPLO = {
   id: '00000000-0000-4000-8000-000000000001',
   nome: 'Família Souza',
   criancas: [
-    { id: '00000000-0000-4000-8000-0000000000b1', nome: 'Bia', cor: '#3456D9' },
-    { id: '00000000-0000-4000-8000-0000000000b2', nome: 'Theo', cor: '#12805F' },
+    {
+      id: '00000000-0000-4000-8000-0000000000b1',
+      nome: 'Bia',
+      cor: '#3456D9',
+      nascimento: '2017-03-10',
+      escola: 'FIAP School',
+      turma: '5º ano B',
+    },
+    {
+      id: '00000000-0000-4000-8000-0000000000b2',
+      nome: 'Theo',
+      cor: '#12805F',
+      nascimento: '2012-08-22',
+      escola: 'FIAP School',
+      turma: '9º ano A',
+    },
   ],
   responsaveis: [
     { id: '00000000-0000-4000-8000-0000000000a1', nome: 'Ana Souza', email: 'ana.souza@email.com' },
@@ -325,6 +340,8 @@ export function estadoDeExemplo(hoje: Date = new Date()): EstadoEmMemoria {
   for (const t of tarefas) e.tarefas.set(t.id, t);
   for (const r of recompensas) e.recompensas.set(r.id, r);
   historico(e, tarefas, hoje);
+  // Agenda já sincronizada com a FIAP School (simulada, RN-26)
+  for (const ev of eventosSimuladosDaFiapSchool(CRIANCAS_EXEMPLO, hoje)) e.eventos.set(ev.id, ev);
 
   e.carteiras.set(BIA, { criancaId: BIA, disponivel: 240, reservado: 0 });
   // Theo pediu "Pizza em família" ontem: os 80 pontos estão reservados, esperando um responsável (RN-36)

@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { concluirEtapa, criarTarefa, novaExecucao } from '@rumo/domain';
 import {
   ajustarCusto,
+  haQuanto,
+  intervaloDaSemana,
+  moverData,
+  nomeDoDia,
   ajustarDuracao,
   botaoDaLoja,
   dadosDoFormulario,
@@ -98,5 +102,22 @@ describe('custo da recompensa (RN-23)', () => {
     expect(ajustarCusto(50, 1)).toBe(60);
     expect(ajustarCusto(10, -1)).toBe(10);
     expect(ajustarCusto(55, -1)).toBe(50);
+  });
+});
+
+describe('textos da agenda e da semana (RN-20, RN-26)', () => {
+  const hoje = new Date(2026, 11, 9, 12);
+  it('nomeia os dias e a semana', () => {
+    expect(nomeDoDia('2026-12-09', hoje)).toBe('Hoje');
+    expect(nomeDoDia('2026-12-10', hoje)).toBe('Amanhã');
+    expect(nomeDoDia('2026-12-11', hoje)).toBe('Sexta, 11 dez');
+    expect(intervaloDaSemana(hoje)).toBe('7 a 13 dez');
+    expect(intervaloDaSemana(new Date(2026, 11, 2))).toBe('30 nov a 6 dez');
+    expect(moverData('2026-12-31', 1)).toBe('2027-01-01');
+  });
+
+  it('diz há quanto tempo foi o pedido de ajuda', () => {
+    expect(haQuanto(new Date(2026, 11, 9, 11, 56).toISOString(), hoje)).toBe('há 4 min');
+    expect(haQuanto(new Date(2026, 11, 9, 9, 30).toISOString(), hoje)).toBe('há 2 h');
   });
 });

@@ -18,6 +18,14 @@ export interface Responsavel {
   email: string;
 }
 
+/** Idade em anos completos a partir da data de nascimento (AAAA-MM-DD). */
+export function idade(nascimento: string, hoje: Date): number {
+  const [a, m, d] = nascimento.split('-').map(Number) as [number, number, number];
+  let anos = hoje.getFullYear() - a;
+  if (hoje.getMonth() + 1 < m || (hoje.getMonth() + 1 === m && hoje.getDate() < d)) anos--;
+  return anos;
+}
+
 export function inicial(nome: string): string {
   return nome.trim().charAt(0).toUpperCase() || '?';
 }

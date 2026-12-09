@@ -3,6 +3,9 @@ import { carteiraVazia, PREFERENCIAS_PADRAO, type Crianca, type Preferencias } f
 import type { Dependencias, Notificador } from '@rumo/application';
 import {
   carteiraDaLinha,
+  eventoDaLinha,
+  linhaDoEvento,
+  type LinhaEvento,
   execucaoDaLinha,
   linhaDaCarteira,
   linhaDaExecucao,
@@ -223,6 +226,26 @@ export function dependenciasSupabase(db: SupabaseClient, opcoes: { notificador?:
       },
       async salvar(t) {
         checar('trocas.salvar', await db.from('trocas').upsert(linhaDaTroca(t)));
+      },
+    },
+    eventos: {
+      async daFamilia(familiaId) {
+        const ls = checar(
+          'eventos.daFamilia',
+          await db
+            .from('eventos_escolares')
+            .select('*')
+            .eq('familia_id', familiaId)
+            .order('data')
+            .returns<LinhaEvento[]>(),
+        );
+        return (ls ?? []).map(eventoDaLinha);
+      },
+      async salvar(e) {
+        checar('eventos.salvar', await db.from('eventos_escolares').upsert(linhaDoEvento(e)));
+      },
+      async remover(id) {
+        checar('eventos.remover', await db.from('eventos_escolares').delete().eq('id', id));
       },
     },
     preferencias: {

@@ -16,8 +16,10 @@ export default function LayoutDoResponsavel({ children }: { children: ReactNode 
       (await carregarFilaDeAprovacao(d)(FAMILIA_ID)).length + (await carregarPedidosDaLoja(d)(FAMILIA_ID)).length,
   );
   const itens = [
+    { href: '/responsavel/semana', titulo: 'Semana', icone: '🏠', contador: 0 },
     { href: '/responsavel/aprovar', titulo: 'Aprovar', icone: '📥', contador: aguardando ?? 0 },
     { href: '/responsavel/rotina', titulo: 'Rotina', icone: '📅', contador: 0 },
+    { href: '/responsavel/agenda', titulo: 'Agenda', icone: '🏫', contador: 0 },
     { href: '/responsavel/recompensas', titulo: 'Loja', icone: '🎁', contador: 0 },
   ];
   return (

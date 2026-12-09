@@ -26,6 +26,8 @@ export interface Execucao {
   confirmadaPor?: Id | 'automatica';
   /** Pedidos de ajuda não afetam pontos nem status (RN-16). */
   pedidosDeAjuda: number;
+  /** Quando foi o último pedido de ajuda, para o destaque no painel da semana (RN-20). */
+  ultimaAjudaEm?: string;
 }
 
 export function novaExecucao(id: Id, tarefa: Tarefa, data: string): Execucao {
@@ -112,6 +114,6 @@ export function concluirEtapa(tarefa: Tarefa, ex: Execucao): Execucao {
 }
 
 /** "Preciso de ajuda" (RN-16): só registra o pedido, sem tocar em pontos ou status. */
-export function pedirAjuda(ex: Execucao): Execucao {
-  return { ...ex, pedidosDeAjuda: ex.pedidosDeAjuda + 1 };
+export function pedirAjuda(ex: Execucao, agora: Date = new Date()): Execucao {
+  return { ...ex, pedidosDeAjuda: ex.pedidosDeAjuda + 1, ultimaAjudaEm: agora.toISOString() };
 }

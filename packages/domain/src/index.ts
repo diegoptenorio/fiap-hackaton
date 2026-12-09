@@ -9,6 +9,8 @@ export * from './troca';
 export * from './habilidade';
 export * from './datas';
 export * from './progresso';
+export * from './agenda';
+export * from './semana';
 export * from './meu-dia';
 export * from './preferencias';
 export * from './familia';

@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { t } from '../../src/ui/tema';
 
-/** Menu dos responsáveis. Fase 2 acrescenta Semana e Família. */
+/** Menu dos responsáveis: Semana, Aprovar, Rotina (tarefas e escola) e Loja. */
 export default function AbasDoResponsavel() {
   return (
     <Tabs
@@ -16,6 +16,13 @@ export default function AbasDoResponsavel() {
     >
       <Tabs.Screen
         name="index"
+        options={{
+          title: 'Semana',
+          tabBarIcon: ({ color }) => <Ionicons name="home-outline" size={24} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="aprovar"
         options={{
           title: 'Aprovar',
           tabBarIcon: ({ color }) => <Ionicons name="checkmark-done-outline" size={24} color={color} />,

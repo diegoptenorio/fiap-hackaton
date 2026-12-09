@@ -1,4 +1,14 @@
-import type { Carteira, Crianca, Execucao, Id, Preferencias, Recompensa, Tarefa, Troca } from '@rumo/domain';
+import type {
+  Carteira,
+  Crianca,
+  EventoEscolar,
+  Execucao,
+  Id,
+  Preferencias,
+  Recompensa,
+  Tarefa,
+  Troca,
+} from '@rumo/domain';
 
 /**
  * Portas (interfaces) que a infraestrutura implementa (RT-12).
@@ -45,6 +55,13 @@ export interface RepositorioDeTrocas {
   salvar(troca: Troca): Promise<void>;
 }
 
+/** Agenda escolar da família (RN-26). */
+export interface RepositorioDeEventosEscolares {
+  daFamilia(familiaId: Id): Promise<EventoEscolar[]>;
+  salvar(evento: EventoEscolar): Promise<void>;
+  remover(id: Id): Promise<void>;
+}
+
 /** Preferências por criança (RN-40 a RN-45). Sem registro salvo, devolve o padrão. */
 export interface RepositorioDePreferencias {
   daCrianca(criancaId: Id): Promise<Preferencias>;
@@ -59,7 +76,9 @@ export type AcaoDoHistorico =
   | 'recusou_troca'
   | 'salvou_tarefa'
   | 'excluiu_tarefa'
-  | 'salvou_recompensa';
+  | 'salvou_recompensa'
+  | 'salvou_evento'
+  | 'removeu_evento';
 
 export interface RegistroDoHistorico {
   familiaId: Id;
@@ -102,6 +121,7 @@ export interface Dependencias {
   recompensas: RepositorioDeRecompensas;
   trocas: RepositorioDeTrocas;
   preferencias: RepositorioDePreferencias;
+  eventos: RepositorioDeEventosEscolares;
   historico: Historico;
   notificador: Notificador;
   relogio: Relogio;
