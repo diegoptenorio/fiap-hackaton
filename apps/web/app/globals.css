@@ -312,3 +312,15 @@ table.tabela { width: 100%; border-collapse: collapse; }
 .evento-escola b, .evento-escola small { display: block; }
 .quem-evento { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
 .link-perigo { color: #B4233F; font-weight: 700; font-size: 14px; }
+
+/* ---------- Família (RN-04, RN-05, RN-24, RN-25) ---------- */
+.familia-grade { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr); gap: 20px; align-items: start; max-width: 1100px; }
+@media (max-width: 1000px) { .familia-grade { grid-template-columns: 1fr; } }
+.lista-familia { list-style: none; display: grid; gap: 8px; }
+.pessoa { display: flex; align-items: center; gap: 12px; padding: 14px; text-decoration: none; color: inherit; }
+.pessoa b, .pessoa small { display: block; }
+.link-acao { color: var(--cor-primaria); font-weight: 800; font-size: 14px; }
+.dia-historico { font-size: 13px; color: var(--cor-texto-suave); margin-top: 6px; }
+.cor-perfil { border: 3px solid transparent; border-radius: 16px; padding: 2px; }
+.cor-sel { border-color: var(--cor-texto); }
+.tamanho-texto { width: 56px; font-weight: 800; }

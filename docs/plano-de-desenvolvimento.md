@@ -61,7 +61,7 @@ Enquanto não há servidor, **cada app tem as duas áreas** (criança e respons�
 - [x] Progresso, habilidades, conquistas e semana (RN-14, RN-33, RN-34)
 - [x] **Mapa**: imagem de fundo + marcadores por coordenadas, agrupamento e destaque (RN-10b, RN-10c, RT-27)
 - [x] Painel da semana (RN-20) e agenda escolar com sincronização simulada da FIAP School e cadastro manual (RN-26, RT-28)
-- [ ] Família: filhos, responsáveis, convite simulado e histórico (RN-04, RN-05, RN-24, RN-25)
+- [x] Família: filhos (perfil e preferências), responsáveis, convite simulado e histórico (RN-04, RN-05, RN-24, RN-25)
 - [ ] Preferências de acessibilidade aplicadas via tokens (RN-40 a RN-44) e temas do mapa (RN-45)
 - [ ] Feedbacks, estados vazios e de erro (UX-03)
 

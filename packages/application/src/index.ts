@@ -13,3 +13,4 @@ export * from './casos-de-uso/recompensas';
 export * from './casos-de-uso/recompensas';
 export * from './casos-de-uso/agenda';
 export * from './casos-de-uso/painel';
+export * from './casos-de-uso/familia';

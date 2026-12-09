@@ -7,3 +7,4 @@ export * from './progresso-e-loja';
 export * from './formulario-de-recompensa';
 export * from './formulario-de-recompensa';
 export * from './agenda-e-semana';
+export * from './familia';

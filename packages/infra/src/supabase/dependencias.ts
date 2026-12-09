@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { carteiraVazia, PREFERENCIAS_PADRAO, type Crianca, type Preferencias } from '@rumo/domain';
-import type { Dependencias, Notificador } from '@rumo/application';
+import type { Dependencias, Notificador, RegistroDoHistorico } from '@rumo/application';
 import {
   carteiraDaLinha,
   eventoDaLinha,
@@ -277,6 +277,94 @@ export function dependenciasSupabase(db: SupabaseClient, opcoes: { notificador?:
             descricao: r.descricao,
             em: r.em,
           }),
+        );
+      },
+      async daFamilia(familiaId, limite = 200) {
+        const ls = checar(
+          'historico.daFamilia',
+          await db
+            .from('historico')
+            .select('familia_id, responsavel_id, acao, alvo_id, descricao, em')
+            .eq('familia_id', familiaId)
+            .order('em', { ascending: false })
+            .limit(limite)
+            .returns<
+              {
+                familia_id: string;
+                responsavel_id: string;
+                acao: RegistroDoHistorico['acao'];
+                alvo_id: string;
+                descricao: string;
+                em: string;
+              }[]
+            >(),
+        );
+        return (ls ?? []).map((l) => ({
+          familiaId: l.familia_id,
+          responsavelId: l.responsavel_id,
+          acao: l.acao,
+          alvoId: l.alvo_id,
+          descricao: l.descricao,
+          em: l.em,
+        }));
+      },
+    },
+    responsaveis: {
+      async daFamilia(familiaId) {
+        const ls = checar(
+          'responsaveis.daFamilia',
+          await db
+            .from('responsaveis')
+            .select('id, familia_id, nome, email')
+            .eq('familia_id', familiaId)
+            .order('criado_em')
+            .returns<{ id: string; familia_id: string; nome: string; email: string }[]>(),
+        );
+        return (ls ?? []).map((l) => ({ id: l.id, familiaId: l.familia_id, nome: l.nome, email: l.email }));
+      },
+    },
+    convites: {
+      async daFamilia(familiaId) {
+        const ls = checar(
+          'convites.daFamilia',
+          await db
+            .from('convites')
+            .select('*')
+            .eq('familia_id', familiaId)
+            .order('criado_em', { ascending: false })
+            .returns<
+              {
+                id: string;
+                familia_id: string;
+                email: string;
+                criado_por: string;
+                criado_em: string;
+                aceito_em: string | null;
+              }[]
+            >(),
+        );
+        return (ls ?? []).map((l) => ({
+          id: l.id,
+          familiaId: l.familia_id,
+          email: l.email,
+          criadoPor: l.criado_por,
+          criadoEm: l.criado_em,
+          ...(l.aceito_em ? { aceitoEm: l.aceito_em } : {}),
+        }));
+      },
+      async salvar(c) {
+        checar(
+          'convites.salvar',
+          await db
+            .from('convites')
+            .upsert({
+              id: c.id,
+              familia_id: c.familiaId,
+              email: c.email,
+              criado_por: c.criadoPor,
+              criado_em: c.criadoEm,
+              aceito_em: c.aceitoEm ?? null,
+            }),
         );
       },
     },

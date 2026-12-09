@@ -21,6 +21,7 @@ export default function LayoutDoResponsavel({ children }: { children: ReactNode 
     { href: '/responsavel/rotina', titulo: 'Rotina', icone: '📅', contador: 0 },
     { href: '/responsavel/agenda', titulo: 'Agenda', icone: '🏫', contador: 0 },
     { href: '/responsavel/recompensas', titulo: 'Loja', icone: '🎁', contador: 0 },
+    { href: '/responsavel/familia', titulo: 'Família', icone: '👪', contador: 0 },
   ];
   return (
     <div className="painel">

@@ -3,10 +3,12 @@ import {
   PREFERENCIAS_PADRAO,
   type Preferencias,
   type Carteira,
+  type Convite,
   type Crianca,
   type EventoEscolar,
   type Execucao,
   type Recompensa,
+  type Responsavel,
   type Tarefa,
   type Troca,
 } from '@rumo/domain';
@@ -21,6 +23,8 @@ export interface EstadoEmMemoria {
   trocas: Map<string, Troca>;
   preferencias: Map<string, Preferencias>;
   eventos: Map<string, EventoEscolar>;
+  responsaveis: Map<string, Responsavel>;
+  convites: Map<string, Convite>;
   historico: RegistroDoHistorico[];
 }
 
@@ -33,6 +37,8 @@ export function estadoVazio(): EstadoEmMemoria {
     recompensas: new Map(),
     trocas: new Map(),
     eventos: new Map(),
+    responsaveis: new Map(),
+    convites: new Map(),
     preferencias: new Map(),
     historico: [],
   };
@@ -99,7 +105,22 @@ export function dependenciasEmMemoria(
       salvar: async (e) => void estado.eventos.set(e.id, copia(e)),
       remover: async (id) => void estado.eventos.delete(id),
     },
-    historico: { registrar: async (r) => void estado.historico.push(copia(r)) },
+    responsaveis: {
+      daFamilia: async (f) => [...estado.responsaveis.values()].filter((r) => r.familiaId === f).map(copia),
+    },
+    convites: {
+      daFamilia: async (f) => [...estado.convites.values()].filter((c) => c.familiaId === f).map(copia),
+      salvar: async (c) => void estado.convites.set(c.id, copia(c)),
+    },
+    historico: {
+      registrar: async (r) => void estado.historico.push(copia(r)),
+      daFamilia: async (f, limite = Infinity) =>
+        estado.historico
+          .filter((r) => r.familiaId === f)
+          .sort((a, b) => b.em.localeCompare(a.em))
+          .slice(0, limite)
+          .map(copia),
+    },
     notificador: { pedidoDeAjuda: async (dados) => opcoes.aoPedirAjuda?.(dados) },
     relogio: { agora: opcoes.agora ?? (() => new Date()) },
     ids: { novo: () => uuidV4(++seq) },

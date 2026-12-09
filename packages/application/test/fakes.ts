@@ -3,6 +3,7 @@ import {
   PREFERENCIAS_PADRAO,
   type Preferencias,
   type Carteira,
+  type Convite,
   type Crianca,
   type EventoEscolar,
   type Execucao,
@@ -22,6 +23,7 @@ export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
   const trocas = new Map<string, Troca>();
   const preferencias = new Map<string, Preferencias>();
   const eventos = new Map<string, EventoEscolar>();
+  const convites = new Map<string, Convite>();
   const historico: RegistroDoHistorico[] = [];
   const ajudas: unknown[] = [];
   let seq = 0;
@@ -69,7 +71,25 @@ export function depsFalsas(agora = new Date(2026, 11, 2, 15, 20)) {
       salvar: async (e) => void eventos.set(e.id, e),
       remover: async (id) => void eventos.delete(id),
     },
-    historico: { registrar: async (r) => void historico.push(r) },
+    responsaveis: {
+      daFamilia: async (f) =>
+        [
+          { id: 'ana', familiaId: 'souza', nome: 'Ana Souza', email: 'ana@email.com' },
+          { id: 'carlos', familiaId: 'souza', nome: 'Carlos Souza', email: 'carlos@email.com' },
+        ].filter((r) => r.familiaId === f),
+    },
+    convites: {
+      daFamilia: async (f) => [...convites.values()].filter((c) => c.familiaId === f),
+      salvar: async (c) => void convites.set(c.id, c),
+    },
+    historico: {
+      registrar: async (r) => void historico.push(r),
+      daFamilia: async (f, limite = Infinity) =>
+        historico
+          .filter((r) => r.familiaId === f)
+          .sort((a, b) => b.em.localeCompare(a.em))
+          .slice(0, limite),
+    },
     notificador: { pedidoDeAjuda: async (a) => void ajudas.push(a) },
     relogio: { agora: () => agora },
     ids: { novo: () => `id-${++seq}` },

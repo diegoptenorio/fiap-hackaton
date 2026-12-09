@@ -1,11 +1,13 @@
 import type {
   Carteira,
+  Convite,
   Crianca,
   EventoEscolar,
   Execucao,
   Id,
   Preferencias,
   Recompensa,
+  Responsavel,
   Tarefa,
   Troca,
 } from '@rumo/domain';
@@ -55,6 +57,17 @@ export interface RepositorioDeTrocas {
   salvar(troca: Troca): Promise<void>;
 }
 
+/** Responsáveis da família (RN-04). */
+export interface RepositorioDeResponsaveis {
+  daFamilia(familiaId: Id): Promise<Responsavel[]>;
+}
+
+/** Convites para outros responsáveis (RN-05). */
+export interface RepositorioDeConvites {
+  daFamilia(familiaId: Id): Promise<Convite[]>;
+  salvar(convite: Convite): Promise<void>;
+}
+
 /** Agenda escolar da família (RN-26). */
 export interface RepositorioDeEventosEscolares {
   daFamilia(familiaId: Id): Promise<EventoEscolar[]>;
@@ -78,7 +91,9 @@ export type AcaoDoHistorico =
   | 'excluiu_tarefa'
   | 'salvou_recompensa'
   | 'salvou_evento'
-  | 'removeu_evento';
+  | 'removeu_evento'
+  | 'salvou_crianca'
+  | 'convidou_responsavel';
 
 export interface RegistroDoHistorico {
   familiaId: Id;
@@ -91,6 +106,8 @@ export interface RegistroDoHistorico {
 
 export interface Historico {
   registrar(registro: RegistroDoHistorico): Promise<void>;
+  /** Mais recentes primeiro (RN-24). */
+  daFamilia(familiaId: Id, limite?: number): Promise<RegistroDoHistorico[]>;
 }
 
 /** Avisos para os responsáveis. Ajuda chega na hora; o resto vai para o resumo (RN-16, RN-27). */
@@ -122,6 +139,8 @@ export interface Dependencias {
   trocas: RepositorioDeTrocas;
   preferencias: RepositorioDePreferencias;
   eventos: RepositorioDeEventosEscolares;
+  responsaveis: RepositorioDeResponsaveis;
+  convites: RepositorioDeConvites;
   historico: Historico;
   notificador: Notificador;
   relogio: Relogio;

@@ -340,6 +340,25 @@ export function estadoDeExemplo(hoje: Date = new Date()): EstadoEmMemoria {
   for (const t of tarefas) e.tarefas.set(t.id, t);
   for (const r of recompensas) e.recompensas.set(r.id, r);
   historico(e, tarefas, hoje);
+  for (const r of RESPONSAVEIS_EXEMPLO) e.responsaveis.set(r.id, r);
+  // Histórico (RN-24): quem confirmou as tarefas dos últimos 2 dias
+  const nomes = new Map(tarefas.map((t) => [t.id, t.titulo]));
+  [...e.execucoes.values()]
+    .filter(
+      (x) => x.status === 'confirmada' && x.confirmadaPor !== 'automatica' && x.data >= dataLocal(somarDias(hoje, -2)),
+    )
+    .forEach((x, i) => {
+      const quando = new Date(x.confirmadaEm!);
+      quando.setMinutes(quando.getMinutes() - i * 7);
+      e.historico.push({
+        familiaId: F,
+        responsavelId: RESPONSAVEIS_EXEMPLO[i % 2]!.id,
+        acao: 'aprovou_tarefa',
+        alvoId: x.id,
+        descricao: nomes.get(x.tarefaId) ?? 'Tarefa',
+        em: quando.toISOString(),
+      });
+    });
   // Agenda já sincronizada com a FIAP School (simulada, RN-26)
   for (const ev of eventosSimuladosDaFiapSchool(CRIANCAS_EXEMPLO, hoje)) e.eventos.set(ev.id, ev);
 

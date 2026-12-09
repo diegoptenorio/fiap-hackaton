@@ -30,10 +30,11 @@ const dataDe = (iso: string) => {
   return new Date(a, m - 1, d);
 };
 
-/** "Hoje", "Amanhã" ou "Sexta, 11 dez". */
+/** "Hoje", "Amanhã", "Ontem" ou "Sexta, 11 dez". */
 export function nomeDoDia(data: string, hoje: Date): string {
   if (data === dataLocal(hoje)) return 'Hoje';
   if (data === dataLocal(somarDias(hoje, 1))) return 'Amanhã';
+  if (data === dataLocal(somarDias(hoje, -1))) return 'Ontem';
   return dataPorExtenso(dataDe(data));
 }
 

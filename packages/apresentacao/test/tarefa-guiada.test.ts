@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { concluirEtapa, criarTarefa, novaExecucao } from '@rumo/domain';
 import {
   ajustarCusto,
+  fraseDoHistorico,
   haQuanto,
   intervaloDaSemana,
   moverData,
@@ -119,5 +120,13 @@ describe('textos da agenda e da semana (RN-20, RN-26)', () => {
   it('diz há quanto tempo foi o pedido de ajuda', () => {
     expect(haQuanto(new Date(2026, 11, 9, 11, 56).toISOString(), hoje)).toBe('há 4 min');
     expect(haQuanto(new Date(2026, 11, 9, 9, 30).toISOString(), hoje)).toBe('há 2 h');
+  });
+});
+
+describe('histórico (RN-24)', () => {
+  it('monta a frase com autor, ação e alvo', () => {
+    expect(fraseDoHistorico({ autor: 'Ana', acao: 'aprovou_tarefa', descricao: 'Lição de casa' })).toBe(
+      'Ana aprovou "Lição de casa"',
+    );
   });
 });

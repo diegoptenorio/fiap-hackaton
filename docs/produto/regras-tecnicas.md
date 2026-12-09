@@ -22,7 +22,7 @@
 | RT-11 | Casos de uso independentes de UI |
 | RT-12 | Adaptadores e interfaces (portas) bem definidos |
 | RT-13 | Componentização |
-| RT-14 | Separação clara entre módulos: **painel, tarefas, perfil, configurações** |
+| RT-14 | Separação clara entre módulos: **painel, tarefas, perfil, configurações**. No app: **Semana** (painel), **Aprovar** e **Rotina** (tarefas e agenda), **Família** (perfil dos filhos, responsáveis e configurações de acessibilidade) e **Loja**; cada módulo tem seus casos de uso em `packages/application/src/casos-de-uso` (`painel`, `fila`/`salvar-tarefa`/`agenda`, `familia`/`preferencias`, `recompensas`). |
 | RT-15 | Se usar microapps / microfrontends, documentar a comunicação entre eles |
 
 ### Mapeamento sugerido
