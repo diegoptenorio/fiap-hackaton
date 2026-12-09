@@ -14,8 +14,24 @@ export default function AbasDoResponsavel() {
         tabBarStyle: { minHeight: 64 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Aprovar', tabBarIcon: ({ color }) => <Ionicons name="checkmark-done-outline" size={24} color={color} /> }} />
-      <Tabs.Screen name="tarefas" options={{ title: 'Rotina', tabBarIcon: ({ color }) => <Ionicons name="calendar-outline" size={24} color={color} /> }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Aprovar',
+          tabBarIcon: ({ color }) => <Ionicons name="checkmark-done-outline" size={24} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="tarefas"
+        options={{
+          title: 'Rotina',
+          tabBarIcon: ({ color }) => <Ionicons name="calendar-outline" size={24} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="recompensas"
+        options={{ title: 'Loja', tabBarIcon: ({ color }) => <Ionicons name="gift-outline" size={24} color={color} /> }}
+      />
     </Tabs>
   );
 }

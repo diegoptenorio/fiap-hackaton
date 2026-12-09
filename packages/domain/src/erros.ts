@@ -22,4 +22,5 @@ export type CodigoDeErro =
   | 'SALDO_INSUFICIENTE'
   | 'VALOR_INVALIDO'
   | 'RECOMPENSA_INATIVA'
+  | 'CUSTO_INVALIDO'
   | 'OPCAO_INVALIDA';

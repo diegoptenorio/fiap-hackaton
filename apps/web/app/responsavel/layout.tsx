@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { carregarFilaDeAprovacao } from '@rumo/application';
+import { carregarFilaDeAprovacao, carregarPedidosDaLoja } from '@rumo/application';
 import { Avatar, Logo } from '../../components/ui';
 import { FAMILIA_ID, RESPONSAVEL_ATUAL } from '../../lib/constantes';
 import { useDados } from '../../lib/estado';
@@ -11,10 +11,14 @@ import { useDados } from '../../lib/estado';
 /** Área dos responsáveis na web: menu lateral (as abas do mobile viram menu, UX-06). */
 export default function LayoutDoResponsavel({ children }: { children: ReactNode }) {
   const caminho = usePathname();
-  const { dados: fila } = useDados((d) => carregarFilaDeAprovacao(d)(FAMILIA_ID));
+  const { dados: aguardando } = useDados(
+    async (d) =>
+      (await carregarFilaDeAprovacao(d)(FAMILIA_ID)).length + (await carregarPedidosDaLoja(d)(FAMILIA_ID)).length,
+  );
   const itens = [
-    { href: '/responsavel/aprovar', titulo: 'Aprovar', icone: '📥', contador: fila?.length ?? 0 },
+    { href: '/responsavel/aprovar', titulo: 'Aprovar', icone: '📥', contador: aguardando ?? 0 },
     { href: '/responsavel/rotina', titulo: 'Rotina', icone: '📅', contador: 0 },
+    { href: '/responsavel/recompensas', titulo: 'Loja', icone: '🎁', contador: 0 },
   ];
   return (
     <div className="painel">
@@ -22,7 +26,12 @@ export default function LayoutDoResponsavel({ children }: { children: ReactNode 
         <Logo />
         <nav aria-label="Menu dos responsáveis" style={{ display: 'grid', gap: 4 }}>
           {itens.map((i) => (
-            <Link key={i.href} href={i.href} className="nav" aria-current={caminho.startsWith(i.href) ? 'page' : undefined}>
+            <Link
+              key={i.href}
+              href={i.href}
+              className="nav"
+              aria-current={caminho.startsWith(i.href) ? 'page' : undefined}
+            >
               <span aria-hidden>{i.icone}</span>
               {i.titulo}
               {i.contador > 0 && (

@@ -53,7 +53,13 @@ export interface RepositorioDePreferencias {
 
 /** Histórico de quem fez o quê (RN-24). */
 export type AcaoDoHistorico =
-  'aprovou_tarefa' | 'desfez_aprovacao' | 'aprovou_troca' | 'recusou_troca' | 'salvou_tarefa' | 'excluiu_tarefa';
+  | 'aprovou_tarefa'
+  | 'desfez_aprovacao'
+  | 'aprovou_troca'
+  | 'recusou_troca'
+  | 'salvou_tarefa'
+  | 'excluiu_tarefa'
+  | 'salvou_recompensa';
 
 export interface RegistroDoHistorico {
   familiaId: Id;

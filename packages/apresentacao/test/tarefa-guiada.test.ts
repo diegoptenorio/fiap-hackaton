@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { concluirEtapa, criarTarefa, novaExecucao } from '@rumo/domain';
 import {
+  ajustarCusto,
   ajustarDuracao,
   botaoDaLoja,
   dadosDoFormulario,
@@ -89,5 +90,13 @@ describe('loja (RN-32)', () => {
     const c = { criancaId: 'bia', disponivel: 60, reservado: 0 };
     expect(botaoDaLoja(c, 50)).toEqual({ pode: true, texto: 'Trocar' });
     expect(botaoDaLoja(c, 80)).toEqual({ pode: false, texto: 'Faltam 20' });
+  });
+});
+
+describe('custo da recompensa (RN-23)', () => {
+  it('ajusta de 10 em 10 e nunca abaixo de 10', () => {
+    expect(ajustarCusto(50, 1)).toBe(60);
+    expect(ajustarCusto(10, -1)).toBe(10);
+    expect(ajustarCusto(55, -1)).toBe(50);
   });
 });

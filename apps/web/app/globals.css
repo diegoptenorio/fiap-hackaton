@@ -272,3 +272,6 @@ table.tabela { width: 100%; border-collapse: collapse; }
 .pedido-loja { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px; }
 .pedido-loja b { display: block; }
 .pedido-loja .texto-suave { display: inline-flex; align-items: center; gap: 6px; }
+.recompensas-grade { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; max-width: 960px; }
+.recompensa { display: grid; gap: 8px; padding: 14px; }
+.recompensa-oculta { opacity: .6; }

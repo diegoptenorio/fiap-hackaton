@@ -13,6 +13,21 @@ export interface Recompensa {
   ativa: boolean;
 }
 
+export const CUSTO_MAXIMO_DA_RECOMPENSA = 2000;
+
+/** Valida e normaliza uma experiência cadastrada pelos responsáveis (RN-23). */
+export function criarRecompensa(dados: Omit<Recompensa, 'ativa'> & { ativa?: boolean }): Recompensa {
+  const titulo = dados.titulo.trim();
+  if (!titulo) throw new ErroDeDominio('TITULO_OBRIGATORIO', 'A experiência precisa de um nome.');
+  if (!Number.isInteger(dados.custo) || dados.custo < 1 || dados.custo > CUSTO_MAXIMO_DA_RECOMPENSA) {
+    throw new ErroDeDominio(
+      'CUSTO_INVALIDO',
+      `O custo deve ser um inteiro de 1 a ${CUSTO_MAXIMO_DA_RECOMPENSA} pontos.`,
+    );
+  }
+  return { ...dados, titulo, ativa: dados.ativa ?? true };
+}
+
 export type StatusTroca = 'aguardando' | 'aprovada' | 'recusada';
 
 export interface Troca {
