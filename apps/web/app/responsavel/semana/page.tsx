@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { aprovarTarefas, carregarPainelDaSemana } from '@rumo/application';
-import { Avatar, Aviso, Botao, IconeDaTarefa, Selo } from '../../../components/ui';
+import { Avatar, Aviso, Botao, IconeDaTarefa, Selo, Carga } from '../../../components/ui';
 import {
   descreverCrianca,
   DIAS_CURTOS,
@@ -23,18 +23,19 @@ import { useApp, useDados } from '../../../lib/estado';
 
 /** Painel da semana (RN-20): um cartão por filho, ajuda em destaque, o que aprovar e a escola. */
 export default function Semana() {
-  const { deps, atualizar } = useApp();
-  const { dados } = useDados((d) => carregarPainelDaSemana(d)(FAMILIA_ID));
+  const { deps, atualizar, executar } = useApp();
+  const { dados, erro, carregando, recarregar } = useDados((d) => carregarPainelDaSemana(d)(FAMILIA_ID));
   const [aviso, setAviso] = useState<string | null>(null);
   const fecharAviso = useCallback(() => setAviso(null), []);
   const hoje = new Date();
-  if (!dados) return null;
+  if (!dados) return <Carga erro={erro} carregando={carregando} aoTentar={recarregar} />;
 
-  const aprovar = async (execucaoId: string, titulo: string) => {
-    await aprovarTarefas(deps)({ execucaoIds: [execucaoId], responsavelId: RESPONSAVEL_ATUAL.id });
-    setAviso(titulo);
-    atualizar();
-  };
+  const aprovar = (execucaoId: string, titulo: string) =>
+    executar(async () => {
+      await aprovarTarefas(deps)({ execucaoIds: [execucaoId], responsavelId: RESPONSAVEL_ATUAL.id });
+      setAviso(titulo);
+      atualizar();
+    });
 
   return (
     <>
@@ -94,7 +95,8 @@ export default function Semana() {
                       </span>
                       <span aria-hidden>{DIAS_CURTOS[d.diaDaSemana]}</span>
                       <span className="sr">
-                        {DIAS_POR_EXTENSO[d.diaDaSemana]}: {d.feitas} feitas, {d.aguardando} a confirmar, {d.pendentes} pendentes
+                        {DIAS_POR_EXTENSO[d.diaDaSemana]}: {d.feitas} feitas, {d.aguardando} a confirmar, {d.pendentes}{' '}
+                        pendentes
                       </span>
                     </li>
                   ))}
@@ -103,7 +105,8 @@ export default function Semana() {
                   {habilidades.map(({ habilidade, progresso }) => (
                     <li key={habilidade}>
                       <span>
-                        <b>{nomeDaHabilidade(habilidade)}</b> <span className="texto-suave">Nível {progresso.nivel}</span>
+                        <b>{nomeDaHabilidade(habilidade)}</b>{' '}
+                        <span className="texto-suave">Nível {progresso.nivel}</span>
                       </span>
                       <span className="barra" aria-hidden>
                         <i style={{ width: `${progresso.percentual}%` }} />
@@ -125,7 +128,9 @@ export default function Semana() {
                 <small>
                   {[
                     a.tarefa.titulo,
-                    a.tarefa.etapas.length ? `etapa ${Math.min(a.execucao.etapasConcluidas + 1, a.tarefa.etapas.length)}` : null,
+                    a.tarefa.etapas.length
+                      ? `etapa ${Math.min(a.execucao.etapasConcluidas + 1, a.tarefa.etapas.length)}`
+                      : null,
                     haQuanto(a.execucao.ultimaAjudaEm, hoje),
                   ]
                     .filter(Boolean)
@@ -153,7 +158,12 @@ export default function Semana() {
                     {i.execucao.fotoUrl ? ' · com foto' : ''}
                   </small>
                 </div>
-                <Botao variante="sucesso" compacto onClick={() => aprovar(i.execucao.id, i.tarefa.titulo)} aria-label={`Aprovar ${i.tarefa.titulo} de ${i.crianca.nome}`}>
+                <Botao
+                  variante="sucesso"
+                  compacto
+                  onClick={() => aprovar(i.execucao.id, i.tarefa.titulo)}
+                  aria-label={`Aprovar ${i.tarefa.titulo} de ${i.crianca.nome}`}
+                >
                   ✓ Aprovar
                 </Botao>
               </div>

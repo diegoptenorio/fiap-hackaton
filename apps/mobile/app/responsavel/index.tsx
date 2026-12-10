@@ -16,15 +16,20 @@ import {
   TOM_DO_TIPO_DE_EVENTO,
 } from '../../src/constantes';
 import { useDados } from '../../src/estado/usar-dados';
-import { Avatar, Botao, Cartao, Selo, Tela } from '../../src/ui/componentes';
+import { Avatar, Botao, Cartao, Selo, Tela, Carga } from '../../src/ui/componentes';
 import { t } from '../../src/ui/tema';
 
 /** Painel da semana (RN-20): por filho, feitas/aguardando/pendentes, gráfico por dia, ajuda em destaque e a escola. */
 export default function Semana() {
-  const { dados } = useDados((d) => carregarPainelDaSemana(d)(FAMILIA_ID));
+  const { dados, erro: erroDeCarga, carregando, recarregar } = useDados((d) => carregarPainelDaSemana(d)(FAMILIA_ID));
   const [criancaId, setCriancaId] = useState<string | null>(null);
   const hoje = new Date();
-  if (!dados) return <Tela />;
+  if (!dados)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
 
   const atual = dados.criancas.find((c) => c.crianca.id === criancaId) ?? dados.criancas[0];
   const maior = Math.max(1, ...(atual?.semana.dias.map((d) => d.total) ?? [1]));

@@ -14,7 +14,21 @@ export function useAgora(ativo = true): number {
 }
 
 /** Relógio visual em anel (RN-11, RN-13). `fracao` vai de 1 (cheio) a 0, no sentido horário a partir do topo. */
-export function Anel({ tamanho, espessura, fracao, cor, trilho, children }: { tamanho: number; espessura: number; fracao: number; cor: string; trilho: string; children?: ReactNode }) {
+export function Anel({
+  tamanho,
+  espessura,
+  fracao,
+  cor,
+  trilho,
+  children,
+}: {
+  tamanho: number;
+  espessura: number;
+  fracao: number;
+  cor: string;
+  trilho: string;
+  children?: ReactNode;
+}) {
   const r = (tamanho - espessura) / 2;
   const c = 2 * Math.PI * r;
   const f = Math.min(1, Math.max(0, fracao));
@@ -55,7 +69,17 @@ export function useTelaAcesa(ativo: boolean) {
 }
 
 /** Botão que só age depois de mantido pressionado (mouse, toque ou Enter/Espaço) por `ms` (RN-13: sair do foco). */
-export function BotaoSegurar({ ms, aoConcluir, className, children }: { ms: number; aoConcluir: () => void; className?: string; children: ReactNode }) {
+export function BotaoSegurar({
+  ms,
+  aoConcluir,
+  className,
+  children,
+}: {
+  ms: number;
+  aoConcluir: () => void;
+  className?: string;
+  children: ReactNode;
+}) {
   const [segurando, setSegurando] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const comecar = () => {

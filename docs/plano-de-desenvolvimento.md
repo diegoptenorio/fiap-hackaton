@@ -63,7 +63,7 @@ Enquanto não há servidor, **cada app tem as duas áreas** (criança e respons�
 - [x] Painel da semana (RN-20) e agenda escolar com sincronização simulada da FIAP School e cadastro manual (RN-26, RT-28)
 - [x] Família: filhos (perfil e preferências), responsáveis, convite simulado e histórico (RN-04, RN-05, RN-24, RN-25)
 - [x] Preferências de acessibilidade aplicadas via tokens nas telas da criança (RN-40 a RN-44): cores e contraste, tamanho do texto, Lexend, modo simples e movimento reduzido (inclui o do sistema); temas do mapa (RN-45). Sons: o app ainda não toca sons, a preferência fica guardada
-- [ ] Feedbacks, estados vazios e de erro (UX-03)
+- [x] Feedbacks, estados vazios e de erro (UX-03): carregando, falha com "Tentar de novo", não encontrado, aviso de erro nas ações e aviso de sem conexão na web
 
 **Pronto quando:** todas as telas obrigatórias do briefing funcionam com dados de exemplo, no mobile e na web.
 

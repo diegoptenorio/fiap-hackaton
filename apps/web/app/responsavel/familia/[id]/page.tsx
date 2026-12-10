@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { carregarPreferencias, salvarAcessibilidade, salvarCrianca } from '@rumo/application';
 import { ErroDeDominio, type NivelDeTexto, type Preferencias } from '@rumo/domain';
-import { Avatar, Botao } from '../../../../components/ui';
+import { Avatar, Botao, Carga } from '../../../../components/ui';
 import {
   CORES_DE_PERFIL,
   FAMILIA_ID,
@@ -20,7 +20,12 @@ export default function Filho() {
   const novo = id === 'novo';
   const router = useRouter();
   const { deps, atualizar } = useApp();
-  const { dados } = useDados(
+  const {
+    dados,
+    erro: erroDeCarga,
+    carregando,
+    recarregar,
+  } = useDados(
     async (d) =>
       novo
         ? { crianca: null, preferencias: null }
@@ -37,7 +42,7 @@ export default function Filho() {
       setF({ nome: c.nome, nascimento: c.nascimento ?? '', turma: c.turma ?? '', escola: c.escola ?? '', cor: c.cor });
   }, [dados?.crianca]);
 
-  if (!dados) return null;
+  if (!dados) return <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />;
   const p = dados.preferencias;
   const muda = (m: Partial<typeof f>) => (setSalvo(false), setF({ ...f, ...m }));
 

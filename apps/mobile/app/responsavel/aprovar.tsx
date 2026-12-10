@@ -13,14 +13,19 @@ import {
 import { useApp } from '../../src/estado/contexto';
 import { useDados } from '../../src/estado/usar-dados';
 import { FAMILIA_ID, horaCurta, NOME_DO_LOCAL, RESPONSAVEL_ATUAL } from '../../src/constantes';
-import { Avatar, Aviso, Botao, Cartao, Selo, Tela, Vazio } from '../../src/ui/componentes';
+import { Avatar, Aviso, Botao, Cartao, Selo, Tela, Vazio, Carga } from '../../src/ui/componentes';
 import { t } from '../../src/ui/tema';
 import { IconeDaTarefa } from '../../src/ui/icone';
 
 /** Fila de confirmação: tarefas e pedidos da loja; aprovar com 1 toque, em lote, e desfazer (RN-21, RN-24, RN-36, UX-03). */
 export default function Aprovar() {
-  const { deps, atualizar } = useApp();
-  const { dados } = useDados(async (d) => ({
+  const { deps, atualizar, executar } = useApp();
+  const {
+    dados,
+    erro: erroDeCarga,
+    carregando,
+    recarregar,
+  } = useDados(async (d) => ({
     fila: await carregarFilaDeAprovacao(d)(FAMILIA_ID),
     pedidos: await carregarPedidosDaLoja(d)(FAMILIA_ID),
   }));
@@ -31,42 +36,45 @@ export default function Aprovar() {
   const fecharAvisoDaLoja = useCallback(() => setAvisoDaLoja(null), []);
   const fecharAviso = useCallback(() => setAviso(null), []);
 
-  const aprovar = async (itens: ItemDaFila[]) => {
-    const ids = itens.map((i) => i.execucao.id);
-    await aprovarTarefas(deps)({ execucaoIds: ids, responsavelId: RESPONSAVEL_ATUAL.id });
-    const pontos = itens.reduce((s, i) => s + i.execucao.pontos, 0);
-    setAviso(
-      itens.length === 1
-        ? {
-            titulo: `${itens[0]!.tarefa.titulo} aprovada`,
-            detalhe: `+${pontos} pontos para ${itens[0]!.crianca.nome}`,
-            ids,
-          }
-        : { titulo: `${itens.length} tarefas aprovadas`, detalhe: `+${pontos} pontos no total`, ids },
-    );
-    setSelecionando(false);
-    setSelecionados(new Set());
-    atualizar();
-  };
+  const aprovar = (itens: ItemDaFila[]) =>
+    executar(async () => {
+      const ids = itens.map((i) => i.execucao.id);
+      await aprovarTarefas(deps)({ execucaoIds: ids, responsavelId: RESPONSAVEL_ATUAL.id });
+      const pontos = itens.reduce((s, i) => s + i.execucao.pontos, 0);
+      setAviso(
+        itens.length === 1
+          ? {
+              titulo: `${itens[0]!.tarefa.titulo} aprovada`,
+              detalhe: `+${pontos} pontos para ${itens[0]!.crianca.nome}`,
+              ids,
+            }
+          : { titulo: `${itens.length} tarefas aprovadas`, detalhe: `+${pontos} pontos no total`, ids },
+      );
+      setSelecionando(false);
+      setSelecionados(new Set());
+      atualizar();
+    });
 
-  const decidir = async (p: PedidoNaFila, decisao: 'aprovar' | 'recusar') => {
-    await decidirPedidoDeTroca(deps)({ trocaId: p.troca.id, decisao, responsavelId: RESPONSAVEL_ATUAL.id });
-    setAvisoDaLoja(
-      decisao === 'aprovar'
-        ? { titulo: `${p.recompensa.titulo}: aprovado`, detalhe: `Combinem quando vai ser com ${p.crianca.nome}.` }
-        : {
-            titulo: `${p.recompensa.titulo}: recusado`,
-            detalhe: `Os ${p.troca.custo} pontos voltaram para ${p.crianca.nome}.`,
-          },
-    );
-    atualizar();
-  };
+  const decidir = (p: PedidoNaFila, decisao: 'aprovar' | 'recusar') =>
+    executar(async () => {
+      await decidirPedidoDeTroca(deps)({ trocaId: p.troca.id, decisao, responsavelId: RESPONSAVEL_ATUAL.id });
+      setAvisoDaLoja(
+        decisao === 'aprovar'
+          ? { titulo: `${p.recompensa.titulo}: aprovado`, detalhe: `Combinem quando vai ser com ${p.crianca.nome}.` }
+          : {
+              titulo: `${p.recompensa.titulo}: recusado`,
+              detalhe: `Os ${p.troca.custo} pontos voltaram para ${p.crianca.nome}.`,
+            },
+      );
+      atualizar();
+    });
 
-  const desfazer = async (ids: string[]) => {
-    for (const id of ids) await desfazerAprovacao(deps)({ execucaoId: id, responsavelId: RESPONSAVEL_ATUAL.id });
-    setAviso(null);
-    atualizar();
-  };
+  const desfazer = (ids: string[]) =>
+    executar(async () => {
+      for (const id of ids) await desfazerAprovacao(deps)({ execucaoId: id, responsavelId: RESPONSAVEL_ATUAL.id });
+      setAviso(null);
+      atualizar();
+    });
 
   const alternar = (id: string) =>
     setSelecionados((s) => {
@@ -80,6 +88,12 @@ export default function Aprovar() {
   const pedidos = dados?.pedidos ?? [];
   const escolhidos = itens.filter((i) => selecionados.has(i.execucao.id));
 
+  if (!dados)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
   return (
     <Tela>
       <View style={st.topo}>

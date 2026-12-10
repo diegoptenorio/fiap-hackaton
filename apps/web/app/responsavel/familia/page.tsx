@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { carregarFamilia, convidarResponsavel, listarHistorico } from '@rumo/application';
 import { dataLocal, ErroDeDominio } from '@rumo/domain';
-import { Avatar, Aviso, Botao, Selo } from '../../../components/ui';
+import { Avatar, Aviso, Botao, Selo, Carga } from '../../../components/ui';
 import {
   descreverCrianca,
   FAMILIA_ID,
@@ -18,7 +18,12 @@ import { useApp, useDados } from '../../../lib/estado';
 /** Família (RN-04, RN-05, RN-24, RN-25): filhos, responsáveis, convite e histórico de quem fez o quê. */
 export default function Familia() {
   const { deps, atualizar } = useApp();
-  const { dados } = useDados(async (d) => ({
+  const {
+    dados,
+    erro: erroDeCarga,
+    carregando,
+    recarregar,
+  } = useDados(async (d) => ({
     familia: await carregarFamilia(d)(FAMILIA_ID),
     historico: await listarHistorico(d)(FAMILIA_ID, 30),
   }));
@@ -28,7 +33,7 @@ export default function Familia() {
   const [aviso, setAviso] = useState<string | null>(null);
   const fecharAviso = useCallback(() => setAviso(null), []);
   const hoje = new Date();
-  if (!dados) return null;
+  if (!dados) return <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />;
   const { familia, historico } = dados;
 
   const convidar = async () => {

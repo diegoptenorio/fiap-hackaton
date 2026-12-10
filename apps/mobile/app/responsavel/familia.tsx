@@ -17,19 +17,24 @@ import { ErroDeDominio } from '@rumo/domain';
 import { useApp } from '../../src/estado/contexto';
 import { useDados } from '../../src/estado/usar-dados';
 import { descreverCrianca, FAMILIA_ID, RESPONSAVEL_ATUAL } from '../../src/constantes';
-import { Avatar, Aviso, Botao, Cartao, Selo, Tela } from '../../src/ui/componentes';
+import { Avatar, Aviso, Botao, Cartao, Selo, Tela, Carga } from '../../src/ui/componentes';
 import { t } from '../../src/ui/tema';
 
 /** Família (RN-04, RN-05, RN-24, RN-25): filhos, responsáveis, convite e histórico. */
 export default function Familia() {
   const { deps, atualizar } = useApp();
-  const { dados } = useDados((d) => carregarFamilia(d)(FAMILIA_ID));
+  const { dados, erro: erroDeCarga, carregando, recarregar } = useDados((d) => carregarFamilia(d)(FAMILIA_ID));
   const [convidando, setConvidando] = useState(false);
   const [email, setEmail] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const hoje = new Date();
-  if (!dados) return <Tela />;
+  if (!dados)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
 
   const convidar = async () => {
     try {

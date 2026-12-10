@@ -2,7 +2,15 @@
 
 import { useCallback, useState } from 'react';
 import { excluirTarefa, listarTarefas, salvarTarefa } from '@rumo/application';
-import { ErroDeDominio, type Categoria, type DiaDaSemana, type Local, type NivelConfirmacao, type Tarefa, type Turno } from '@rumo/domain';
+import {
+  ErroDeDominio,
+  type Categoria,
+  type DiaDaSemana,
+  type Local,
+  type NivelConfirmacao,
+  type Tarefa,
+  type Turno,
+} from '@rumo/domain';
 import { Avatar, Aviso, Botao, Opcao, Selo, IconeDaTarefa } from '../../../components/ui';
 import {
   alternarDia,
@@ -28,11 +36,14 @@ import { useApp, useDados } from '../../../lib/estado';
 
 /** CRUD de tarefas (RN-22): tabela + edição em painel lateral, sem sair da lista. */
 export default function Rotina() {
-  const { deps, atualizar } = useApp();
+  const { deps, atualizar, executar } = useApp();
   const { dados: criancas } = useDados((d) => d.criancas.daFamilia(FAMILIA_ID));
   const [criancaId, setCriancaId] = useState<string | null>(null);
   const atual = criancaId ?? criancas?.[0]?.id ?? null;
-  const { dados: tarefas } = useDados(async (d) => (atual ? listarTarefas(d)({ familiaId: FAMILIA_ID, criancaId: atual }) : []), [atual]);
+  const { dados: tarefas } = useDados(
+    async (d) => (atual ? listarTarefas(d)({ familiaId: FAMILIA_ID, criancaId: atual }) : []),
+    [atual],
+  );
   const [editando, setEditando] = useState<{ tarefa: Tarefa | null; form: FormularioDeTarefa } | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const fecharAviso = useCallback(() => setAviso(null), []);
@@ -41,18 +52,22 @@ export default function Rotina() {
     atual && setEditando({ tarefa, form: tarefa ? formularioDaTarefa(tarefa) : formularioVazio(atual) });
 
   const salvar = async (form: FormularioDeTarefa) => {
-    await salvarTarefa(deps)(dadosDoFormulario(form, { id: editando?.tarefa?.id ?? deps.ids.novo(), familiaId: FAMILIA_ID }), RESPONSAVEL_ATUAL.id);
+    await salvarTarefa(deps)(
+      dadosDoFormulario(form, { id: editando?.tarefa?.id ?? deps.ids.novo(), familiaId: FAMILIA_ID }),
+      RESPONSAVEL_ATUAL.id,
+    );
     setAviso(editando?.tarefa ? 'Tarefa salva' : 'Tarefa criada');
     setEditando(null);
     atualizar();
   };
 
-  const excluir = async (tarefa: Tarefa) => {
-    await excluirTarefa(deps)({ tarefaId: tarefa.id, responsavelId: RESPONSAVEL_ATUAL.id });
-    setAviso('Tarefa excluída');
-    setEditando(null);
-    atualizar();
-  };
+  const excluir = (tarefa: Tarefa) =>
+    executar(async () => {
+      await excluirTarefa(deps)({ tarefaId: tarefa.id, responsavelId: RESPONSAVEL_ATUAL.id });
+      setAviso('Tarefa excluída');
+      setEditando(null);
+      atualizar();
+    });
 
   return (
     <>
@@ -60,7 +75,13 @@ export default function Rotina() {
         <h1>Rotina</h1>
         <div className="chips" role="group" aria-label="Filho">
           {(criancas ?? []).map((c) => (
-            <button key={c.id} type="button" className="chip-filho" aria-pressed={c.id === atual} onClick={() => (setCriancaId(c.id), setEditando(null))}>
+            <button
+              key={c.id}
+              type="button"
+              className="chip-filho"
+              aria-pressed={c.id === atual}
+              onClick={() => (setCriancaId(c.id), setEditando(null))}
+            >
               <Avatar nome={c.nome} cor={c.cor} tamanho={30} />
               {c.nome}
             </button>
@@ -178,14 +199,26 @@ function FormularioLateral({
 
       <label className="campo">
         <span>Título</span>
-        <input className="entrada" value={f.titulo} onChange={(e) => muda({ titulo: e.target.value })} placeholder="Ex.: Lição de casa" />
+        <input
+          className="entrada"
+          value={f.titulo}
+          onChange={(e) => muda({ titulo: e.target.value })}
+          placeholder="Ex.: Lição de casa"
+        />
       </label>
 
       <div className="campo">
         <span>Ícone</span>
         <div className="opcoes">
           {ICONES_DE_TAREFA.map((i) => (
-            <button key={i} type="button" className={`opcao opcao-icone${f.icone === i ? ' opcao-sel' : ''}`} aria-pressed={f.icone === i} aria-label={NOME_DO_ICONE[chaveDoIcone(i)!]} onClick={() => muda({ icone: i })}>
+            <button
+              key={i}
+              type="button"
+              className={`opcao opcao-icone${f.icone === i ? ' opcao-sel' : ''}`}
+              aria-pressed={f.icone === i}
+              aria-label={NOME_DO_ICONE[chaveDoIcone(i)!]}
+              onClick={() => muda({ icone: i })}
+            >
               <IconeDaTarefa icone={i} />
             </button>
           ))}
@@ -263,7 +296,14 @@ function FormularioLateral({
             Hora marcada
           </Opcao>
           {f.quando === 'hora' && (
-            <input type="time" className="entrada" style={{ width: 140 }} value={f.hora} onChange={(e) => muda({ hora: e.target.value })} aria-label="Hora marcada" />
+            <input
+              type="time"
+              className="entrada"
+              style={{ width: 140 }}
+              value={f.hora}
+              onChange={(e) => muda({ hora: e.target.value })}
+              aria-label="Hora marcada"
+            />
           )}
         </div>
       </div>
@@ -271,7 +311,14 @@ function FormularioLateral({
       <div className="campo" role="radiogroup" aria-label="Como confirmar">
         <span>Como confirmar</span>
         {(Object.keys(NOME_DO_NIVEL) as NivelConfirmacao[]).map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={f.nivelConfirmacao === n} className="nivel" onClick={() => muda({ nivelConfirmacao: n })}>
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={f.nivelConfirmacao === n}
+            className="nivel"
+            onClick={() => muda({ nivelConfirmacao: n })}
+          >
             <span className="radio" />
             <span>
               <b>{NOME_DO_NIVEL[n].titulo}</b>
@@ -288,7 +335,11 @@ function FormularioLateral({
             −
           </button>
           <b aria-live="polite">★ {f.pontos}</b>
-          <button type="button" onClick={() => muda({ pontos: Math.min(500, f.pontos + 5) })} aria-label="Mais 5 pontos">
+          <button
+            type="button"
+            onClick={() => muda({ pontos: Math.min(500, f.pontos + 5) })}
+            aria-label="Mais 5 pontos"
+          >
             +
           </button>
         </div>
@@ -299,7 +350,11 @@ function FormularioLateral({
           Tempo estimado <em>· para o temporizador da tarefa</em>
         </span>
         <div className="stepper">
-          <button type="button" onClick={() => muda({ duracao: ajustarDuracao(f.duracao, -1) })} aria-label="Menos tempo">
+          <button
+            type="button"
+            onClick={() => muda({ duracao: ajustarDuracao(f.duracao, -1) })}
+            aria-label="Menos tempo"
+          >
             −
           </button>
           <b aria-live="polite">{f.duracao} min</b>
@@ -317,7 +372,11 @@ function FormularioLateral({
           <div key={i} className="etapa-form">
             <span>{i + 1}</span>
             <span>{e}</span>
-            <button type="button" onClick={() => muda({ etapas: f.etapas.filter((_, j) => j !== i) })} aria-label={`Remover etapa ${e}`}>
+            <button
+              type="button"
+              onClick={() => muda({ etapas: f.etapas.filter((_, j) => j !== i) })}
+              aria-label={`Remover etapa ${e}`}
+            >
               ✕
             </button>
           </div>
@@ -342,7 +401,12 @@ function FormularioLateral({
           <b>Eu escolho</b>
           <small>Deixar escolher a ordem ou 1 entre 3 opções</small>
         </div>
-        <input type="checkbox" className="switch" checked={f.euEscolho !== 'nao'} onChange={(e) => muda({ euEscolho: e.target.checked ? 'ordem' : 'nao' })} />
+        <input
+          type="checkbox"
+          className="switch"
+          checked={f.euEscolho !== 'nao'}
+          onChange={(e) => muda({ euEscolho: e.target.checked ? 'ordem' : 'nao' })}
+        />
       </label>
       {f.euEscolho !== 'nao' && (
         <div className="campo">

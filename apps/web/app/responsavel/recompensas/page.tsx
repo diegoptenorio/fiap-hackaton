@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { listarRecompensas, salvarRecompensa } from '@rumo/application';
 import { ErroDeDominio, type Recompensa } from '@rumo/domain';
-import { Botao, Selo, Vazio } from '../../../components/ui';
+import { Botao, Selo, Vazio, Carga } from '../../../components/ui';
 import {
   ajustarCusto,
   dadosDaRecompensa,
@@ -19,7 +19,7 @@ import { useApp, useDados } from '../../../lib/estado';
 /** Experiências da família para a loja (RN-23): criar, editar o custo e ocultar da loja. */
 export default function Recompensas() {
   const { deps, atualizar } = useApp();
-  const { dados } = useDados((d) => listarRecompensas(d)(FAMILIA_ID));
+  const { dados, erro: erroDeCarga, carregando, recarregar } = useDados((d) => listarRecompensas(d)(FAMILIA_ID));
   const [editando, setEditando] = useState<{ id: string | null; f: FormularioDeRecompensa } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -44,6 +44,7 @@ export default function Recompensas() {
   };
 
   const lista = dados ?? [];
+  if (!dados) return <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />;
   return (
     <>
       <div className="conteudo-topo">
@@ -56,7 +57,11 @@ export default function Recompensas() {
       </div>
 
       {lista.length === 0 ? (
-        <Vazio emoji="🎁" titulo="Nenhuma experiência" texto="Cadastre combinados como escolher o filme, pizza em família ou um passeio." />
+        <Vazio
+          emoji="🎁"
+          titulo="Nenhuma experiência"
+          texto="Cadastre combinados como escolher o filme, pizza em família ou um passeio."
+        />
       ) : (
         <ul className="recompensas-grade">
           {lista.map((r) => (
@@ -119,11 +124,19 @@ export default function Recompensas() {
             <div className="campo">
               <span>Custo</span>
               <div className="stepper">
-                <button type="button" onClick={() => muda({ custo: ajustarCusto(editando.f.custo, -1) })} aria-label="Menos 10 pontos">
+                <button
+                  type="button"
+                  onClick={() => muda({ custo: ajustarCusto(editando.f.custo, -1) })}
+                  aria-label="Menos 10 pontos"
+                >
                   −
                 </button>
                 <b aria-live="polite">★ {editando.f.custo}</b>
-                <button type="button" onClick={() => muda({ custo: ajustarCusto(editando.f.custo, 1) })} aria-label="Mais 10 pontos">
+                <button
+                  type="button"
+                  onClick={() => muda({ custo: ajustarCusto(editando.f.custo, 1) })}
+                  aria-label="Mais 10 pontos"
+                >
                   +
                 </button>
               </div>
@@ -133,7 +146,12 @@ export default function Recompensas() {
                 <b>Mostrar na loja</b>
                 <small>Desligue para ocultar sem apagar. Pedidos já feitos continuam valendo.</small>
               </div>
-              <input type="checkbox" className="switch" checked={editando.f.ativa} onChange={(e) => muda({ ativa: e.target.checked })} />
+              <input
+                type="checkbox"
+                className="switch"
+                checked={editando.f.ativa}
+                onChange={(e) => muda({ ativa: e.target.checked })}
+              />
             </label>
             {erro && (
               <p className="erro" role="alert">

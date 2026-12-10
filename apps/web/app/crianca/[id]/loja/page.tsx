@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { carregarLoja, pedirTroca } from '@rumo/application';
 import { ErroDeDominio, type Recompensa } from '@rumo/domain';
-import { Aviso, Botao, Vazio } from '../../../../components/ui';
+import { Aviso, Botao, Vazio, Carga } from '../../../../components/ui';
 import { botaoDaLoja, textoDePedidos } from '../../../../lib/constantes';
 import { useApp, useDados } from '../../../../lib/estado';
 
@@ -15,13 +15,13 @@ import { useApp, useDados } from '../../../../lib/estado';
 export default function Loja() {
   const { id } = useParams<{ id: string }>();
   const { deps, atualizar } = useApp();
-  const { dados } = useDados((d) => carregarLoja(d)(id), [id]);
+  const { dados, erro: erroDeCarga, carregando, recarregar } = useDados((d) => carregarLoja(d)(id), [id]);
   const [escolhida, setEscolhida] = useState<Recompensa | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const fecharAviso = useCallback(() => setAviso(null), []);
 
-  if (!dados) return null;
+  if (!dados) return <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />;
   const { carteira, recompensas, aguardando } = dados;
 
   const confirmar = async () => {

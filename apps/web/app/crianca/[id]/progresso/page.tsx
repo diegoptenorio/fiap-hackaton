@@ -2,7 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import { carregarProgresso } from '@rumo/application';
-import { IconeDaTarefa } from '../../../../components/ui';
+import { IconeDaTarefa, Carga } from '../../../../components/ui';
 import {
   DIAS_CURTOS,
   DIAS_POR_EXTENSO,
@@ -15,8 +15,8 @@ import { useDados } from '../../../../lib/estado';
 /** Meu progresso (RN-14): pontos, habilidades (RN-33), conquistas (RN-34) e a semana. Nada aqui pune (RN-35). */
 export default function Progresso() {
   const { id } = useParams<{ id: string }>();
-  const { dados } = useDados((d) => carregarProgresso(d)(id), [id]);
-  if (!dados) return null;
+  const { dados, erro, carregando, recarregar } = useDados((d) => carregarProgresso(d)(id), [id]);
+  if (!dados) return <Carga erro={erro} carregando={carregando} aoTentar={recarregar} />;
   const { carteira, aguardandoConfirmacao, habilidades, conquistas, semana } = dados;
 
   return (

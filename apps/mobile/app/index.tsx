@@ -57,12 +57,26 @@ export default function QuemEstaUsando() {
 
 const st = StyleSheet.create({
   logo: { flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: 'center', marginTop: 40 },
-  logoIcone: { width: 40, height: 40, borderRadius: 12, backgroundColor: t.cor.primaria, alignItems: 'center', justifyContent: 'center' },
+  logoIcone: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: t.cor.primaria,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   logoTexto: { fontSize: 30, fontWeight: '800', color: t.cor.texto },
   titulo: { fontSize: 24, fontWeight: '800', color: t.cor.texto, textAlign: 'center', marginTop: 44 },
   sub: { fontSize: 16, color: t.cor.textoSuave, textAlign: 'center', marginTop: 6 },
   grade: { flexDirection: 'row', gap: 14, marginTop: 28 },
-  perfil: { flex: 1, alignItems: 'center', backgroundColor: t.cor.superficie, borderRadius: 24, paddingVertical: 20, elevation: 2 },
+  perfil: {
+    flex: 1,
+    alignItems: 'center',
+    backgroundColor: t.cor.superficie,
+    borderRadius: 24,
+    paddingVertical: 20,
+    elevation: 2,
+  },
   nome: { fontSize: 19, fontWeight: '800', color: t.cor.texto, marginTop: 12 },
   rodape: { marginTop: 'auto', marginBottom: 24, gap: 8 },
   restaurar: { minHeight: t.toque.minimo, alignItems: 'center', justifyContent: 'center' },

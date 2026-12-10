@@ -5,12 +5,12 @@ import { listarHistorico } from '@rumo/application';
 import { dataLocal } from '@rumo/domain';
 import { useDados } from '../src/estado/usar-dados';
 import { FAMILIA_ID, fraseDoHistorico, horaCurta, nomeDoDia } from '../src/constantes';
-import { Avatar, Cartao, Tela, Vazio } from '../src/ui/componentes';
+import { Avatar, Cartao, Tela, Vazio, Carga } from '../src/ui/componentes';
 import { t } from '../src/ui/tema';
 
 /** Histórico de quem aprovou o quê (RN-24), agrupado por dia. */
 export default function Historico() {
-  const { dados } = useDados((d) => listarHistorico(d)(FAMILIA_ID, 60));
+  const { dados, erro: erroDeCarga, carregando, recarregar } = useDados((d) => listarHistorico(d)(FAMILIA_ID, 60));
   const hoje = new Date();
   const grupos = new Map<string, NonNullable<typeof dados>>();
   for (const r of dados ?? []) {
@@ -18,6 +18,12 @@ export default function Historico() {
     grupos.set(dia, [...(grupos.get(dia) ?? []), r]);
   }
 
+  if (!dados)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
   return (
     <Tela>
       <View style={st.topo}>

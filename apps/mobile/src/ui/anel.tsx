@@ -25,7 +25,14 @@ export function Anel({
   const angEsquerda = 180 + 360 * Math.max(f - 0.5, 0); // 180..360
   const arco = (lado: 'direita' | 'esquerda', rotacao: number) => (
     <View
-      style={{ position: 'absolute', top: 0, left: lado === 'direita' ? tamanho / 2 : 0, width: tamanho / 2, height: tamanho, overflow: 'hidden' }}
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: lado === 'direita' ? tamanho / 2 : 0,
+        width: tamanho / 2,
+        height: tamanho,
+        overflow: 'hidden',
+      }}
     >
       <View
         style={{
@@ -47,7 +54,16 @@ export function Anel({
   );
   return (
     <View style={{ width: tamanho, height: tamanho }}>
-      <View style={{ position: 'absolute', width: tamanho, height: tamanho, borderRadius: tamanho / 2, borderWidth: espessura, borderColor: trilho }} />
+      <View
+        style={{
+          position: 'absolute',
+          width: tamanho,
+          height: tamanho,
+          borderRadius: tamanho / 2,
+          borderWidth: espessura,
+          borderColor: trilho,
+        }}
+      />
       {f > 0 && arco('direita', angDireita - 135)}
       {f > 0.5 && arco('esquerda', angEsquerda - 315)}
       <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>{children}</View>

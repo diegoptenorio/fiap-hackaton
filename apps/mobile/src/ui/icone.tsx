@@ -17,7 +17,24 @@ import compras from '../../assets/icones/compras.png';
 import sabonete from '../../assets/icones/sabonete.png';
 import musica from '../../assets/icones/musica.png';
 
-const IMAGEM: Record<ChaveDeIcone, ImageSourcePropType> = { licao, escova, cama, louca, roupa, planta, banho, vassoura, leitura, mochila, pet, prova, cenoura, compras, sabonete, musica };
+const IMAGEM: Record<ChaveDeIcone, ImageSourcePropType> = {
+  licao,
+  escova,
+  cama,
+  louca,
+  roupa,
+  planta,
+  banho,
+  vassoura,
+  leitura,
+  mochila,
+  pet,
+  prova,
+  cenoura,
+  compras,
+  sabonete,
+  musica,
+};
 
 /** Ícone flat da tarefa; emojis sem desenho aparecem como texto. Decorativo: o rótulo vem do elemento pai. */
 export function IconeDaTarefa({ icone, tamanho }: { icone: string; tamanho: number }) {

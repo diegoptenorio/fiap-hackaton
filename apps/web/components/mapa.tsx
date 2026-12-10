@@ -14,7 +14,15 @@ export const imagemDoMapa = (tema: TemaDoMapa, turno: Turno) => `/mapa/${cenario
  * Mapa da casa (RN-10b): imagem do tema + marcadores por cômodo, destaque da atividade
  * de agora (RN-10), agrupamento com 3+ (RN-10c) e selo de hora (RN-10a).
  */
-export function MapaDoDia({ marcadores, tema, turno }: { marcadores: MarcadorDoMapa[]; tema: TemaDoMapa; turno: Turno }) {
+export function MapaDoDia({
+  marcadores,
+  tema,
+  turno,
+}: {
+  marcadores: MarcadorDoMapa[];
+  tema: TemaDoMapa;
+  turno: Turno;
+}) {
   const [grupo, setGrupo] = useState<AtividadeDoDia[] | null>(null);
   const cenario = cenarioDoMapa(tema, turno);
   const escuro = cenario.escuro;
@@ -45,11 +53,17 @@ export function MapaDoDia({ marcadores, tema, turno }: { marcadores: MarcadorDoM
             <>
               <span className="bolha">
                 <span aria-hidden className="bolha-icone">
-                  <IconeDaTarefa icone={m.tipo === 'grupo' ? m.atividades[0]!.tarefa.icone : m.atividade.tarefa.icone} />
+                  <IconeDaTarefa
+                    icone={m.tipo === 'grupo' ? m.atividades[0]!.tarefa.icone : m.atividade.tarefa.icone}
+                  />
                 </span>
                 {m.tipo === 'grupo' && <span className="marcador-selo marcador-selo-n">{m.atividades.length}</span>}
-                {atividade?.execucao.status === 'confirmada' && <span className="marcador-selo marcador-selo-ok">✓</span>}
-                {atividade?.execucao.status === 'aguardando' && <span className="marcador-selo marcador-selo-espera">…</span>}
+                {atividade?.execucao.status === 'confirmada' && (
+                  <span className="marcador-selo marcador-selo-ok">✓</span>
+                )}
+                {atividade?.execucao.status === 'aguardando' && (
+                  <span className="marcador-selo marcador-selo-espera">…</span>
+                )}
                 {hora && <span className="marcador-hora-selo">{hora}</span>}
               </span>
               <span className="ponta" aria-hidden />
@@ -58,11 +72,24 @@ export function MapaDoDia({ marcadores, tema, turno }: { marcadores: MarcadorDoM
           );
           const estilo = { left: `${p.x}%`, top: `${p.y}%` };
           return m.tipo === 'grupo' ? (
-            <button key={p.chave} type="button" className={classes} style={estilo} aria-label={p.descricao} onClick={() => setGrupo(m.atividades)}>
+            <button
+              key={p.chave}
+              type="button"
+              className={classes}
+              style={estilo}
+              aria-label={p.descricao}
+              onClick={() => setGrupo(m.atividades)}
+            >
               {conteudo}
             </button>
           ) : (
-            <Link key={p.chave} href={`/tarefa/${m.atividade.execucao.id}`} className={classes} style={estilo} aria-label={p.descricao}>
+            <Link
+              key={p.chave}
+              href={`/tarefa/${m.atividade.execucao.id}`}
+              className={classes}
+              style={estilo}
+              aria-label={p.descricao}
+            >
               {conteudo}
             </Link>
           );
@@ -71,7 +98,13 @@ export function MapaDoDia({ marcadores, tema, turno }: { marcadores: MarcadorDoM
 
       {grupo && (
         <div className="dialogo-fundo" onClick={() => setGrupo(null)}>
-          <div className="dialogo" role="dialog" aria-modal="true" aria-label={NOME_DO_LOCAL[grupo[0]!.tarefa.local]} onClick={(e) => e.stopPropagation()}>
+          <div
+            className="dialogo"
+            role="dialog"
+            aria-modal="true"
+            aria-label={NOME_DO_LOCAL[grupo[0]!.tarefa.local]}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="gaveta-topo">
               <h2>{NOME_DO_LOCAL[grupo[0]!.tarefa.local]}</h2>
               <button type="button" className="voltar" onClick={() => setGrupo(null)} aria-label="Fechar">
@@ -80,12 +113,19 @@ export function MapaDoDia({ marcadores, tema, turno }: { marcadores: MarcadorDoM
             </div>
             <p className="texto-suave">{grupo.length} tarefas. Faça na ordem que preferir.</p>
             {grupo.map((a) => (
-              <Link key={a.execucao.id} href={`/tarefa/${a.execucao.id}`} className="cartao item-dia" style={{ textDecoration: 'none', color: 'inherit' }}>
+              <Link
+                key={a.execucao.id}
+                href={`/tarefa/${a.execucao.id}`}
+                className="cartao item-dia"
+                style={{ textDecoration: 'none', color: 'inherit' }}
+              >
                 <span className="icone-tarefa" aria-hidden>
                   <IconeDaTarefa icone={a.tarefa.icone} />
                 </span>
                 <b style={{ flex: 1 }}>{a.tarefa.titulo}</b>
-                <Selo tom={horaMarcada(a.tarefa) ? 'hora' : 'neutro'}>{horaMarcada(a.tarefa) ?? `★ ${a.tarefa.pontos}`}</Selo>
+                <Selo tom={horaMarcada(a.tarefa) ? 'hora' : 'neutro'}>
+                  {horaMarcada(a.tarefa) ?? `★ ${a.tarefa.pontos}`}
+                </Selo>
               </Link>
             ))}
           </div>
@@ -109,7 +149,13 @@ export function EscolherTema({
 }) {
   return (
     <div className="dialogo-fundo" onClick={aoFechar}>
-      <div className="dialogo" role="dialog" aria-modal="true" aria-label="Tema do mapa" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="dialogo"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tema do mapa"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="gaveta-topo">
           <h2>Tema do mapa</h2>
           <button type="button" className="voltar" onClick={aoFechar} aria-label="Fechar">
@@ -119,7 +165,14 @@ export function EscolherTema({
         <p className="texto-suave">Escolha o visual da sua casa. A luz muda sozinha de manhã, à tarde e à noite.</p>
         <div className="temas" role="radiogroup" aria-label="Temas">
           {(Object.keys(temasDoMapa) as TemaDoMapa[]).map((tema) => (
-            <button key={tema} type="button" role="radio" aria-checked={atual === tema} className="tema" onClick={() => aoEscolher(tema)}>
+            <button
+              key={tema}
+              type="button"
+              role="radio"
+              aria-checked={atual === tema}
+              className="tema"
+              onClick={() => aoEscolher(tema)}
+            >
               <img src={imagemDoMapa(tema, turno)} alt="" />
               <b>
                 {temasDoMapa[tema].nome}

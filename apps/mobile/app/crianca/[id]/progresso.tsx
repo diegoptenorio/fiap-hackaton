@@ -9,7 +9,7 @@ import {
   NOME_DA_SITUACAO_DO_DIA,
   nomeDaHabilidade,
 } from '../../../src/constantes';
-import { Cartao, Tela } from '../../../src/ui/componentes';
+import { Cartao, Tela, Carga } from '../../../src/ui/componentes';
 import { IconeDaTarefa } from '../../../src/ui/icone';
 import { useEstilos, useTema, type Tema } from '../../../src/ui/tema';
 
@@ -18,8 +18,13 @@ export default function Progresso() {
   const t = useTema();
   const st = useEstilos(criarEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { dados } = useDados((d) => carregarProgresso(d)(id), [id]);
-  if (!dados) return <Tela />;
+  const { dados, erro: erroDeCarga, carregando, recarregar } = useDados((d) => carregarProgresso(d)(id), [id]);
+  if (!dados)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
   const { carteira, aguardandoConfirmacao, habilidades, conquistas, semana } = dados;
 
   return (

@@ -25,13 +25,13 @@ import {
   RESPONSAVEL_ATUAL,
   type FormularioDeRecompensa,
 } from '../../src/constantes';
-import { Botao, Cartao, Opcao, Selo, Tela, Vazio } from '../../src/ui/componentes';
+import { Botao, Cartao, Opcao, Selo, Tela, Vazio, Carga } from '../../src/ui/componentes';
 import { t } from '../../src/ui/tema';
 
 /** Experiências da família para a loja (RN-23): criar, editar o custo e ocultar da loja. */
 export default function Recompensas() {
   const { deps, atualizar } = useApp();
-  const { dados } = useDados((d) => listarRecompensas(d)(FAMILIA_ID));
+  const { dados, erro: erroDeCarga, carregando, recarregar } = useDados((d) => listarRecompensas(d)(FAMILIA_ID));
   const [editando, setEditando] = useState<{ id: string | null; f: FormularioDeRecompensa } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -56,6 +56,12 @@ export default function Recompensas() {
   };
 
   const lista = dados ?? [];
+  if (!dados)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
   return (
     <Tela>
       <View style={st.topo}>

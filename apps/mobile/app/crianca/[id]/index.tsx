@@ -16,7 +16,7 @@ import { useApp } from '../../../src/estado/contexto';
 import { imagemDoMapa, MapaDoDia } from '../../../src/ui/mapa';
 import { useDados } from '../../../src/estado/usar-dados';
 import { dataPorExtenso, NOME_DO_LOCAL, NOME_DO_STATUS, NOME_DO_TURNO } from '../../../src/constantes';
-import { Avatar, Botao, Cartao, Selo, Tela, type TomDoSelo } from '../../../src/ui/componentes';
+import { Avatar, Botao, Cartao, Selo, Tela, type TomDoSelo, Carga } from '../../../src/ui/componentes';
 import { useEstilos, useTema, type Tema } from '../../../src/ui/tema';
 import { IconeDaTarefa } from '../../../src/ui/icone';
 
@@ -28,7 +28,12 @@ export default function MeuDia() {
   const t = useTema();
   const st = useEstilos(criarEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { dados } = useDados(
+  const {
+    dados,
+    erro: erroDeCarga,
+    carregando,
+    recarregar,
+  } = useDados(
     async (d) => {
       const [dia, crianca, carteira, preferencias] = await Promise.all([
         carregarMeuDia(d)(id),
@@ -40,7 +45,7 @@ export default function MeuDia() {
     },
     [id],
   );
-  const { deps, atualizar } = useApp();
+  const { deps, atualizar, executar } = useApp();
   const [abertos, setAbertos] = useState<Partial<Record<Turno, boolean>>>({});
   const [visao, setVisao] = useState<'mapa' | 'lista' | null>(null);
   const [escolhendoTema, setEscolhendoTema] = useState(false);
@@ -50,17 +55,23 @@ export default function MeuDia() {
     AccessibilityInfo.isReduceMotionEnabled().then(setMovimentoReduzido);
   }, []);
 
-  if (!dados?.crianca) return <Tela />;
+  if (!dados?.crianca)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
   const { dia, crianca, carteira, preferencias } = dados;
   const idxAtual = ORDEM_DOS_TURNOS.indexOf(dia.turnoAtual);
   const abrir = (a: AtividadeDoDia) => router.push(`/tarefa/${a.execucao.id}`);
   // modo simples: uma coisa por tela, só a Lista (RN-43)
   const visaoAtual = t.simples ? 'lista' : (visao ?? visaoInicialDoDia(preferencias, movimentoReduzido));
-  const trocarTema = async (tema: TemaDoMapa) => {
-    await escolherTemaDoMapa(deps)(id, tema);
-    setEscolhendoTema(false);
-    atualizar();
-  };
+  const trocarTema = (tema: TemaDoMapa) =>
+    executar(async () => {
+      await escolherTemaDoMapa(deps)(id, tema);
+      setEscolhendoTema(false);
+      atualizar();
+    });
 
   return (
     <Tela>

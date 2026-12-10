@@ -17,7 +17,13 @@ export default function QuemEstaUsando() {
       <p className="texto-suave">Escolha o seu perfil</p>
       <div className="perfis-grade">
         {(criancas ?? []).map((c) => (
-          <Link key={c.id} href={`/crianca/${c.id}`} className="perfil" aria-label={`Entrar como ${c.nome}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link
+            key={c.id}
+            href={`/crianca/${c.id}`}
+            className="perfil"
+            aria-label={`Entrar como ${c.nome}`}
+            style={{ textDecoration: 'none', color: 'inherit' }}
+          >
             <Avatar nome={c.nome} cor={c.cor} tamanho={88} />
             {c.nome}
           </Link>

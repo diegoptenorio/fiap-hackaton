@@ -15,7 +15,7 @@ import {
   type Execucao,
   type Temporizador,
 } from '@rumo/domain';
-import { Botao, Opcao, Selo, IconeDaTarefa } from '../../../components/ui';
+import { Botao, Opcao, Selo, IconeDaTarefa, Carga } from '../../../components/ui';
 import { Anel, BotaoSegurar, useAgora, useTelaAcesa } from '../../../components/tempo';
 import {
   duracaoDoPassoMs,
@@ -39,7 +39,12 @@ export default function FazerTarefa() {
   const { execucaoId } = useParams<{ execucaoId: string }>();
   const router = useRouter();
   const { deps, atualizar } = useApp();
-  const { dados } = useDados(
+  const {
+    dados,
+    erro: erroDeCarga,
+    carregando,
+    recarregar,
+  } = useDados(
     async (d) => {
       const execucao = await d.execucoes.porId(execucaoId);
       const tarefa = execucao ? await d.tarefas.porId(execucao.tarefaId) : null;
@@ -65,7 +70,7 @@ export default function FazerTarefa() {
     if (dados) setTempo(iniciarTemporizador(duracaoDoPassoMs(dados.tarefa), Date.now()));
   }, [dados?.tarefa.id, etapa]);
 
-  if (!dados || !tempo) return null;
+  if (!dados || !tempo) return <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />;
   const { execucao, tarefa } = dados;
   const voltar = () => router.push(`/crianca/${execucao.criancaId}`);
 

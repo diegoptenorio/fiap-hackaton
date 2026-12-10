@@ -13,7 +13,7 @@ import {
   type Turno,
 } from '@rumo/domain';
 import { EscolherTema, MapaDoDia } from '../../../components/mapa';
-import { Selo, type TomDoSelo, IconeDaTarefa } from '../../../components/ui';
+import { Selo, type TomDoSelo, IconeDaTarefa, Carga } from '../../../components/ui';
 import { dataPorExtenso, NOME_DO_LOCAL, NOME_DO_STATUS, NOME_DO_TURNO } from '../../../lib/constantes';
 import { useApp, useDados } from '../../../lib/estado';
 
@@ -23,8 +23,8 @@ import { useApp, useDados } from '../../../lib/estado';
  */
 export default function MeuDia() {
   const { id } = useParams<{ id: string }>();
-  const { deps, atualizar } = useApp();
-  const { dados } = useDados(
+  const { deps, atualizar, executar } = useApp();
+  const { dados, erro, carregando, recarregar } = useDados(
     async (d) => ({
       dia: await carregarMeuDia(d)(id),
       crianca: await d.criancas.porId(id),
@@ -40,16 +40,17 @@ export default function MeuDia() {
     setMovimentoReduzido(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, []);
 
-  if (!dados?.crianca) return null;
+  if (!dados?.crianca) return <Carga erro={erro} carregando={carregando} aoTentar={recarregar} />;
   const { dia, crianca, preferencias } = dados;
   const idxAtual = ORDEM_DOS_TURNOS.indexOf(dia.turnoAtual);
   // modo simples ou movimento reduzido: só a Lista, uma coisa por tela (RN-43, RN-44)
   const comMapa = visaoInicialDoDia(preferencias, movimentoReduzido) === 'mapa';
-  const trocarTema = async (tema: TemaDoMapa) => {
-    await escolherTemaDoMapa(deps)(id, tema);
-    setEscolhendoTema(false);
-    atualizar();
-  };
+  const trocarTema = (tema: TemaDoMapa) =>
+    executar(async () => {
+      await escolherTemaDoMapa(deps)(id, tema);
+      setEscolhendoTema(false);
+      atualizar();
+    });
 
   return (
     <div className={`dia-grade${comMapa ? '' : ' so-lista'}`}>

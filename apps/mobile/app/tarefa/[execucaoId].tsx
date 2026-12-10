@@ -38,7 +38,7 @@ import {
   tempoParaLeitor,
 } from '../../src/constantes';
 import { Anel } from '../../src/ui/anel';
-import { Botao, Cartao, Opcao, Selo, Tela } from '../../src/ui/componentes';
+import { Botao, Cartao, Opcao, Selo, Tela, Carga } from '../../src/ui/componentes';
 import { IconeDaTarefa } from '../../src/ui/icone';
 import { ProvedorDeTema, useEstilos, useTema, type Tema } from '../../src/ui/tema';
 import { useAgora } from '../../src/ui/usar-agora';
@@ -78,7 +78,12 @@ function Conteudo() {
   const st = useEstilos(criarEstilos);
   const { execucaoId } = useLocalSearchParams<{ execucaoId: string }>();
   const { deps, atualizar } = useApp();
-  const { dados } = useDados(
+  const {
+    dados,
+    erro: erroDeCarga,
+    carregando,
+    recarregar,
+  } = useDados(
     async (d) => {
       const execucao = await d.execucoes.porId(execucaoId);
       const tarefa = execucao ? await d.tarefas.porId(execucao.tarefaId) : null;
@@ -103,7 +108,12 @@ function Conteudo() {
     if (dados) setTempo(iniciarTemporizador(duracaoDoPassoMs(dados.tarefa), Date.now()));
   }, [dados?.tarefa.id, etapa]);
 
-  if (!dados || !tempo) return <Tela />;
+  if (!dados || !tempo)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
   const { execucao, tarefa } = dados;
 
   const executar = async (acao: () => Promise<unknown>) => {

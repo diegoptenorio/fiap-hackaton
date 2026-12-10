@@ -7,15 +7,20 @@ import { ErroDeDominio, type NivelDeTexto, type Preferencias } from '@rumo/domai
 import { useApp } from '../../src/estado/contexto';
 import { useDados } from '../../src/estado/usar-dados';
 import { CORES_DE_PERFIL, FAMILIA_ID, RESPONSAVEL_ATUAL, TEXTO_DAS_PREFERENCIAS as TX } from '../../src/constantes';
-import { Avatar, Botao, Cartao, Opcao, Tela } from '../../src/ui/componentes';
+import { Avatar, Botao, Cartao, Opcao, Tela, Carga } from '../../src/ui/componentes';
 import { t } from '../../src/ui/tema';
 
 /** Perfil do filho (RN-03, RN-25) e preferências de acessibilidade (RN-40 a RN-44). "novo" cadastra um filho. */
 export default function Filho() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const novo = id === 'novo';
-  const { deps, atualizar } = useApp();
-  const { dados } = useDados(
+  const { deps, atualizar, executar } = useApp();
+  const {
+    dados,
+    erro: erroDeCarga,
+    carregando,
+    recarregar,
+  } = useDados(
     async (d) =>
       novo
         ? { crianca: null, preferencias: null }
@@ -55,12 +60,18 @@ export default function Filho() {
     }
   };
 
-  const ajustar = async (m: Partial<Omit<Preferencias, 'temaDoMapa'>>) => {
-    await salvarAcessibilidade(deps)(id, m);
-    atualizar();
-  };
+  const ajustar = (m: Partial<Omit<Preferencias, 'temaDoMapa'>>) =>
+    executar(async () => {
+      await salvarAcessibilidade(deps)(id, m);
+      atualizar();
+    });
 
-  if (!dados) return <Tela />;
+  if (!dados)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
   const p = dados.preferencias;
 
   return (

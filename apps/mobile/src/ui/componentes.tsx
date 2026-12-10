@@ -159,12 +159,16 @@ export function Aviso({
   detalhe,
   acao,
   aoFechar,
+  tipo = 'sucesso',
 }: {
   titulo: string;
   detalhe?: string;
   acao?: { titulo: string; aoTocar: () => void };
   aoFechar: () => void;
+  /** Erro usa ícone de atenção e cor de perigo (UX-03). */
+  tipo?: 'sucesso' | 'erro';
 }) {
+  const t = useTema();
   const s = useEstilos(criarEstilos);
   useEffect(() => {
     const id = setTimeout(aoFechar, 5000);
@@ -172,8 +176,8 @@ export function Aviso({
   }, [aoFechar, titulo]);
   return (
     <View style={s.aviso} accessibilityLiveRegion="polite" accessibilityRole="alert">
-      <View style={s.avisoIcone}>
-        <Text style={{ color: '#fff', fontWeight: '800' }}>✓</Text>
+      <View style={[s.avisoIcone, tipo === 'erro' && { backgroundColor: t.cor.perigo }]}>
+        <Text style={{ color: '#fff', fontWeight: '800' }}>{tipo === 'erro' ? '!' : '✓'}</Text>
       </View>
       <View style={{ flex: 1 }}>
         <Text style={s.avisoTitulo}>{titulo}</Text>
@@ -199,6 +203,45 @@ export function Vazio({ emoji, titulo, texto }: { emoji: string; titulo: string;
       <Text style={s.vazioTexto}>{texto}</Text>
     </View>
   );
+}
+
+/**
+ * Estado de carga de uma tela (UX-03): carregando, falha com "Tentar de novo",
+ * ou "não encontrado" quando terminou sem dados.
+ */
+export function Carga({
+  erro,
+  carregando,
+  aoTentar,
+}: {
+  erro: string | null;
+  carregando: boolean;
+  aoTentar: () => void;
+}) {
+  const t = useTema();
+  const s = useEstilos(criarEstilos);
+  if (erro) {
+    return (
+      <View style={s.vazio} accessibilityRole="alert">
+        <View style={[s.vazioIcone, { backgroundColor: t.tom.aguardando }]}>
+          <Text style={{ fontSize: 44 }}>⚠️</Text>
+        </View>
+        <Text style={s.vazioTitulo}>Não deu para carregar</Text>
+        <Text style={s.vazioTexto}>Confira a conexão e tente de novo. Nada do que você fez foi perdido.</Text>
+        <View style={{ marginTop: 16, alignSelf: 'stretch' }}>
+          <Botao titulo="Tentar de novo" aoTocar={aoTentar} />
+        </View>
+      </View>
+    );
+  }
+  if (carregando) {
+    return (
+      <View style={[s.vazio, { paddingTop: 96 }]}>
+        <ActivityIndicator size="large" color={t.cor.primaria} accessibilityLabel="Carregando" />
+      </View>
+    );
+  }
+  return <Vazio emoji="🔎" titulo="Não encontramos isso" texto="Pode ter sido removido. Volte e escolha de novo." />;
 }
 
 const criarEstilos = (t: Tema) =>

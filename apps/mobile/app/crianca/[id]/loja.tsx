@@ -6,7 +6,7 @@ import { ErroDeDominio, type Recompensa } from '@rumo/domain';
 import { useApp } from '../../../src/estado/contexto';
 import { useDados } from '../../../src/estado/usar-dados';
 import { botaoDaLoja, textoDePedidos } from '../../../src/constantes';
-import { Aviso, Botao, Cartao, Tela, Vazio } from '../../../src/ui/componentes';
+import { Aviso, Botao, Cartao, Tela, Vazio, Carga } from '../../../src/ui/componentes';
 import { useEstilos, useTema, type Tema } from '../../../src/ui/tema';
 
 /**
@@ -18,12 +18,17 @@ export default function Loja() {
   const st = useEstilos(criarEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { deps, atualizar } = useApp();
-  const { dados } = useDados((d) => carregarLoja(d)(id), [id]);
+  const { dados, erro: erroDeCarga, carregando, recarregar } = useDados((d) => carregarLoja(d)(id), [id]);
   const [escolhida, setEscolhida] = useState<Recompensa | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
-  if (!dados) return <Tela />;
+  if (!dados)
+    return (
+      <Tela>
+        <Carga erro={erroDeCarga} carregando={carregando} aoTentar={recarregar} />
+      </Tela>
+    );
   const { carteira, recompensas, aguardando } = dados;
 
   const confirmar = async () => {
