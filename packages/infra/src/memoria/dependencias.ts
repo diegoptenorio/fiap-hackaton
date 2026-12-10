@@ -128,7 +128,7 @@ export function dependenciasEmMemoria(
 }
 
 /** UUID v4 sem depender de crypto (funciona em Node, navegador e React Native). */
-function uuidV4(seq: number): string {
+export function uuidV4(seq: number = Math.floor(Math.random() * 4)): string {
   const hex = (n: number) =>
     Math.floor(Math.random() * 16 ** n)
       .toString(16)

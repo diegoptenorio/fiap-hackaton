@@ -7,7 +7,7 @@ import { useApp, useDados } from '../lib/estado';
 
 /** Escolha de perfil: a criança só toca no próprio perfil, sem PIN (RN-07). */
 export default function QuemEstaUsando() {
-  const { restaurarExemplo } = useApp();
+  const { restaurarExemplo, modo, sair } = useApp();
   const { dados: criancas } = useDados((d) => d.criancas.daFamilia(FAMILIA_ID));
 
   return (
@@ -30,12 +30,18 @@ export default function QuemEstaUsando() {
         ))}
       </div>
       <div style={{ display: 'grid', gap: 8 }}>
-        <Link href="/responsavel/aprovar" className="botao botao-contorno" style={{ textDecoration: 'none' }}>
+        <Link href="/responsavel" className="botao botao-contorno" style={{ textDecoration: 'none' }}>
           Entrar como responsável ({RESPONSAVEL_ATUAL.nome})
         </Link>
-        <button type="button" className="link" onClick={restaurarExemplo}>
-          Restaurar dados de exemplo
-        </button>
+        {modo === 'exemplo' ? (
+          <button type="button" className="link" onClick={restaurarExemplo}>
+            Restaurar dados de exemplo
+          </button>
+        ) : (
+          <button type="button" className="link" onClick={() => void sair()}>
+            Sair da conta
+          </button>
+        )}
       </div>
     </main>
   );

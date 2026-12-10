@@ -8,7 +8,7 @@ import { t } from '../src/ui/tema';
 
 /** Escolha de perfil: a criança só toca no próprio perfil, sem PIN (RN-07). */
 export default function QuemEstaUsando() {
-  const { restaurarExemplo } = useApp();
+  const { restaurarExemplo, modo, sair } = useApp();
   const { dados: criancas } = useDados((d) => d.criancas.daFamilia(FAMILIA_ID));
 
   return (
@@ -47,8 +47,12 @@ export default function QuemEstaUsando() {
           rotulo={`Entrar como responsável (${RESPONSAVEL_ATUAL.nome})`}
           aoTocar={() => router.push('/responsavel')}
         />
-        <Pressable onPress={restaurarExemplo} accessibilityRole="button" style={st.restaurar}>
-          <Text style={st.restaurarTexto}>Restaurar dados de exemplo</Text>
+        <Pressable
+          onPress={() => void (modo === 'exemplo' ? restaurarExemplo() : sair())}
+          accessibilityRole="button"
+          style={st.restaurar}
+        >
+          <Text style={st.restaurarTexto}>{modo === 'exemplo' ? 'Restaurar dados de exemplo' : 'Sair da conta'}</Text>
         </Pressable>
       </View>
     </Tela>

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { carteiraVazia, PREFERENCIAS_PADRAO, type Crianca, type Preferencias } from '@rumo/domain';
 import type { Dependencias, Notificador, RegistroDoHistorico } from '@rumo/application';
+import { uuidV4 } from '../memoria/dependencias';
 import {
   carteiraDaLinha,
   eventoDaLinha,
@@ -355,16 +356,14 @@ export function dependenciasSupabase(db: SupabaseClient, opcoes: { notificador?:
       async salvar(c) {
         checar(
           'convites.salvar',
-          await db
-            .from('convites')
-            .upsert({
-              id: c.id,
-              familia_id: c.familiaId,
-              email: c.email,
-              criado_por: c.criadoPor,
-              criado_em: c.criadoEm,
-              aceito_em: c.aceitoEm ?? null,
-            }),
+          await db.from('convites').upsert({
+            id: c.id,
+            familia_id: c.familiaId,
+            email: c.email,
+            criado_por: c.criadoPor,
+            criado_em: c.criadoEm,
+            aceito_em: c.aceitoEm ?? null,
+          }),
         );
       },
     },
@@ -386,8 +385,8 @@ export function dependenciasSupabase(db: SupabaseClient, opcoes: { notificador?:
     ids: {
       novo: () => {
         const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
-        if (!c?.randomUUID) throw new Error('crypto.randomUUID indisponível; instale um polyfill (ex.: expo-crypto).');
-        return c.randomUUID();
+        // No Hermes (React Native) não há crypto.randomUUID: usa o gerador v4 do adaptador em memória
+        return c?.randomUUID ? c.randomUUID() : uuidV4();
       },
     },
   };
