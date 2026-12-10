@@ -1,9 +1,17 @@
-import { cores, fontes, raio, toque, type Esquema } from '@rumo/tokens';
+import { cores, fontes, raio, tons, toque, type Esquema } from '@rumo/tokens';
 import type { CSSProperties } from 'react';
 
 /** Converte os tokens em variáveis CSS (UX-06: os mesmos valores do mobile). */
-export function variaveisCss(esquema: Esquema = 'claro'): CSSProperties {
+export function variaveisCss(
+  esquema: Esquema = 'claro',
+  opcoes: { leituraFacilitada?: boolean; escala?: number } = {},
+): CSSProperties {
   const c = cores[esquema];
+  const tom = tons[esquema];
+  const texto = opcoes.leituraFacilitada
+    ? `'${fontes.leituraFacilitada}', system-ui, sans-serif`
+    : `'${fontes.texto}', system-ui, sans-serif`;
+  const titulo = opcoes.leituraFacilitada ? texto : `'${fontes.titulo}', system-ui, sans-serif`;
   return {
     '--cor-fundo': c.fundo,
     '--cor-superficie': c.superficie,
@@ -20,7 +28,14 @@ export function variaveisCss(esquema: Esquema = 'claro'): CSSProperties {
     '--raio-m': `${raio.m}px`,
     '--raio-l': `${raio.l}px`,
     '--toque-minimo': `${toque.minimo}px`,
-    '--fonte-titulo': `'${fontes.titulo}', system-ui, sans-serif`,
-    '--fonte-texto': `'${fontes.texto}', system-ui, sans-serif`,
+    '--fonte-titulo': titulo,
+    '--fonte-texto': texto,
+    '--tom-primaria': tom.primaria,
+    '--tom-sucesso': tom.sucesso,
+    '--tom-destaque': tom.destaque,
+    '--tom-aguardando': tom.aguardando,
+    '--tom-hora': tom.hora,
+    '--tom-escola': tom.escola,
+    '--escala-do-texto': opcoes.escala ?? 1,
   } as CSSProperties;
 }

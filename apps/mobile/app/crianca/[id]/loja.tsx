@@ -7,13 +7,15 @@ import { useApp } from '../../../src/estado/contexto';
 import { useDados } from '../../../src/estado/usar-dados';
 import { botaoDaLoja, textoDePedidos } from '../../../src/constantes';
 import { Aviso, Botao, Cartao, Tela, Vazio } from '../../../src/ui/componentes';
-import { t } from '../../../src/ui/tema';
+import { useEstilos, useTema, type Tema } from '../../../src/ui/tema';
 
 /**
  * Loja de trocas (RN-15): experiências da família (RN-23). Pedir reserva os pontos até um
  * responsável aprovar; se recusar, voltam (RN-36). O saldo nunca fica negativo (RN-32).
  */
 export default function Loja() {
+  const t = useTema();
+  const st = useEstilos(criarEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { deps, atualizar } = useApp();
   const { dados } = useDados((d) => carregarLoja(d)(id), [id]);
@@ -115,7 +117,12 @@ export default function Loja() {
         />
       )}
 
-      <Modal visible={!!escolhida} transparent animationType="slide" onRequestClose={() => setEscolhida(null)}>
+      <Modal
+        visible={!!escolhida}
+        transparent
+        animationType={t.animacoes ? 'slide' : 'none'}
+        onRequestClose={() => setEscolhida(null)}
+      >
         <Pressable style={st.fundoModal} onPress={() => setEscolhida(null)} accessibilityLabel="Fechar" />
         {escolhida && (
           <View style={st.gaveta}>
@@ -148,52 +155,53 @@ export default function Loja() {
   );
 }
 
-const st = StyleSheet.create({
-  conteudo: { padding: 16, gap: 12, paddingBottom: 32 },
-  titulo: { fontSize: 28, fontWeight: '800', color: t.cor.texto },
-  saldo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: t.cor.primaria,
-    borderRadius: 20,
-    padding: 16,
-  },
-  saldoRotulo: { color: '#DCE4FF', fontSize: 13, fontWeight: '700' },
-  saldoValor: { color: '#fff', fontSize: 32, fontWeight: '800' },
-  saldoPedido: { color: '#fff', fontSize: 15, fontWeight: '800' },
-  secao: { fontSize: 16, fontWeight: '800', color: t.cor.texto, marginTop: 4 },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  item: { width: '48%', flexGrow: 1, gap: 6 },
-  itemIcone: {
-    height: 76,
-    borderRadius: 14,
-    backgroundColor: t.cor.superficie2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  itemTitulo: { fontSize: 16, fontWeight: '800', color: t.cor.texto, minHeight: 40 },
-  itemCusto: { fontSize: 14, color: t.cor.textoSuave, fontWeight: '700' },
-  fundoModal: { flex: 1, backgroundColor: 'rgba(12,16,36,.5)' },
-  gaveta: {
-    backgroundColor: t.cor.superficie,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    padding: 20,
-    paddingBottom: 36,
-    gap: 10,
-  },
-  alca: { width: 44, height: 5, borderRadius: 3, backgroundColor: t.cor.linha, alignSelf: 'center', marginBottom: 6 },
-  gavetaTitulo: { fontSize: 22, fontWeight: '800', color: t.cor.texto, textAlign: 'center' },
-  gavetaTexto: { fontSize: 16, color: t.cor.textoSuave, textAlign: 'center', lineHeight: 23 },
-  conta: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: t.cor.superficie2,
-    borderRadius: 14,
-    padding: 14,
-  },
-  contaTexto: { fontSize: 15, color: t.cor.textoSuave },
-  contaValor: { fontSize: 15, fontWeight: '800', color: t.cor.texto },
-  erro: { color: t.cor.perigo, fontWeight: '700', fontSize: 15, textAlign: 'center' },
-});
+const criarEstilos = (t: Tema) =>
+  StyleSheet.create({
+    conteudo: { padding: 16, gap: 12, paddingBottom: 32 },
+    titulo: { fontSize: 28, fontWeight: '800', color: t.cor.texto },
+    saldo: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: t.cor.primaria,
+      borderRadius: 20,
+      padding: 16,
+    },
+    saldoRotulo: { color: t.cor.sobrePrimaria, opacity: 0.85, fontSize: 13, fontWeight: '700' },
+    saldoValor: { color: t.cor.sobrePrimaria, fontSize: 32, fontWeight: '800' },
+    saldoPedido: { color: t.cor.sobrePrimaria, fontSize: 15, fontWeight: '800' },
+    secao: { fontSize: 16, fontWeight: '800', color: t.cor.texto, marginTop: 4 },
+    grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+    item: { width: '48%', flexGrow: 1, gap: 6 },
+    itemIcone: {
+      height: 76,
+      borderRadius: 14,
+      backgroundColor: t.cor.superficie2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    itemTitulo: { fontSize: 16, fontWeight: '800', color: t.cor.texto, minHeight: 40 },
+    itemCusto: { fontSize: 14, color: t.cor.textoSuave, fontWeight: '700' },
+    fundoModal: { flex: 1, backgroundColor: 'rgba(12,16,36,.5)' },
+    gaveta: {
+      backgroundColor: t.cor.superficie,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      padding: 20,
+      paddingBottom: 36,
+      gap: 10,
+    },
+    alca: { width: 44, height: 5, borderRadius: 3, backgroundColor: t.cor.linha, alignSelf: 'center', marginBottom: 6 },
+    gavetaTitulo: { fontSize: 22, fontWeight: '800', color: t.cor.texto, textAlign: 'center' },
+    gavetaTexto: { fontSize: 16, color: t.cor.textoSuave, textAlign: 'center', lineHeight: 23 },
+    conta: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      backgroundColor: t.cor.superficie2,
+      borderRadius: 14,
+      padding: 14,
+    },
+    contaTexto: { fontSize: 15, color: t.cor.textoSuave },
+    contaValor: { fontSize: 15, fontWeight: '800', color: t.cor.texto },
+    erro: { color: t.cor.perigo, fontWeight: '700', fontSize: 15, textAlign: 'center' },
+  });

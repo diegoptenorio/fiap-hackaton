@@ -4,7 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { carregarMeuDia, concluirEtapaDaTarefa, concluirTarefa, pedirAjudaNaTarefa } from '@rumo/application';
+import {
+  carregarMeuDia,
+  carregarPreferencias,
+  concluirEtapaDaTarefa,
+  concluirTarefa,
+  pedirAjudaNaTarefa,
+} from '@rumo/application';
 import {
   ErroDeDominio,
   estaPausado,
@@ -34,10 +40,17 @@ import {
 import { Anel } from '../../src/ui/anel';
 import { Botao, Cartao, Opcao, Selo, Tela } from '../../src/ui/componentes';
 import { IconeDaTarefa } from '../../src/ui/icone';
-import { t } from '../../src/ui/tema';
+import { ProvedorDeTema, useEstilos, useTema, type Tema } from '../../src/ui/tema';
 import { useAgora } from '../../src/ui/usar-agora';
 
-const FOCO = { fundo: '#1C2440', superficie: '#27304F', texto: '#F1F4FF', suave: '#B9C2E2', anel: '#8FB0FF', trilho: '#33406A' };
+const FOCO = {
+  fundo: '#1C2440',
+  superficie: '#27304F',
+  texto: '#F1F4FF',
+  suave: '#B9C2E2',
+  anel: '#8FB0FF',
+  trilho: '#33406A',
+};
 
 /**
  * Fazer a tarefa: "Eu escolho" antes de começar (RN-12), etapas com temporizador visual (RN-11),
@@ -45,6 +58,24 @@ const FOCO = { fundo: '#1C2440', superficie: '#27304F', texto: '#F1F4FF', suave:
  * O tempo só informa: acabar o tempo não muda pontos nem status.
  */
 export default function FazerTarefa() {
+  const { execucaoId } = useLocalSearchParams<{ execucaoId: string }>();
+  const { dados: preferencias } = useDados(
+    async (d) => {
+      const ex = await d.execucoes.porId(execucaoId);
+      return ex ? carregarPreferencias(d)(ex.criancaId) : null;
+    },
+    [execucaoId],
+  );
+  return (
+    <ProvedorDeTema preferencias={preferencias}>
+      <Conteudo />
+    </ProvedorDeTema>
+  );
+}
+
+function Conteudo() {
+  const t = useTema();
+  const st = useEstilos(criarEstilos);
   const { execucaoId } = useLocalSearchParams<{ execucaoId: string }>();
   const { deps, atualizar } = useApp();
   const { dados } = useDados(
@@ -106,7 +137,8 @@ export default function FazerTarefa() {
 
   const pedirAjuda = () => executar(async () => (await pedirAjudaNaTarefa(deps)(execucao.id), setAjuda(true)));
   const pausado = estaPausado(tempo);
-  const alternarPausa = () => setTempo(pausado ? retomarTemporizador(tempo, Date.now()) : pausarTemporizador(tempo, Date.now()));
+  const alternarPausa = () =>
+    setTempo(pausado ? retomarTemporizador(tempo, Date.now()) : pausarTemporizador(tempo, Date.now()));
 
   // Conclusão
   if (resultado || execucao.status !== 'pendente') {
@@ -130,7 +162,12 @@ export default function FazerTarefa() {
           ))}
         </ScrollView>
         <View style={st.acoes}>
-          <Botao titulo="Começar" desativado={!opcao} aoTocar={() => setComecou(true)} rotulo={opcao ? `Começar: ${opcao}` : 'Escolha uma opção para começar'} />
+          <Botao
+            titulo="Começar"
+            desativado={!opcao}
+            aoTocar={() => setComecou(true)}
+            rotulo={opcao ? `Começar: ${opcao}` : 'Escolha uma opção para começar'}
+          />
         </View>
       </Tela>
     );
@@ -144,14 +181,21 @@ export default function FazerTarefa() {
   const subtitulo = opcao ?? NOME_DO_LOCAL[tarefa.local];
 
   const gavetaDeAjuda = (
-    <Modal visible={ajuda} transparent animationType="slide" onRequestClose={() => setAjuda(false)}>
+    <Modal
+      visible={ajuda}
+      transparent
+      animationType={t.animacoes ? 'slide' : 'none'}
+      onRequestClose={() => setAjuda(false)}
+    >
       <Pressable style={st.fundoModal} onPress={() => setAjuda(false)} accessibilityLabel="Fechar" />
       <View style={st.gaveta}>
         <View style={st.alca} />
         <Text style={st.gavetaTitulo} accessibilityRole="header">
           Pedido de ajuda enviado
         </Text>
-        <Text style={st.meta}>Seus responsáveis foram avisados. Você pode pausar enquanto espera ou continuar tentando.</Text>
+        <Text style={st.meta}>
+          Seus responsáveis foram avisados. Você pode pausar enquanto espera ou continuar tentando.
+        </Text>
         <View style={{ alignSelf: 'flex-start', marginVertical: 6 }}>
           <Selo texto="Pedir ajuda não altera seus pontos" tom="neutro" />
         </View>
@@ -180,8 +224,14 @@ export default function FazerTarefa() {
         <Text style={st.focoTitulo} accessibilityRole="header">
           {tarefa.titulo}
         </Text>
-        <Text style={st.focoSub}>{passo ? `Etapa ${passo.indice + 1} de ${passo.total} · ${passo.texto}` : subtitulo}</Text>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }} accessible accessibilityLabel={tempoParaLeitor(restante)}>
+        <Text style={st.focoSub}>
+          {passo ? `Etapa ${passo.indice + 1} de ${passo.total} · ${passo.texto}` : subtitulo}
+        </Text>
+        <View
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+          accessible
+          accessibilityLabel={tempoParaLeitor(restante)}
+        >
           <Anel tamanho={250} espessura={16} fracao={fracao} cor={FOCO.anel} trilho={FOCO.trilho}>
             <Text style={st.focoNumero}>{restante === 0 ? '✓' : grande.valor}</Text>
             <Text style={st.focoUnidade}>{restante === 0 ? 'no seu ritmo' : pausado ? 'pausado' : grande.unidade}</Text>
@@ -195,14 +245,22 @@ export default function FazerTarefa() {
         )}
         <View style={{ gap: 10 }}>
           {precisaFoto && (
-            <Botao titulo={foto ? 'Foto adicionada ✓' : 'Tirar foto'} variante={foto ? 'sucesso' : 'secundario'} aoTocar={() => setFoto(true)} />
+            <Botao
+              titulo={foto ? 'Foto adicionada ✓' : 'Tirar foto'}
+              variante={foto ? 'sucesso' : 'secundario'}
+              aoTocar={() => setFoto(true)}
+            />
           )}
           <Pressable onPress={avancar} accessibilityRole="button" accessibilityLabel={rotulo} style={st.focoPrincipal}>
             <Ionicons name="checkmark" size={22} color={FOCO.fundo} />
             <Text style={st.focoPrincipalTexto}>{rotulo}</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Pressable onPress={pedirAjuda} accessibilityRole="button" style={[st.focoSecundario, { backgroundColor: '#3A3524' }]}>
+            <Pressable
+              onPress={pedirAjuda}
+              accessibilityRole="button"
+              style={[st.focoSecundario, { backgroundColor: '#3A3524' }]}
+            >
               <Ionicons name="help-circle-outline" size={20} color="#FFD27A" />
               <Text style={[st.focoSecundarioTexto, { color: '#FFD27A' }]}>Preciso de ajuda</Text>
             </Pressable>
@@ -231,14 +289,25 @@ export default function FazerTarefa() {
       {passo && (
         <View style={st.progresso} accessibilityLabel={`Etapa ${passo.indice + 1} de ${passo.total}`}>
           {tarefa.etapas.map((_, i) => (
-            <View key={i} style={[st.traco, i < passo.indice && { backgroundColor: t.cor.sucesso }, i === passo.indice && { backgroundColor: t.cor.primaria }]} />
+            <View
+              key={i}
+              style={[
+                st.traco,
+                i < passo.indice && { backgroundColor: t.cor.sucesso },
+                i === passo.indice && { backgroundColor: t.cor.primaria },
+              ]}
+            />
           ))}
         </View>
       )}
 
       <ScrollView contentContainerStyle={st.conteudo}>
         <Cartao style={st.capa}>
-          {passo && <Text style={st.etapaDe}>Etapa {passo.indice + 1} de {passo.total}</Text>}
+          {passo && (
+            <Text style={st.etapaDe}>
+              Etapa {passo.indice + 1} de {passo.total}
+            </Text>
+          )}
           <IconeDaTarefa icone={tarefa.icone} tamanho={64} />
           <Text style={st.capaTexto} accessibilityRole="header">
             {passo ? passo.texto : subtitulo}
@@ -262,17 +331,34 @@ export default function FazerTarefa() {
           {pausado && <Botao titulo="Retomar" compacto aoTocar={alternarPausa} />}
         </Cartao>
 
-        {tarefa.etapas.length > 0 && (
+        {/* modo simples: só a etapa atual, uma coisa por tela (RN-43) */}
+        {tarefa.etapas.length > 0 && !t.simples && (
           <View style={{ gap: 4 }}>
             {tarefa.etapas.map((e, i) => {
               const feita = i < execucao.etapasConcluidas;
               const atual = i === execucao.etapasConcluidas;
               return (
-                <View key={i} style={[st.etapa, atual && st.etapaAtual]} accessibilityLabel={`Etapa ${i + 1}: ${e}${feita ? ', feita' : atual ? ', agora' : ''}`}>
-                  <View style={[st.bolinha, feita && { backgroundColor: t.cor.sucesso }, atual && { backgroundColor: t.cor.primaria }]}>
-                    {feita ? <Ionicons name="checkmark" size={16} color="#fff" /> : <Text style={[st.bolinhaTexto, atual && { color: '#fff' }]}>{i + 1}</Text>}
+                <View
+                  key={i}
+                  style={[st.etapa, atual && st.etapaAtual]}
+                  accessibilityLabel={`Etapa ${i + 1}: ${e}${feita ? ', feita' : atual ? ', agora' : ''}`}
+                >
+                  <View
+                    style={[
+                      st.bolinha,
+                      feita && { backgroundColor: t.cor.sucesso },
+                      atual && { backgroundColor: t.cor.primaria },
+                    ]}
+                  >
+                    {feita ? (
+                      <Ionicons name="checkmark" size={16} color="#fff" />
+                    ) : (
+                      <Text style={[st.bolinhaTexto, atual && { color: '#fff' }]}>{i + 1}</Text>
+                    )}
                   </View>
-                  <Text style={[st.etapaTexto, atual && { fontWeight: '800' }, feita && { color: t.cor.textoSuave }]}>{e}</Text>
+                  <Text style={[st.etapaTexto, atual && { fontWeight: '800' }, feita && { color: t.cor.textoSuave }]}>
+                    {e}
+                  </Text>
                 </View>
               );
             })}
@@ -283,7 +369,11 @@ export default function FazerTarefa() {
           <View style={{ gap: 8 }}>
             <Text style={st.secao}>Foto para conferência</Text>
             {/* Fase 3: câmera de verdade (expo-image-picker). Por enquanto a foto é simulada. */}
-            <Botao titulo={foto ? 'Foto adicionada ✓' : 'Tirar foto'} variante={foto ? 'sucesso' : 'contorno'} aoTocar={() => setFoto(true)} />
+            <Botao
+              titulo={foto ? 'Foto adicionada ✓' : 'Tirar foto'}
+              variante={foto ? 'sucesso' : 'contorno'}
+              aoTocar={() => setFoto(true)}
+            />
           </View>
         )}
 
@@ -306,7 +396,12 @@ export default function FazerTarefa() {
             />
           </View>
           <View style={{ flex: 1 }}>
-            <Botao titulo="Preciso de ajuda" variante="ajuda" icone={<Ionicons name="help-circle-outline" size={18} color="#7A4A00" />} aoTocar={pedirAjuda} />
+            <Botao
+              titulo="Preciso de ajuda"
+              variante="ajuda"
+              icone={<Ionicons name="help-circle-outline" size={18} color="#7A4A00" />}
+              aoTocar={pedirAjuda}
+            />
           </View>
         </View>
       </View>
@@ -321,6 +416,8 @@ function ManterTelaAcesa() {
 }
 
 function Topo({ titulo, pontos }: { titulo: string; pontos?: number }) {
+  const t = useTema();
+  const st = useEstilos(criarEstilos);
   return (
     <View style={st.topo}>
       <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Voltar" style={st.voltar}>
@@ -334,7 +431,16 @@ function Topo({ titulo, pontos }: { titulo: string; pontos?: number }) {
   );
 }
 
-function Conclusao({ tarefa, execucao, proxima }: { tarefa: Tarefa; execucao: Execucao; proxima: AtividadeDoDia | null }) {
+function Conclusao({
+  tarefa,
+  execucao,
+  proxima,
+}: {
+  tarefa: Tarefa;
+  execucao: Execucao;
+  proxima: AtividadeDoDia | null;
+}) {
+  const st = useEstilos(criarEstilos);
   const r = resumoDaConclusao(tarefa, execucao);
   const confirmada = execucao.status === 'confirmada';
   return (
@@ -364,7 +470,10 @@ function Conclusao({ tarefa, execucao, proxima }: { tarefa: Tarefa; execucao: Ex
       </View>
       <View style={{ alignSelf: 'stretch', gap: 10, paddingBottom: 16 }}>
         {proxima && (
-          <Botao titulo={`Próxima: ${proxima.tarefa.titulo}`} aoTocar={() => router.replace(`/tarefa/${proxima.execucao.id}`)} />
+          <Botao
+            titulo={`Próxima: ${proxima.tarefa.titulo}`}
+            aoTocar={() => router.replace(`/tarefa/${proxima.execucao.id}`)}
+          />
         )}
         <Botao titulo="Voltar ao mapa" variante={proxima ? 'secundario' : 'primario'} aoTocar={() => router.back()} />
       </View>
@@ -372,48 +481,102 @@ function Conclusao({ tarefa, execucao, proxima }: { tarefa: Tarefa; execucao: Ex
   );
 }
 
-const st = StyleSheet.create({
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8 },
-  voltar: { width: 48, height: 48, borderRadius: 14, backgroundColor: t.cor.superficie, alignItems: 'center', justifyContent: 'center' },
-  titulo: { flex: 1, fontSize: 19, fontWeight: '800', color: t.cor.texto },
-  tituloGrande: { fontSize: 26, fontWeight: '800', color: t.cor.texto },
-  progresso: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 4 },
-  traco: { flex: 1, height: 6, borderRadius: 3, backgroundColor: t.cor.linha },
-  conteudo: { padding: 16, gap: 14, paddingBottom: 24 },
-  capa: { alignItems: 'center', paddingVertical: 18, gap: 6 },
-  etapaDe: { fontSize: 14, fontWeight: '700', color: t.cor.textoSuave },
-  capaTexto: { fontSize: 22, fontWeight: '800', color: t.cor.texto, textAlign: 'center' },
-  relogio: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  relogioTempo: { fontSize: 30, fontWeight: '800', color: t.cor.texto, fontVariant: ['tabular-nums'] },
-  meta: { fontSize: 15, color: t.cor.textoSuave },
-  secao: { fontSize: 15, fontWeight: '800', color: t.cor.texto },
-  etapa: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, minHeight: 44 },
-  etapaAtual: { backgroundColor: '#EEF2FD' },
-  bolinha: { width: 28, height: 28, borderRadius: 14, backgroundColor: t.cor.linha, alignItems: 'center', justifyContent: 'center' },
-  bolinhaTexto: { fontWeight: '800', fontSize: 13, color: t.cor.texto },
-  etapaTexto: { fontSize: 16, color: t.cor.texto, flex: 1 },
-  erro: { color: t.cor.perigo, fontWeight: '700', fontSize: 15 },
-  acoes: { padding: 16, gap: 10, borderTopWidth: 1, borderTopColor: t.cor.linha, backgroundColor: t.cor.fundo },
-  fundoModal: { flex: 1, backgroundColor: 'rgba(12,16,36,.5)' },
-  gaveta: { backgroundColor: t.cor.superficie, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 36, gap: 10 },
-  alca: { width: 44, height: 5, borderRadius: 3, backgroundColor: t.cor.linha, alignSelf: 'center', marginBottom: 6 },
-  gavetaTitulo: { fontSize: 22, fontWeight: '800', color: t.cor.texto },
-  foco: { flex: 1, backgroundColor: FOCO.fundo, paddingHorizontal: 20, paddingTop: 56, paddingBottom: 28 },
-  focoAviso: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', backgroundColor: FOCO.superficie, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 },
-  focoAvisoTexto: { color: FOCO.suave, fontSize: 14, fontWeight: '700' },
-  focoTitulo: { color: FOCO.texto, fontSize: 28, fontWeight: '800', textAlign: 'center', marginTop: 24 },
-  focoSub: { color: FOCO.suave, fontSize: 16, textAlign: 'center', marginTop: 4 },
-  focoNumero: { color: FOCO.texto, fontSize: 64, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  focoUnidade: { color: FOCO.suave, fontSize: 16 },
-  focoPrincipal: { minHeight: 56, borderRadius: 16, backgroundColor: FOCO.anel, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  focoPrincipalTexto: { color: FOCO.fundo, fontSize: 17, fontWeight: '800' },
-  focoSecundario: { flex: 1, minHeight: 52, borderRadius: 16, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
-  focoSair: { borderWidth: 2, borderColor: FOCO.trilho },
-  focoSecundarioTexto: { color: FOCO.texto, fontSize: 16, fontWeight: '800' },
-  focoDica: { color: FOCO.suave, fontSize: 13, textAlign: 'center' },
-  fim: { alignItems: 'center', paddingHorizontal: 20 },
-  fimIcone: { width: 112, height: 112, borderRadius: 34, backgroundColor: t.cor.sucesso, alignItems: 'center', justifyContent: 'center' },
-  fimTitulo: { fontSize: 28, fontWeight: '800', color: t.cor.texto, marginTop: 24 },
-  fimTexto: { fontSize: 17, color: t.cor.textoSuave, textAlign: 'center', marginTop: 8, lineHeight: 25 },
-  fimNumero: { fontSize: 20, fontWeight: '800', color: t.cor.texto },
-});
+const criarEstilos = (t: Tema) =>
+  StyleSheet.create({
+    topo: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8 },
+    voltar: {
+      width: 48,
+      height: 48,
+      borderRadius: 14,
+      backgroundColor: t.cor.superficie,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    titulo: { flex: 1, fontSize: 19, fontWeight: '800', color: t.cor.texto },
+    tituloGrande: { fontSize: 26, fontWeight: '800', color: t.cor.texto },
+    progresso: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 4 },
+    traco: { flex: 1, height: 6, borderRadius: 3, backgroundColor: t.cor.linha },
+    conteudo: { padding: 16, gap: 14, paddingBottom: 24 },
+    capa: { alignItems: 'center', paddingVertical: 18, gap: 6 },
+    etapaDe: { fontSize: 14, fontWeight: '700', color: t.cor.textoSuave },
+    capaTexto: { fontSize: 22, fontWeight: '800', color: t.cor.texto, textAlign: 'center' },
+    relogio: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+    relogioTempo: { fontSize: 30, fontWeight: '800', color: t.cor.texto, fontVariant: ['tabular-nums'] },
+    meta: { fontSize: 15, color: t.cor.textoSuave },
+    secao: { fontSize: 15, fontWeight: '800', color: t.cor.texto },
+    etapa: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, minHeight: 44 },
+    etapaAtual: { backgroundColor: t.tom.primaria },
+    bolinha: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: t.cor.linha,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    bolinhaTexto: { fontWeight: '800', fontSize: 13, color: t.cor.texto },
+    etapaTexto: { fontSize: 16, color: t.cor.texto, flex: 1 },
+    erro: { color: t.cor.perigo, fontWeight: '700', fontSize: 15 },
+    acoes: { padding: 16, gap: 10, borderTopWidth: 1, borderTopColor: t.cor.linha, backgroundColor: t.cor.fundo },
+    fundoModal: { flex: 1, backgroundColor: 'rgba(12,16,36,.5)' },
+    gaveta: {
+      backgroundColor: t.cor.superficie,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      padding: 20,
+      paddingBottom: 36,
+      gap: 10,
+    },
+    alca: { width: 44, height: 5, borderRadius: 3, backgroundColor: t.cor.linha, alignSelf: 'center', marginBottom: 6 },
+    gavetaTitulo: { fontSize: 22, fontWeight: '800', color: t.cor.texto },
+    foco: { flex: 1, backgroundColor: FOCO.fundo, paddingHorizontal: 20, paddingTop: 56, paddingBottom: 28 },
+    focoAviso: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      alignSelf: 'center',
+      backgroundColor: FOCO.superficie,
+      borderRadius: 999,
+      paddingHorizontal: 14,
+      paddingVertical: 6,
+    },
+    focoAvisoTexto: { color: FOCO.suave, fontSize: 14, fontWeight: '700' },
+    focoTitulo: { color: FOCO.texto, fontSize: 28, fontWeight: '800', textAlign: 'center', marginTop: 24 },
+    focoSub: { color: FOCO.suave, fontSize: 16, textAlign: 'center', marginTop: 4 },
+    focoNumero: { color: FOCO.texto, fontSize: 64, fontWeight: '800', fontVariant: ['tabular-nums'] },
+    focoUnidade: { color: FOCO.suave, fontSize: 16 },
+    focoPrincipal: {
+      minHeight: 56,
+      borderRadius: 16,
+      backgroundColor: FOCO.anel,
+      flexDirection: 'row',
+      gap: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    focoPrincipalTexto: { color: FOCO.fundo, fontSize: 17, fontWeight: '800' },
+    focoSecundario: {
+      flex: 1,
+      minHeight: 52,
+      borderRadius: 16,
+      flexDirection: 'row',
+      gap: 6,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    focoSair: { borderWidth: 2, borderColor: FOCO.trilho },
+    focoSecundarioTexto: { color: FOCO.texto, fontSize: 16, fontWeight: '800' },
+    focoDica: { color: FOCO.suave, fontSize: 13, textAlign: 'center' },
+    fim: { alignItems: 'center', paddingHorizontal: 20 },
+    fimIcone: {
+      width: 112,
+      height: 112,
+      borderRadius: 34,
+      backgroundColor: t.cor.sucesso,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    fimTitulo: { fontSize: 28, fontWeight: '800', color: t.cor.texto, marginTop: 24 },
+    fimTexto: { fontSize: 17, color: t.cor.textoSuave, textAlign: 'center', marginTop: 8, lineHeight: 25 },
+    fimNumero: { fontSize: 20, fontWeight: '800', color: t.cor.texto },
+  });

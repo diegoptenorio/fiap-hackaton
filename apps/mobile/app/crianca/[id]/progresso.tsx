@@ -11,17 +11,12 @@ import {
 } from '../../../src/constantes';
 import { Cartao, Tela } from '../../../src/ui/componentes';
 import { IconeDaTarefa } from '../../../src/ui/icone';
-import { t } from '../../../src/ui/tema';
-
-const COR_DO_DIA = {
-  completo: t.cor.sucesso,
-  parcial: t.cor.destaque,
-  nada: t.cor.superficie2,
-  futuro: t.cor.superficie2,
-} as const;
+import { useEstilos, useTema, type Tema } from '../../../src/ui/tema';
 
 /** Meu progresso (RN-14): pontos, habilidades (RN-33), conquistas (RN-34) e a semana. Nada aqui pune (RN-35). */
 export default function Progresso() {
+  const t = useTema();
+  const st = useEstilos(criarEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { dados } = useDados((d) => carregarProgresso(d)(id), [id]);
   if (!dados) return <Tela />;
@@ -107,7 +102,20 @@ export default function Progresso() {
               accessibilityLabel={`${DIAS_POR_EXTENSO[d.diaDaSemana]}: ${NOME_DA_SITUACAO_DO_DIA[d.situacao]}${d.hoje ? ', hoje' : ''}`}
             >
               <Text style={[st.diaLetra, d.hoje && { color: t.cor.primaria }]}>{DIAS_CURTOS[d.diaDaSemana]}</Text>
-              <View style={[st.diaQuadro, { backgroundColor: COR_DO_DIA[d.situacao] }, d.hoje && st.diaHoje]} />
+              <View
+                style={[
+                  st.diaQuadro,
+                  {
+                    backgroundColor:
+                      d.situacao === 'completo'
+                        ? t.cor.sucesso
+                        : d.situacao === 'parcial'
+                          ? t.cor.destaque
+                          : t.cor.superficie2,
+                  },
+                  d.hoje && st.diaHoje,
+                ]}
+              />
             </View>
           ))}
         </Cartao>
@@ -121,6 +129,7 @@ export default function Progresso() {
 }
 
 function Legenda({ cor, texto }: { cor: string; texto: string }) {
+  const st = useEstilos(criarEstilos);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: cor }} />
@@ -129,43 +138,44 @@ function Legenda({ cor, texto }: { cor: string; texto: string }) {
   );
 }
 
-const st = StyleSheet.create({
-  conteudo: { padding: 16, gap: 12, paddingBottom: 32 },
-  titulo: { fontSize: 28, fontWeight: '800', color: t.cor.texto },
-  linha: { flexDirection: 'row', gap: 10 },
-  numeroCartao: { flex: 1, gap: 2 },
-  numero: { fontSize: 26, fontWeight: '800', color: t.cor.texto },
-  legenda: { fontSize: 14, color: t.cor.textoSuave },
-  secao: { fontSize: 16, fontWeight: '800', color: t.cor.texto, marginTop: 8 },
-  habilidade: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  habilidadeIcone: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: t.cor.superficie2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  habilidadeNome: { fontSize: 16, fontWeight: '800', color: t.cor.texto },
-  barra: { height: 8, borderRadius: 4, backgroundColor: t.cor.linha, overflow: 'hidden' },
-  barraCheia: { height: 8, borderRadius: 4, backgroundColor: t.cor.sucesso },
-  conquistas: { flexDirection: 'row', gap: 8 },
-  conquista: { flex: 1, alignItems: 'center', gap: 4 },
-  conquistaIcone: {
-    width: 60,
-    height: 60,
-    borderRadius: 18,
-    backgroundColor: '#FFF0CC',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  conquistaApagada: { backgroundColor: t.cor.superficie2 },
-  conquistaNome: { fontSize: 13, fontWeight: '800', color: t.cor.texto, textAlign: 'center' },
-  conquistaProgresso: { fontSize: 12, color: t.cor.textoSuave },
-  semana: { flexDirection: 'row', justifyContent: 'space-between' },
-  dia: { alignItems: 'center', gap: 6, flex: 1 },
-  diaLetra: { fontSize: 13, fontWeight: '800', color: t.cor.textoSuave },
-  diaQuadro: { width: 32, height: 32, borderRadius: 9 },
-  diaHoje: { borderWidth: 2, borderColor: t.cor.primaria },
-  legendaSemana: { flexDirection: 'row', gap: 16 },
-});
+const criarEstilos = (t: Tema) =>
+  StyleSheet.create({
+    conteudo: { padding: 16, gap: 12, paddingBottom: 32 },
+    titulo: { fontSize: 28, fontWeight: '800', color: t.cor.texto },
+    linha: { flexDirection: 'row', gap: 10 },
+    numeroCartao: { flex: 1, gap: 2 },
+    numero: { fontSize: 26, fontWeight: '800', color: t.cor.texto },
+    legenda: { fontSize: 14, color: t.cor.textoSuave },
+    secao: { fontSize: 16, fontWeight: '800', color: t.cor.texto, marginTop: 8 },
+    habilidade: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    habilidadeIcone: {
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      backgroundColor: t.cor.superficie2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    habilidadeNome: { fontSize: 16, fontWeight: '800', color: t.cor.texto },
+    barra: { height: 8, borderRadius: 4, backgroundColor: t.cor.linha, overflow: 'hidden' },
+    barraCheia: { height: 8, borderRadius: 4, backgroundColor: t.cor.sucesso },
+    conquistas: { flexDirection: 'row', gap: 8 },
+    conquista: { flex: 1, alignItems: 'center', gap: 4 },
+    conquistaIcone: {
+      width: 60,
+      height: 60,
+      borderRadius: 18,
+      backgroundColor: t.tom.destaque,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    conquistaApagada: { backgroundColor: t.cor.superficie2 },
+    conquistaNome: { fontSize: 13, fontWeight: '800', color: t.cor.texto, textAlign: 'center' },
+    conquistaProgresso: { fontSize: 12, color: t.cor.textoSuave },
+    semana: { flexDirection: 'row', justifyContent: 'space-between' },
+    dia: { alignItems: 'center', gap: 6, flex: 1 },
+    diaLetra: { fontSize: 13, fontWeight: '800', color: t.cor.textoSuave },
+    diaQuadro: { width: 32, height: 32, borderRadius: 9 },
+    diaHoje: { borderWidth: 2, borderColor: t.cor.primaria },
+    legendaSemana: { flexDirection: 'row', gap: 16 },
+  });

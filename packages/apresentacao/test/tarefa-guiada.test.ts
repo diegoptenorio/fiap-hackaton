@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { concluirEtapa, criarTarefa, novaExecucao } from '@rumo/domain';
 import {
   ajustarCusto,
+  ajustesDasPreferencias,
   fraseDoHistorico,
   haQuanto,
   intervaloDaSemana,
@@ -128,5 +129,28 @@ describe('histórico (RN-24)', () => {
     expect(fraseDoHistorico({ autor: 'Ana', acao: 'aprovou_tarefa', descricao: 'Lição de casa' })).toBe(
       'Ana aprovou "Lição de casa"',
     );
+  });
+});
+
+describe('preferências aplicadas (RN-40 a RN-44)', () => {
+  const base = {
+    nivelDeTexto: 2,
+    altoContraste: false,
+    temaEscuro: false,
+    leituraFacilitada: false,
+    modoSimples: false,
+    movimentoReduzido: false,
+    sons: true,
+    temaDoMapa: 'classico',
+  } as const;
+  it('alto contraste vence o tema escuro e o texto escala pelo nível', () => {
+    expect(ajustesDasPreferencias({ ...base, temaEscuro: true }).esquema).toBe('escuro');
+    expect(ajustesDasPreferencias({ ...base, temaEscuro: true, altoContraste: true }).esquema).toBe('altoContraste');
+    expect(ajustesDasPreferencias({ ...base, nivelDeTexto: 4 }).escalaDoTexto).toBe(1.3);
+  });
+  it('movimento reduzido do app ou do sistema desliga as animações', () => {
+    expect(ajustesDasPreferencias(base).animacoes).toBe(true);
+    expect(ajustesDasPreferencias({ ...base, movimentoReduzido: true }).animacoes).toBe(false);
+    expect(ajustesDasPreferencias(base, true).animacoes).toBe(false);
   });
 });

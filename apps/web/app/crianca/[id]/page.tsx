@@ -4,7 +4,14 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { carregarMeuDia, carregarPreferencias, escolherTemaDoMapa } from '@rumo/application';
-import { horaMarcada, ORDEM_DOS_TURNOS, visaoInicialDoDia, type AtividadeDoDia, type TemaDoMapa, type Turno } from '@rumo/domain';
+import {
+  horaMarcada,
+  ORDEM_DOS_TURNOS,
+  visaoInicialDoDia,
+  type AtividadeDoDia,
+  type TemaDoMapa,
+  type Turno,
+} from '@rumo/domain';
 import { EscolherTema, MapaDoDia } from '../../../components/mapa';
 import { Selo, type TomDoSelo, IconeDaTarefa } from '../../../components/ui';
 import { dataPorExtenso, NOME_DO_LOCAL, NOME_DO_STATUS, NOME_DO_TURNO } from '../../../lib/constantes';
@@ -18,7 +25,11 @@ export default function MeuDia() {
   const { id } = useParams<{ id: string }>();
   const { deps, atualizar } = useApp();
   const { dados } = useDados(
-    async (d) => ({ dia: await carregarMeuDia(d)(id), crianca: await d.criancas.porId(id), preferencias: await carregarPreferencias(d)(id) }),
+    async (d) => ({
+      dia: await carregarMeuDia(d)(id),
+      crianca: await d.criancas.porId(id),
+      preferencias: await carregarPreferencias(d)(id),
+    }),
     [id],
   );
   const [abertos, setAbertos] = useState<Partial<Record<Turno, boolean>>>({});
@@ -32,6 +43,7 @@ export default function MeuDia() {
   if (!dados?.crianca) return null;
   const { dia, crianca, preferencias } = dados;
   const idxAtual = ORDEM_DOS_TURNOS.indexOf(dia.turnoAtual);
+  // modo simples ou movimento reduzido: só a Lista, uma coisa por tela (RN-43, RN-44)
   const comMapa = visaoInicialDoDia(preferencias, movimentoReduzido) === 'mapa';
   const trocarTema = async (tema: TemaDoMapa) => {
     await escolherTemaDoMapa(deps)(id, tema);
@@ -51,52 +63,67 @@ export default function MeuDia() {
           <MapaDoDia marcadores={dia.marcadores} tema={preferencias.temaDoMapa} turno={dia.turnoAtual} />
         </section>
       )}
-      {escolhendoTema && <EscolherTema atual={preferencias.temaDoMapa} turno={dia.turnoAtual} aoEscolher={trocarTema} aoFechar={() => setEscolhendoTema(false)} />}
-    <main className="meu-dia">
-      <div className="meu-dia-topo">
-        <h1>Meu dia, {crianca.nome}</h1>
-        <p className="texto-suave">
-          {dataPorExtenso(new Date())} · {NOME_DO_TURNO[dia.turnoAtual]}
-        </p>
-      </div>
+      {escolhendoTema && (
+        <EscolherTema
+          atual={preferencias.temaDoMapa}
+          turno={dia.turnoAtual}
+          aoEscolher={trocarTema}
+          aoFechar={() => setEscolhendoTema(false)}
+        />
+      )}
+      <main className="meu-dia">
+        <div className="meu-dia-topo">
+          <h1>Meu dia, {crianca.nome}</h1>
+          <p className="texto-suave">
+            {dataPorExtenso(new Date())} · {NOME_DO_TURNO[dia.turnoAtual]}
+          </p>
+        </div>
 
-      {ORDEM_DOS_TURNOS.map((turno, i) => {
-        const doTurno = dia.atividades.filter((a) => a.turno === turno);
-        if (doTurno.length === 0) return null;
-        const atual = i === idxAtual;
-        const aberto = abertos[turno] ?? atual;
-        const feitas = doTurno.filter((a) => a.execucao.status !== 'pendente').length;
+        {ORDEM_DOS_TURNOS.map((turno, i) => {
+          const doTurno = dia.atividades.filter((a) => a.turno === turno);
+          if (doTurno.length === 0) return null;
+          const atual = i === idxAtual;
+          const aberto = abertos[turno] ?? atual;
+          const feitas = doTurno.filter((a) => a.execucao.status !== 'pendente').length;
 
-        if (!aberto) {
-          const resumo = i < idxAtual ? `${feitas} de ${doTurno.length} feitas` : `${doTurno.length} ${doTurno.length === 1 ? 'atividade' : 'atividades'}`;
+          if (!aberto) {
+            const resumo =
+              i < idxAtual
+                ? `${feitas} de ${doTurno.length} feitas`
+                : `${doTurno.length} ${doTurno.length === 1 ? 'atividade' : 'atividades'}`;
+            return (
+              <button
+                key={turno}
+                type="button"
+                className="recolhido"
+                onClick={() => setAbertos((a) => ({ ...a, [turno]: true }))}
+              >
+                <span>
+                  {NOME_DO_TURNO[turno]} · {resumo}
+                </span>
+                <span className="texto-suave">Ver</span>
+              </button>
+            );
+          }
+
+          const destaque = atual && dia.agora?.turno === turno ? dia.agora : null;
           return (
-            <button key={turno} type="button" className="recolhido" onClick={() => setAbertos((a) => ({ ...a, [turno]: true }))}>
-              <span>
-                {NOME_DO_TURNO[turno]} · {resumo}
-              </span>
-              <span className="texto-suave">Ver</span>
-            </button>
+            <section key={turno} style={{ display: 'grid', gap: 8 }} aria-label={NOME_DO_TURNO[turno]}>
+              <div className="turno-cab">
+                <h2 style={{ fontSize: 16 }}>{NOME_DO_TURNO[turno]}</h2>
+                {atual && <Selo tom="pontos">Agora</Selo>}
+              </div>
+              {destaque && <Destaque atividade={destaque} />}
+              {doTurno
+                .filter((a) => a !== destaque)
+                .map((a) => (
+                  <ItemDoDia key={a.execucao.id} atividade={a} />
+                ))}
+            </section>
           );
-        }
-
-        const destaque = atual && dia.agora?.turno === turno ? dia.agora : null;
-        return (
-          <section key={turno} style={{ display: 'grid', gap: 8 }} aria-label={NOME_DO_TURNO[turno]}>
-            <div className="turno-cab">
-              <h2 style={{ fontSize: 16 }}>{NOME_DO_TURNO[turno]}</h2>
-              {atual && <Selo tom="pontos">Agora</Selo>}
-            </div>
-            {destaque && <Destaque atividade={destaque} />}
-            {doTurno
-              .filter((a) => a !== destaque)
-              .map((a) => (
-                <ItemDoDia key={a.execucao.id} atividade={a} />
-              ))}
-          </section>
-        );
-      })}
-      {dia.atividades.length === 0 && <p className="texto-suave">Nenhuma atividade hoje.</p>}
-    </main>
+        })}
+        {dia.atividades.length === 0 && <p className="texto-suave">Nenhuma atividade hoje.</p>}
+      </main>
     </div>
   );
 }
@@ -136,7 +163,12 @@ function ItemDoDia({ atividade: a }: { atividade: AtividadeDoDia }) {
         : hora
           ? { texto: hora, tom: 'hora' }
           : { texto: `★ ${a.tarefa.pontos}`, tom: 'neutro' };
-  const classes = ['cartao', 'item-dia', a.execucao.status === 'confirmada' ? 'item-dia-feita' : '', hora && a.execucao.status === 'pendente' ? 'item-dia-hora' : ''].join(' ');
+  const classes = [
+    'cartao',
+    'item-dia',
+    a.execucao.status === 'confirmada' ? 'item-dia-feita' : '',
+    hora && a.execucao.status === 'pendente' ? 'item-dia-hora' : '',
+  ].join(' ');
   return (
     <Link
       href={`/tarefa/${a.execucao.id}`}

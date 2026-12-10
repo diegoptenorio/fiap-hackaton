@@ -100,7 +100,8 @@ export default function FazerTarefa() {
 
   const pedirAjuda = () => executar(async () => (await pedirAjudaNaTarefa(deps)(execucao.id), setAjuda(true)));
   const pausado = estaPausado(tempo);
-  const alternarPausa = () => setTempo(pausado ? retomarTemporizador(tempo, Date.now()) : pausarTemporizador(tempo, Date.now()));
+  const alternarPausa = () =>
+    setTempo(pausado ? retomarTemporizador(tempo, Date.now()) : pausarTemporizador(tempo, Date.now()));
 
   // Conclusão (RN-31)
   if (resultado || execucao.status !== 'pendente') {
@@ -128,7 +129,11 @@ export default function FazerTarefa() {
           </div>
         </div>
         <div style={{ display: 'grid', gap: 10, width: '100%', marginTop: 16 }}>
-          {proxima && <Botao onClick={() => router.replace(`/tarefa/${proxima.execucao.id}`)}>Próxima: {proxima.tarefa.titulo}</Botao>}
+          {proxima && (
+            <Botao onClick={() => router.replace(`/tarefa/${proxima.execucao.id}`)}>
+              Próxima: {proxima.tarefa.titulo}
+            </Botao>
+          )}
           <Botao variante={proxima ? 'secundario' : 'primario'} onClick={voltar}>
             Voltar ao mapa
           </Botao>
@@ -181,9 +186,17 @@ export default function FazerTarefa() {
 
   const dialogoDeAjuda = ajuda && (
     <div className="dialogo-fundo" onClick={() => setAjuda(false)}>
-      <div className="dialogo" role="dialog" aria-modal="true" aria-label="Pedido de ajuda enviado" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="dialogo"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pedido de ajuda enviado"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2 style={{ fontSize: 22 }}>Pedido de ajuda enviado</h2>
-        <p className="texto-suave">Seus responsáveis foram avisados. Você pode pausar enquanto espera ou continuar tentando.</p>
+        <p className="texto-suave">
+          Seus responsáveis foram avisados. Você pode pausar enquanto espera ou continuar tentando.
+        </p>
         <Selo>Pedir ajuda não altera seus pontos</Selo>
         <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
           <Botao onClick={() => setAjuda(false)} autoFocus>
@@ -206,7 +219,9 @@ export default function FazerTarefa() {
           <span className="foco-aviso">🔕 Avisos do Rumo pausados</span>
           <div>
             <h1>{tarefa.titulo}</h1>
-            <p className="foco-sub">{passo ? `Etapa ${passo.indice + 1} de ${passo.total} · ${passo.texto}` : subtitulo}</p>
+            <p className="foco-sub">
+              {passo ? `Etapa ${passo.indice + 1} de ${passo.total} · ${passo.texto}` : subtitulo}
+            </p>
           </div>
           <div role="timer" aria-label={tempoParaLeitor(restante)}>
             <Anel tamanho={300} espessura={18} fracao={fracao} cor="#8FB0FF" trilho="#33406A">
@@ -257,7 +272,14 @@ export default function FazerTarefa() {
       </div>
 
       {passo && (
-        <div className="progresso-etapas" role="progressbar" aria-valuemin={0} aria-valuemax={passo.total} aria-valuenow={passo.indice} aria-label={`Etapa ${passo.indice + 1} de ${passo.total}`}>
+        <div
+          className="progresso-etapas"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={passo.total}
+          aria-valuenow={passo.indice}
+          aria-label={`Etapa ${passo.indice + 1} de ${passo.total}`}
+        >
           {tarefa.etapas.map((_, i) => (
             <i key={i} className={i < passo.indice ? 'feita' : i === passo.indice ? 'atual' : ''} />
           ))}
@@ -265,7 +287,11 @@ export default function FazerTarefa() {
       )}
 
       <div className="cartao capa-etapa">
-        {passo && <small>Etapa {passo.indice + 1} de {passo.total}</small>}
+        {passo && (
+          <small>
+            Etapa {passo.indice + 1} de {passo.total}
+          </small>
+        )}
         <IconeDaTarefa icone={tarefa.icone} />
         <h2>{passo ? passo.texto : subtitulo}</h2>
       </div>
@@ -292,7 +318,7 @@ export default function FazerTarefa() {
       </div>
 
       {tarefa.etapas.length > 0 && (
-        <ol style={{ listStyle: 'none', display: 'grid', gap: 4 }} aria-label="Etapas">
+        <ol className="lista-etapas" style={{ listStyle: 'none', display: 'grid', gap: 4 }} aria-label="Etapas">
           {tarefa.etapas.map((e, i) => {
             const feita = i < execucao.etapasConcluidas;
             const atual = i === execucao.etapasConcluidas;

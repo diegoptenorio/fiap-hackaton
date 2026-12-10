@@ -4,13 +4,17 @@ import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Avatar, Logo } from '../../../components/ui';
+import { AreaDaCrianca } from '../../../components/area-da-crianca';
 import { useDados } from '../../../lib/estado';
 
 /** Área da criança na web: abas no topo (Meu dia · Progresso · Loja), coerentes com o mobile (UX-06). */
 export default function LayoutDaCrianca({ children }: { children: ReactNode }) {
   const { id } = useParams<{ id: string }>();
   const caminho = usePathname();
-  const { dados } = useDados(async (d) => ({ crianca: await d.criancas.porId(id), carteira: await d.carteiras.daCrianca(id) }), [id]);
+  const { dados } = useDados(
+    async (d) => ({ crianca: await d.criancas.porId(id), carteira: await d.carteiras.daCrianca(id) }),
+    [id],
+  );
   const abas = [
     { href: `/crianca/${id}`, titulo: 'Meu dia', icone: '🗺️' },
     { href: `/crianca/${id}/progresso`, titulo: 'Progresso', icone: '⭐' },
@@ -18,7 +22,7 @@ export default function LayoutDaCrianca({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <>
+    <AreaDaCrianca criancaId={id}>
       <header className="cabecalho-crianca">
         <Logo />
         <nav className="abas" aria-label="Menu">
@@ -39,6 +43,6 @@ export default function LayoutDaCrianca({ children }: { children: ReactNode }) {
         )}
       </header>
       {children}
-    </>
+    </AreaDaCrianca>
   );
 }
